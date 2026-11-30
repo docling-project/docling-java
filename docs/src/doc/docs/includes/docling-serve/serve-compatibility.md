@@ -1,9 +1,11 @@
-# Results for ghcr.io/docling-project/docling-serve as of 2026-11-23T05:11:09.154661704Z
+# Results for ghcr.io/docling-project/docling-serve as of 2026-11-30T04:51:33.504933594Z
 
 Here are the results:
 
 | Tag | Result | Details |
 | --- | ------ | ------- |
+| v1.40.0 | ✅ SUCCESS | [Click for run details](#v1.40.0-details) |
+| v1.39.0 | ✅ SUCCESS | [Click for run details](#v1.39.0-details) |
 | v1.38.2 | ✅ SUCCESS | [Click for run details](#v1.38.2-details) |
 | v1.38.1 | ✅ SUCCESS | [Click for run details](#v1.38.1-details) |
 | v1.38.0 | ✅ SUCCESS | [Click for run details](#v1.38.0-details) |
@@ -61,6 +63,324 @@ Here are the results:
 
 ## Details
 
+### ghcr.io/docling-project/docling-serve:v1.40.0
+
+<details id="v1.40.0-details">
+<summary>Click to expand</summary>
+
+#### Message
+
+<details open>
+<summary>Click to collapse</summary>
+
+~~~markdown
+Tag v1.40.0 is ok
+~~~
+
+</details>
+
+
+#### Docling server logs
+
+<details>
+<summary>click to expand</summary>
+
+```
+Starting production server 🚀
+
+Server started at http://0.0.0.0:5001
+Documentation at http://0.0.0.0:5001/docs
+Scalar docs at http://0.0.0.0:5001/scalar
+
+Logs:
+INFO:	04:51:08 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:51:08 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:51:08 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:51:08 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:51:08 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:51:08 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:51:08 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:51:08 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:51:08 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:51:08 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
+INFO:	04:51:08 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:51:08 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:51:08 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:51:08 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/readyz$,/ready$,/healthz$,/metrics$,/health$,/livez$)
+INFO:	04:51:09 - uvicorn.error - Started server process [1]
+INFO:	04:51:09 - uvicorn.error - Waiting for application startup.
+INFO:	04:51:09 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:51:10 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:51:10 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:51:10 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:51:10 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:51:10 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 3c6ebabdca73788e57c1f5d638863840
+INFO:	04:51:10 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:51:10 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:51:10 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:51:10.728832268 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:51:11 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:51:11 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:51:11 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:51:11 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  78%|███████▊  | 604/770 [00:00<00:00, 6019.80it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6035.29it/s]
+INFO:	04:51:11 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:51:11 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:51:11 - uvicorn.error - Application startup complete.
+INFO:	04:51:11 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:51:12 - docling_serve.app - Health check requested
+INFO:	04:51:12 - uvicorn.access - 172.17.0.1:40084 - "GET /health HTTP/1.1" 200
+INFO:	04:51:12 - docling_serve.app - Health check requested
+INFO:	04:51:12 - uvicorn.access - 172.17.0.1:40092 - "GET /health HTTP/1.1" 200
+INFO:	04:51:13 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:51:13 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:51:13 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:51:13 - docling_serve.app - [TENANT_ID] Task 65b0447d-5844-4bed-ad19-add356bb1968 created with tenant_id='default'
+INFO:	04:51:13 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 65b0447d-5844-4bed-ad19-add356bb1968
+INFO:	04:51:13 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:51:13 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 1c3b75879b22b823ecc14b440deb42dc
+INFO:	04:51:13 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:51:13 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:51:13 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:51:13 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:51:13 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  78%|███████▊  | 597/770 [00:00<00:00, 5953.16it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 5963.60it/s]
+INFO:	04:51:13 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:51:13 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:51:14 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:51:14 - docling.document_converter - Going to convert document batch...
+INFO:	04:51:14 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 1c3b75879b22b823ecc14b440deb42dc
+INFO:	04:51:14 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:51:14 - docling.document_converter - Finished converting document file in 0.56 sec.
+/opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:767: RuntimeWarning: Mean of empty slice
+  np.nanmean(
+/opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
+  return _nanquantile_unchecked(
+INFO:	04:51:14 - docling_jobkit.convert.results - Processed 1 docs in 0.61 seconds.
+INFO:	04:51:14 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 65b0447d-5844-4bed-ad19-add356bb1968 in 0.61 seconds
+INFO:	04:51:15 - uvicorn.access - 172.17.0.1:40092 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:51:15 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:51:15 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:51:15 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:51:15 - docling_serve.app - [TENANT_ID] Task 2b0f247e-8188-42c6-96c7-c96bce96228a created with tenant_id='default'
+INFO:	04:51:15 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 2b0f247e-8188-42c6-96c7-c96bce96228a
+INFO:	04:51:15 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:51:15 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 1c3b75879b22b823ecc14b440deb42dc
+INFO:	04:51:15 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:51:15 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:51:15 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:51:15 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:51:15 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  80%|████████  | 616/770 [00:00<00:00, 6152.29it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6262.19it/s]
+INFO:	04:51:15 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:51:15 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:51:16 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:51:16 - docling.document_converter - Going to convert document batch...
+INFO:	04:51:16 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 1c3b75879b22b823ecc14b440deb42dc
+INFO:	04:51:16 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:51:16 - docling.document_converter - Finished converting document file in 0.54 sec.
+/opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:767: RuntimeWarning: Mean of empty slice
+  np.nanmean(
+/opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
+  return _nanquantile_unchecked(
+INFO:	04:51:16 - docling_jobkit.convert.results - Processed 1 docs in 0.54 seconds.
+INFO:	04:51:16 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 2b0f247e-8188-42c6-96c7-c96bce96228a in 0.54 seconds
+INFO:	04:51:17 - uvicorn.access - 172.17.0.1:40092 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:51:17 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:51:17 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:51:17 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:51:17 - docling_serve.app - [TENANT_ID] Task 3732aa38-dee1-425f-86f7-2752e1c9dbcb created with tenant_id='default'
+INFO:	04:51:17 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 3732aa38-dee1-425f-86f7-2752e1c9dbcb
+INFO:	04:51:17 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:51:17 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash cc188ab051e3c14760e6760677579ec6
+INFO:	04:51:17 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:51:17 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:51:17 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:51:17 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:51:17 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  84%|████████▎ | 643/770 [00:00<00:00, 6419.80it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6389.18it/s]
+INFO:	04:51:17 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:51:17 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:51:18 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:51:18 - docling.document_converter - Going to convert document batch...
+INFO:	04:51:18 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash cc188ab051e3c14760e6760677579ec6
+INFO:	04:51:18 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:51:18 - docling.document_converter - Finished converting document file in 0.50 sec.
+/opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:767: RuntimeWarning: Mean of empty slice
+  np.nanmean(
+/opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
+  return _nanquantile_unchecked(
+INFO:	04:51:18 - docling_jobkit.convert.results - Processed 1 docs in 0.53 seconds.
+INFO:	04:51:18 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 3732aa38-dee1-425f-86f7-2752e1c9dbcb in 0.53 seconds
+INFO:	04:51:19 - uvicorn.access - 172.17.0.1:40092 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:51:19 - uvicorn.access - 172.17.0.1:40092 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:51:19 - uvicorn.access - 172.17.0.1:40092 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+
+```
+
+</details>
+
+</details>
+
+### ghcr.io/docling-project/docling-serve:v1.39.0
+
+<details id="v1.39.0-details">
+<summary>Click to expand</summary>
+
+#### Message
+
+<details open>
+<summary>Click to collapse</summary>
+
+~~~markdown
+Tag v1.39.0 is ok
+~~~
+
+</details>
+
+
+#### Docling server logs
+
+<details>
+<summary>click to expand</summary>
+
+```
+Starting production server 🚀
+
+Server started at http://0.0.0.0:5001
+Documentation at http://0.0.0.0:5001/docs
+Scalar docs at http://0.0.0.0:5001/scalar
+
+Logs:
+INFO:	04:48:55 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:48:55 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:48:55 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:48:56 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:48:56 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:48:56 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:48:56 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:48:56 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:48:56 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:48:56 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
+INFO:	04:48:56 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:48:56 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:48:56 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:48:56 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/ready$,/readyz$,/metrics$,/healthz$,/health$,/livez$)
+INFO:	04:48:56 - uvicorn.error - Started server process [1]
+INFO:	04:48:56 - uvicorn.error - Waiting for application startup.
+INFO:	04:48:56 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:48:58 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:48:58 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:48:58 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:48:58 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:48:58 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash dedc695ec1969fc2dac01800a86b447e
+INFO:	04:48:58 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:48:58 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:48:58 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:48:58.494196206 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:48:58 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:48:58 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:48:58 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:48:58 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  79%|███████▊  | 605/770 [00:00<00:00, 6031.21it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6157.25it/s]
+INFO:	04:48:59 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:48:59 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:48:59 - uvicorn.error - Application startup complete.
+INFO:	04:48:59 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:48:59 - docling_serve.app - Health check requested
+INFO:	04:48:59 - uvicorn.access - 172.17.0.1:50364 - "GET /health HTTP/1.1" 200
+INFO:	04:48:59 - docling_serve.app - Health check requested
+INFO:	04:48:59 - uvicorn.access - 172.17.0.1:50370 - "GET /health HTTP/1.1" 200
+INFO:	04:48:59 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:48:59 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:48:59 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:48:59 - docling_serve.app - [TENANT_ID] Task 8903139c-c648-4fe5-9add-d9b400e4eabc created with tenant_id='default'
+INFO:	04:48:59 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 8903139c-c648-4fe5-9add-d9b400e4eabc
+INFO:	04:48:59 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:49:00 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 867695f2dee0aa4b159cdcca0b203b23
+INFO:	04:49:00 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:49:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:49:00 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:49:00 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:49:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 10158.29it/s]
+INFO:	04:49:00 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:49:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:49:01 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:49:01 - docling.document_converter - Going to convert document batch...
+INFO:	04:49:01 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 867695f2dee0aa4b159cdcca0b203b23
+INFO:	04:49:01 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:49:01 - docling.document_converter - Finished converting document file in 0.47 sec.
+/opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:767: RuntimeWarning: Mean of empty slice
+  np.nanmean(
+/opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
+  return _nanquantile_unchecked(
+INFO:	04:49:01 - docling_jobkit.convert.results - Processed 1 docs in 0.52 seconds.
+INFO:	04:49:01 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 8903139c-c648-4fe5-9add-d9b400e4eabc in 0.52 seconds
+INFO:	04:49:01 - uvicorn.access - 172.17.0.1:50370 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:49:01 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:49:01 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:49:01 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:49:01 - docling_serve.app - [TENANT_ID] Task 388f73f7-a5ab-4e05-84e1-741b0fd7af06 created with tenant_id='default'
+INFO:	04:49:01 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 388f73f7-a5ab-4e05-84e1-741b0fd7af06
+INFO:	04:49:01 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:49:02 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 867695f2dee0aa4b159cdcca0b203b23
+INFO:	04:49:02 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:49:02 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:49:02 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:49:02 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:49:02 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  91%|█████████ | 699/770 [00:00<00:00, 6979.47it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7001.72it/s]
+INFO:	04:49:02 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:49:02 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:49:03 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:49:03 - docling.document_converter - Going to convert document batch...
+INFO:	04:49:03 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 867695f2dee0aa4b159cdcca0b203b23
+INFO:	04:49:03 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:49:03 - docling.document_converter - Finished converting document file in 0.44 sec.
+/opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:767: RuntimeWarning: Mean of empty slice
+  np.nanmean(
+/opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
+  return _nanquantile_unchecked(
+INFO:	04:49:03 - docling_jobkit.convert.results - Processed 1 docs in 0.44 seconds.
+INFO:	04:49:03 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 388f73f7-a5ab-4e05-84e1-741b0fd7af06 in 0.44 seconds
+INFO:	04:49:03 - uvicorn.access - 172.17.0.1:50370 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:49:03 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:49:03 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:49:03 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:49:03 - docling_serve.app - [TENANT_ID] Task 9cdb8d92-4483-4f73-b089-7b80c92e9eaa created with tenant_id='default'
+INFO:	04:49:03 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 9cdb8d92-4483-4f73-b089-7b80c92e9eaa
+INFO:	04:49:03 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:49:04 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 9cc0c70fdf0e48ff7b24803b4fd2e973
+INFO:	04:49:04 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:49:04 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:49:04 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:49:04 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:49:04 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  90%|████████▉ | 692/770 [00:00<00:00, 6896.72it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6964.67it/s]
+INFO:	04:49:04 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:49:04 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:49:05 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:49:05 - docling.document_converter - Going to convert document batch...
+INFO:	04:49:05 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 9cc0c70fdf0e48ff7b24803b4fd2e973
+INFO:	04:49:05 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:49:05 - docling.document_converter - Finished converting document file in 0.80 sec.
+/opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:767: RuntimeWarning: Mean of empty slice
+  np.nanmean(
+/opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
+  return _nanquantile_unchecked(
+INFO:	04:49:05 - docling_jobkit.convert.results - Processed 1 docs in 0.83 seconds.
+INFO:	04:49:05 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 9cdb8d92-4483-4f73-b089-7b80c92e9eaa in 0.83 seconds
+INFO:	04:49:05 - uvicorn.access - 172.17.0.1:50370 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:49:06 - uvicorn.access - 172.17.0.1:50370 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:49:06 - uvicorn.access - 172.17.0.1:50370 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+
+```
+
+</details>
+
+</details>
+
 ### ghcr.io/docling-project/docling-serve:v1.38.2
 
 <details id="v1.38.2-details">
@@ -91,128 +411,128 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	05:10:43 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:10:43 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	05:10:43 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	05:10:44 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	05:10:44 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	05:10:44 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	05:10:44 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
-INFO:	05:10:44 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
-INFO:	05:10:44 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	05:10:44 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
-INFO:	05:10:44 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	05:10:44 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	05:10:44 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	05:10:44 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/metrics$,/livez$,/health$,/healthz$,/readyz$,/ready$)
-INFO:	05:10:44 - uvicorn.error - Started server process [1]
-INFO:	05:10:44 - uvicorn.error - Waiting for application startup.
-INFO:	05:10:44 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:10:45 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	05:10:45 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:10:45 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	05:10:45 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:10:45 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash ee139b7d5c22d04c583a3fa2d63e4e5f
-INFO:	05:10:45 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:10:45 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	05:10:45 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 05:10:45.791273148 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	05:10:46 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:46 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:10:46 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:10:46 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  90%|████████▉ | 692/770 [00:00<00:00, 6870.11it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6974.93it/s]
-INFO:	05:10:46 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:10:46 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:47 - uvicorn.error - Application startup complete.
-INFO:	05:10:47 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	05:10:47 - docling_serve.app - Health check requested
-INFO:	05:10:47 - uvicorn.access - 172.17.0.1:42220 - "GET /health HTTP/1.1" 200
-INFO:	05:10:47 - docling_serve.app - Health check requested
-INFO:	05:10:47 - uvicorn.access - 172.17.0.1:42234 - "GET /health HTTP/1.1" 200
-INFO:	05:10:47 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:10:47 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:10:47 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:10:47 - docling_serve.app - [TENANT_ID] Task 266c84d1-accb-4b96-8aa4-95a82890fc4d created with tenant_id='default'
-INFO:	05:10:47 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 266c84d1-accb-4b96-8aa4-95a82890fc4d
-INFO:	05:10:47 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:10:47 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 70708e2b46df477157eae2faa10dcf46
-INFO:	05:10:47 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:10:47 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:47 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:10:47 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:10:47 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  86%|████████▌ | 661/770 [00:00<00:00, 6607.80it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6630.89it/s]
-INFO:	05:10:48 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:10:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:48 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:10:48 - docling.document_converter - Going to convert document batch...
-INFO:	05:10:48 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 70708e2b46df477157eae2faa10dcf46
-INFO:	05:10:48 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:10:49 - docling.document_converter - Finished converting document file in 0.92 sec.
+INFO:	04:48:53 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:48:53 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:48:53 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:48:54 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:48:54 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:48:54 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:48:54 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:48:54 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:48:54 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:48:54 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
+INFO:	04:48:54 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:48:54 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:48:54 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:48:54 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/metrics$,/health$,/healthz$,/ready$,/livez$,/readyz$)
+INFO:	04:48:54 - uvicorn.error - Started server process [1]
+INFO:	04:48:54 - uvicorn.error - Waiting for application startup.
+INFO:	04:48:54 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:48:55 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:48:55 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:48:55 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:48:55 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:48:55 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 648a1cae909b76fb4355cbeac6a289db
+INFO:	04:48:55 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:48:55 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:48:55 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:48:55.485229513 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:48:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:48:55 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:48:55 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:48:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  94%|█████████▎| 721/770 [00:00<00:00, 7195.72it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7252.85it/s]
+INFO:	04:48:56 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:48:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:48:57 - uvicorn.error - Application startup complete.
+INFO:	04:48:57 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:48:57 - docling_serve.app - Health check requested
+INFO:	04:48:57 - uvicorn.access - 172.17.0.1:56670 - "GET /health HTTP/1.1" 200
+INFO:	04:48:57 - docling_serve.app - Health check requested
+INFO:	04:48:57 - uvicorn.access - 172.17.0.1:56674 - "GET /health HTTP/1.1" 200
+INFO:	04:48:57 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:48:57 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:48:57 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:48:57 - docling_serve.app - [TENANT_ID] Task ed305eb2-dcbb-4abe-a75f-d31085aa07da created with tenant_id='default'
+INFO:	04:48:57 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task ed305eb2-dcbb-4abe-a75f-d31085aa07da
+INFO:	04:48:57 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:48:58 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 57357df20cb6a9d0c7bfa931d67e7be6
+INFO:	04:48:58 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:48:58 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:48:58 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:48:58 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:48:58 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  87%|████████▋ | 668/770 [00:00<00:00, 6662.49it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6707.07it/s]
+INFO:	04:48:58 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:48:58 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:48:59 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:48:59 - docling.document_converter - Going to convert document batch...
+INFO:	04:48:59 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 57357df20cb6a9d0c7bfa931d67e7be6
+INFO:	04:48:59 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:48:59 - docling.document_converter - Finished converting document file in 1.04 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:743: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:10:49 - docling_jobkit.convert.results - Processed 1 docs in 0.99 seconds.
-INFO:	05:10:49 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 266c84d1-accb-4b96-8aa4-95a82890fc4d in 0.99 seconds
-INFO:	05:10:49 - uvicorn.access - 172.17.0.1:42234 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:10:49 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:10:49 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:10:49 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:10:49 - docling_serve.app - [TENANT_ID] Task 4e9b0059-3af1-430d-8547-bf0208012747 created with tenant_id='default'
-INFO:	05:10:49 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 4e9b0059-3af1-430d-8547-bf0208012747
-INFO:	05:10:49 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:10:49 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 70708e2b46df477157eae2faa10dcf46
-INFO:	05:10:49 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:10:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:49 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:10:49 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:10:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  89%|████████▉ | 687/770 [00:00<00:00, 6866.24it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6866.81it/s]
-INFO:	05:10:50 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:10:50 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:50 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:10:50 - docling.document_converter - Going to convert document batch...
-INFO:	05:10:50 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 70708e2b46df477157eae2faa10dcf46
-INFO:	05:10:50 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:10:50 - docling.document_converter - Finished converting document file in 0.42 sec.
+INFO:	04:48:59 - docling_jobkit.convert.results - Processed 1 docs in 1.10 seconds.
+INFO:	04:48:59 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job ed305eb2-dcbb-4abe-a75f-d31085aa07da in 1.10 seconds
+INFO:	04:48:59 - uvicorn.access - 172.17.0.1:56674 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:48:59 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:48:59 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:48:59 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:48:59 - docling_serve.app - [TENANT_ID] Task d8f6bf97-24b0-47bd-8947-f5db3a3ab722 created with tenant_id='default'
+INFO:	04:48:59 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task d8f6bf97-24b0-47bd-8947-f5db3a3ab722
+INFO:	04:48:59 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:49:00 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 57357df20cb6a9d0c7bfa931d67e7be6
+INFO:	04:49:00 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:49:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:49:00 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:49:00 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:49:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  92%|█████████▏| 705/770 [00:00<00:00, 7045.45it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7066.23it/s]
+INFO:	04:49:00 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:49:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:49:01 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:49:01 - docling.document_converter - Going to convert document batch...
+INFO:	04:49:01 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 57357df20cb6a9d0c7bfa931d67e7be6
+INFO:	04:49:01 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:49:01 - docling.document_converter - Finished converting document file in 0.58 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:743: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:10:50 - docling_jobkit.convert.results - Processed 1 docs in 0.42 seconds.
-INFO:	05:10:50 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 4e9b0059-3af1-430d-8547-bf0208012747 in 0.42 seconds
-INFO:	05:10:51 - uvicorn.access - 172.17.0.1:42234 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:10:51 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:10:51 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:10:51 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:10:51 - docling_serve.app - [TENANT_ID] Task ed24b186-6f92-4cdb-a57f-1356c0f47285 created with tenant_id='default'
-INFO:	05:10:51 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task ed24b186-6f92-4cdb-a57f-1356c0f47285
-INFO:	05:10:51 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:10:51 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 7ac0a2c81c108429ecb74c27ccf0172d
-INFO:	05:10:51 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:10:51 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:51 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:10:51 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:10:51 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8359.90it/s]
-INFO:	05:10:52 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:10:52 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:52 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:10:52 - docling.document_converter - Going to convert document batch...
-INFO:	05:10:52 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7ac0a2c81c108429ecb74c27ccf0172d
-INFO:	05:10:52 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:10:52 - docling.document_converter - Finished converting document file in 0.30 sec.
+INFO:	04:49:01 - docling_jobkit.convert.results - Processed 1 docs in 0.58 seconds.
+INFO:	04:49:01 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job d8f6bf97-24b0-47bd-8947-f5db3a3ab722 in 0.58 seconds
+INFO:	04:49:01 - uvicorn.access - 172.17.0.1:56674 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:49:01 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:49:01 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:49:01 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:49:01 - docling_serve.app - [TENANT_ID] Task 7e6a2590-3d16-470f-b389-6bed65c07956 created with tenant_id='default'
+INFO:	04:49:01 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 7e6a2590-3d16-470f-b389-6bed65c07956
+INFO:	04:49:01 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:49:02 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 288c9f21a0259202275033661f6696cf
+INFO:	04:49:02 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:49:02 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:49:02 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:49:02 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:49:02 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  95%|█████████▍| 731/770 [00:00<00:00, 7281.50it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7442.59it/s]
+INFO:	04:49:02 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:49:02 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:49:03 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:49:03 - docling.document_converter - Going to convert document batch...
+INFO:	04:49:03 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 288c9f21a0259202275033661f6696cf
+INFO:	04:49:03 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:49:03 - docling.document_converter - Finished converting document file in 0.46 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:743: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:10:52 - docling_jobkit.convert.results - Processed 1 docs in 0.33 seconds.
-INFO:	05:10:52 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job ed24b186-6f92-4cdb-a57f-1356c0f47285 in 0.33 seconds
-INFO:	05:10:53 - uvicorn.access - 172.17.0.1:42234 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:10:53 - uvicorn.access - 172.17.0.1:42234 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	05:10:53 - uvicorn.access - 172.17.0.1:42234 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:49:03 - docling_jobkit.convert.results - Processed 1 docs in 0.49 seconds.
+INFO:	04:49:03 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 7e6a2590-3d16-470f-b389-6bed65c07956 in 0.49 seconds
+INFO:	04:49:03 - uvicorn.access - 172.17.0.1:56674 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:49:04 - uvicorn.access - 172.17.0.1:56674 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:49:04 - uvicorn.access - 172.17.0.1:56674 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -250,128 +570,128 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	05:10:32 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:10:32 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	05:10:32 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	05:10:33 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	05:10:33 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	05:10:33 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	05:10:33 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
-INFO:	05:10:33 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
-INFO:	05:10:33 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	05:10:33 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
-INFO:	05:10:33 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	05:10:33 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	05:10:33 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	05:10:33 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/health$,/metrics$,/ready$,/readyz$,/livez$,/healthz$)
-INFO:	05:10:33 - uvicorn.error - Started server process [1]
-INFO:	05:10:33 - uvicorn.error - Waiting for application startup.
-INFO:	05:10:33 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:10:34 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	05:10:34 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:10:34 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	05:10:34 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:10:35 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 05708b569b073f9a4d517101f6b5e6d5
-INFO:	05:10:35 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:10:35 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	05:10:35 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 05:10:35.356213436 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	05:10:35 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:35 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:10:35 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:10:35 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  91%|█████████ | 701/770 [00:00<00:00, 6994.90it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7016.58it/s]
-INFO:	05:10:36 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:10:36 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:36 - uvicorn.error - Application startup complete.
-INFO:	05:10:36 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	05:10:36 - docling_serve.app - Health check requested
-INFO:	05:10:36 - uvicorn.access - 172.17.0.1:38974 - "GET /health HTTP/1.1" 200
-INFO:	05:10:36 - docling_serve.app - Health check requested
-INFO:	05:10:36 - uvicorn.access - 172.17.0.1:38976 - "GET /health HTTP/1.1" 200
-INFO:	05:10:36 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:10:36 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:10:36 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:10:36 - docling_serve.app - [TENANT_ID] Task 93dc10af-5720-4f34-ab5e-d65d23ee9333 created with tenant_id='default'
-INFO:	05:10:36 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 93dc10af-5720-4f34-ab5e-d65d23ee9333
-INFO:	05:10:36 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:10:36 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash d4644e0b466a049b3ddcd48dc623a30b
-INFO:	05:10:36 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:10:36 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:36 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:10:36 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:10:36 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  87%|████████▋ | 667/770 [00:00<00:00, 6668.27it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6706.18it/s]
-INFO:	05:10:37 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:10:37 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:37 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:10:37 - docling.document_converter - Going to convert document batch...
-INFO:	05:10:37 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash d4644e0b466a049b3ddcd48dc623a30b
-INFO:	05:10:37 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:10:37 - docling.document_converter - Finished converting document file in 0.49 sec.
+INFO:	04:45:48 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:45:48 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:45:49 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:45:49 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:45:49 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:45:49 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:45:49 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:45:49 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:45:49 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:45:49 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
+INFO:	04:45:49 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:45:49 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:45:49 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:45:49 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/readyz$,/ready$,/healthz$,/health$,/livez$,/metrics$)
+INFO:	04:45:49 - uvicorn.error - Started server process [1]
+INFO:	04:45:49 - uvicorn.error - Waiting for application startup.
+INFO:	04:45:49 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:45:50 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:45:50 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:45:50 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:45:50 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:45:50 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 9d87f6557e8d438cde1f6f2b227deddc
+INFO:	04:45:50 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:45:50 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:45:50 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:45:50.580692130 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:45:50 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:50 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:45:50 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:45:50 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  81%|████████  | 625/770 [00:00<00:00, 6211.28it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6332.17it/s]
+INFO:	04:45:51 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:45:51 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:52 - uvicorn.error - Application startup complete.
+INFO:	04:45:52 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:45:52 - docling_serve.app - Health check requested
+INFO:	04:45:52 - uvicorn.access - 172.17.0.1:58600 - "GET /health HTTP/1.1" 200
+INFO:	04:45:52 - docling_serve.app - Health check requested
+INFO:	04:45:52 - uvicorn.access - 172.17.0.1:58604 - "GET /health HTTP/1.1" 200
+INFO:	04:45:52 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:45:52 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:45:52 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:45:52 - docling_serve.app - [TENANT_ID] Task 1df5c9b7-1465-4c95-9baf-cef2f0dff2c0 created with tenant_id='default'
+INFO:	04:45:52 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 1df5c9b7-1465-4c95-9baf-cef2f0dff2c0
+INFO:	04:45:52 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:45:52 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash ca533a2646f625e7774cb3b53e44cd4d
+INFO:	04:45:52 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:45:52 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:52 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:45:52 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:45:52 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  82%|████████▏ | 633/770 [00:00<00:00, 6321.96it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6571.46it/s]
+INFO:	04:45:53 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:45:53 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:53 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:45:53 - docling.document_converter - Going to convert document batch...
+INFO:	04:45:53 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash ca533a2646f625e7774cb3b53e44cd4d
+INFO:	04:45:53 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:45:53 - docling.document_converter - Finished converting document file in 0.58 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:743: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:10:37 - docling_jobkit.convert.results - Processed 1 docs in 0.55 seconds.
-INFO:	05:10:37 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 93dc10af-5720-4f34-ab5e-d65d23ee9333 in 0.55 seconds
-INFO:	05:10:38 - uvicorn.access - 172.17.0.1:38976 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:10:38 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:10:38 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:10:38 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:10:38 - docling_serve.app - [TENANT_ID] Task c65e8725-96fe-4633-84c7-cfc4b04afc94 created with tenant_id='default'
-INFO:	05:10:38 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task c65e8725-96fe-4633-84c7-cfc4b04afc94
-INFO:	05:10:38 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:10:38 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash d4644e0b466a049b3ddcd48dc623a30b
-INFO:	05:10:38 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:10:38 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:39 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:10:39 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:10:39 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  90%|█████████ | 696/770 [00:00<00:00, 6956.36it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7253.31it/s]
-INFO:	05:10:39 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:10:39 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:40 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:10:40 - docling.document_converter - Going to convert document batch...
-INFO:	05:10:40 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash d4644e0b466a049b3ddcd48dc623a30b
-INFO:	05:10:40 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:10:40 - docling.document_converter - Finished converting document file in 0.44 sec.
+INFO:	04:45:54 - docling_jobkit.convert.results - Processed 1 docs in 0.64 seconds.
+INFO:	04:45:54 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 1df5c9b7-1465-4c95-9baf-cef2f0dff2c0 in 0.64 seconds
+INFO:	04:45:54 - uvicorn.access - 172.17.0.1:58604 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:45:54 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:45:54 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:45:54 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:45:54 - docling_serve.app - [TENANT_ID] Task 6e0482e6-2969-4cad-9198-58b0027f236e created with tenant_id='default'
+INFO:	04:45:54 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 6e0482e6-2969-4cad-9198-58b0027f236e
+INFO:	04:45:54 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:45:54 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash ca533a2646f625e7774cb3b53e44cd4d
+INFO:	04:45:54 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:45:54 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:55 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:45:55 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:45:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  75%|███████▌  | 578/770 [00:00<00:00, 5756.62it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 5912.07it/s]
+INFO:	04:45:55 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:45:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:56 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:45:56 - docling.document_converter - Going to convert document batch...
+INFO:	04:45:56 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash ca533a2646f625e7774cb3b53e44cd4d
+INFO:	04:45:56 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:45:56 - docling.document_converter - Finished converting document file in 0.55 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:743: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:10:40 - docling_jobkit.convert.results - Processed 1 docs in 0.44 seconds.
-INFO:	05:10:40 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job c65e8725-96fe-4633-84c7-cfc4b04afc94 in 0.44 seconds
-INFO:	05:10:40 - uvicorn.access - 172.17.0.1:38976 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:10:40 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:10:40 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:10:40 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:10:40 - docling_serve.app - [TENANT_ID] Task 2f31f49d-c31b-46ec-ab0f-8242f9f1d670 created with tenant_id='default'
-INFO:	05:10:40 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 2f31f49d-c31b-46ec-ab0f-8242f9f1d670
-INFO:	05:10:40 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:10:40 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash b0ea2614acf844a97a06853b980245b6
-INFO:	05:10:40 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:10:40 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:40 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:10:40 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:10:40 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  92%|█████████▏| 706/770 [00:00<00:00, 7050.86it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7044.12it/s]
-INFO:	05:10:41 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:10:41 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:10:41 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:10:41 - docling.document_converter - Going to convert document batch...
-INFO:	05:10:41 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash b0ea2614acf844a97a06853b980245b6
-INFO:	05:10:41 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:10:41 - docling.document_converter - Finished converting document file in 0.41 sec.
+INFO:	04:45:56 - docling_jobkit.convert.results - Processed 1 docs in 0.55 seconds.
+INFO:	04:45:56 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 6e0482e6-2969-4cad-9198-58b0027f236e in 0.55 seconds
+INFO:	04:45:56 - uvicorn.access - 172.17.0.1:58604 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:45:56 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:45:56 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:45:56 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:45:56 - docling_serve.app - [TENANT_ID] Task 1c28c12d-9f4c-46da-9e0f-bf1e7be91e9a created with tenant_id='default'
+INFO:	04:45:56 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 1c28c12d-9f4c-46da-9e0f-bf1e7be91e9a
+INFO:	04:45:56 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:45:56 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 8fd412f7459b81e2dac61f39a16d321b
+INFO:	04:45:56 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:45:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:56 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:45:56 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:45:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  95%|█████████▍| 729/770 [00:00<00:00, 7289.10it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7337.06it/s]
+INFO:	04:45:57 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:45:57 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:57 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:45:57 - docling.document_converter - Going to convert document batch...
+INFO:	04:45:57 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 8fd412f7459b81e2dac61f39a16d321b
+INFO:	04:45:57 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:45:57 - docling.document_converter - Finished converting document file in 0.46 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:743: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:10:41 - docling_jobkit.convert.results - Processed 1 docs in 0.44 seconds.
-INFO:	05:10:41 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 2f31f49d-c31b-46ec-ab0f-8242f9f1d670 in 0.44 seconds
-INFO:	05:10:42 - uvicorn.access - 172.17.0.1:38976 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:10:42 - uvicorn.access - 172.17.0.1:38976 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	05:10:42 - uvicorn.access - 172.17.0.1:38976 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:45:57 - docling_jobkit.convert.results - Processed 1 docs in 0.49 seconds.
+INFO:	04:45:57 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 1c28c12d-9f4c-46da-9e0f-bf1e7be91e9a in 0.49 seconds
+INFO:	04:45:58 - uvicorn.access - 172.17.0.1:58604 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:45:59 - uvicorn.access - 172.17.0.1:58604 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:45:59 - uvicorn.access - 172.17.0.1:58604 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -409,128 +729,128 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	05:06:35 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:06:35 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	05:06:35 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	05:06:35 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	05:06:35 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	05:06:35 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	05:06:35 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
-INFO:	05:06:35 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
-INFO:	05:06:35 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	05:06:35 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
-INFO:	05:06:35 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	05:06:35 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	05:06:35 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	05:06:35 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/metrics$,/health$,/healthz$,/livez$,/ready$,/readyz$)
-INFO:	05:06:35 - uvicorn.error - Started server process [1]
-INFO:	05:06:35 - uvicorn.error - Waiting for application startup.
-INFO:	05:06:35 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:06:36 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	05:06:36 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:06:36 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	05:06:36 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:06:36 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash e74f9f41b13688891b78fbf4eda57832
-INFO:	05:06:37 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:06:37 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	05:06:37 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 05:06:37.081388703 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	05:06:37 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:37 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:06:37 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:06:37 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  87%|████████▋ | 670/770 [00:00<00:00, 6674.45it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6830.94it/s]
-INFO:	05:06:37 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:06:37 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:38 - uvicorn.error - Application startup complete.
-INFO:	05:06:38 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	05:06:38 - docling_serve.app - Health check requested
-INFO:	05:06:38 - uvicorn.access - 172.17.0.1:57524 - "GET /health HTTP/1.1" 200
-INFO:	05:06:38 - docling_serve.app - Health check requested
-INFO:	05:06:38 - uvicorn.access - 172.17.0.1:57532 - "GET /health HTTP/1.1" 200
-INFO:	05:06:38 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:06:38 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:06:38 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:06:38 - docling_serve.app - [TENANT_ID] Task 6146eb1c-a112-4d44-bb88-659e58f9ca32 created with tenant_id='default'
-INFO:	05:06:38 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 6146eb1c-a112-4d44-bb88-659e58f9ca32
-INFO:	05:06:38 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:06:38 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 8cbac1f19989dd8c485ff36efec0659f
-INFO:	05:06:38 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:06:38 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:38 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:06:38 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:06:38 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  86%|████████▌ | 660/770 [00:00<00:00, 6595.65it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6597.90it/s]
-INFO:	05:06:39 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:06:39 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:39 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:06:39 - docling.document_converter - Going to convert document batch...
-INFO:	05:06:39 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 8cbac1f19989dd8c485ff36efec0659f
-INFO:	05:06:39 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:06:39 - docling.document_converter - Finished converting document file in 0.56 sec.
+INFO:	04:45:53 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:45:53 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:45:53 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:45:53 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:45:53 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:45:53 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:45:53 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:45:53 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:45:53 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:45:53 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
+INFO:	04:45:53 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:45:53 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:45:53 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:45:53 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/ready$,/readyz$,/health$,/livez$,/healthz$,/metrics$)
+INFO:	04:45:54 - uvicorn.error - Started server process [1]
+INFO:	04:45:54 - uvicorn.error - Waiting for application startup.
+INFO:	04:45:54 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:45:54 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:45:54 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:45:54 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:45:54 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:45:54 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 768ad56400be4da8963584055b991a06
+INFO:	04:45:54 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:45:54 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:45:54 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:45:54.901560055 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:45:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:55 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:45:55 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:45:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  94%|█████████▍| 725/770 [00:00<00:00, 7229.05it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7326.43it/s]
+INFO:	04:45:55 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:45:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:55 - uvicorn.error - Application startup complete.
+INFO:	04:45:55 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:45:56 - docling_serve.app - Health check requested
+INFO:	04:45:56 - uvicorn.access - 172.17.0.1:52802 - "GET /health HTTP/1.1" 200
+INFO:	04:45:56 - docling_serve.app - Health check requested
+INFO:	04:45:56 - uvicorn.access - 172.17.0.1:52814 - "GET /health HTTP/1.1" 200
+INFO:	04:45:56 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:45:56 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:45:56 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:45:56 - docling_serve.app - [TENANT_ID] Task f6743a28-9e9e-4efe-bf92-8798005c643c created with tenant_id='default'
+INFO:	04:45:56 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task f6743a28-9e9e-4efe-bf92-8798005c643c
+INFO:	04:45:56 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:45:56 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash ee33da53cb332bf720f1541ef557d245
+INFO:	04:45:56 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:45:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:56 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:45:56 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:45:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  91%|█████████▏| 704/770 [00:00<00:00, 7034.34it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7039.16it/s]
+INFO:	04:45:57 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:45:57 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:57 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:45:57 - docling.document_converter - Going to convert document batch...
+INFO:	04:45:57 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash ee33da53cb332bf720f1541ef557d245
+INFO:	04:45:57 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:45:57 - docling.document_converter - Finished converting document file in 0.55 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:743: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:06:40 - docling_jobkit.convert.results - Processed 1 docs in 0.62 seconds.
-INFO:	05:06:40 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 6146eb1c-a112-4d44-bb88-659e58f9ca32 in 0.62 seconds
-INFO:	05:06:40 - uvicorn.access - 172.17.0.1:57532 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:06:40 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:06:40 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:06:40 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:06:40 - docling_serve.app - [TENANT_ID] Task d65d4279-ac76-411d-b1d5-1a4dc21a0ba2 created with tenant_id='default'
-INFO:	05:06:40 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task d65d4279-ac76-411d-b1d5-1a4dc21a0ba2
-INFO:	05:06:40 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:06:41 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 8cbac1f19989dd8c485ff36efec0659f
-INFO:	05:06:41 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:06:41 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:41 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:06:41 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:06:41 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 639/770 [00:00<00:00, 6365.30it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6411.22it/s]
-INFO:	05:06:41 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:06:41 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:42 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:06:42 - docling.document_converter - Going to convert document batch...
-INFO:	05:06:42 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 8cbac1f19989dd8c485ff36efec0659f
-INFO:	05:06:42 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:06:42 - docling.document_converter - Finished converting document file in 0.42 sec.
+INFO:	04:45:58 - docling_jobkit.convert.results - Processed 1 docs in 0.60 seconds.
+INFO:	04:45:58 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job f6743a28-9e9e-4efe-bf92-8798005c643c in 0.60 seconds
+INFO:	04:45:58 - uvicorn.access - 172.17.0.1:52814 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:45:58 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:45:58 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:45:58 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:45:58 - docling_serve.app - [TENANT_ID] Task 85bc1bae-c9a0-4942-8e65-09dde730c031 created with tenant_id='default'
+INFO:	04:45:58 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 85bc1bae-c9a0-4942-8e65-09dde730c031
+INFO:	04:45:58 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:45:59 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash ee33da53cb332bf720f1541ef557d245
+INFO:	04:45:59 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:45:59 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:45:59 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:45:59 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:45:59 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  82%|████████▏ | 634/770 [00:00<00:00, 6331.02it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6162.12it/s]
+INFO:	04:45:59 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:45:59 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:46:00 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:46:00 - docling.document_converter - Going to convert document batch...
+INFO:	04:46:00 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash ee33da53cb332bf720f1541ef557d245
+INFO:	04:46:00 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:46:00 - docling.document_converter - Finished converting document file in 0.64 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:743: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:06:42 - docling_jobkit.convert.results - Processed 1 docs in 0.43 seconds.
-INFO:	05:06:42 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job d65d4279-ac76-411d-b1d5-1a4dc21a0ba2 in 0.43 seconds
-INFO:	05:06:42 - uvicorn.access - 172.17.0.1:57532 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:06:42 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:06:42 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:06:42 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:06:42 - docling_serve.app - [TENANT_ID] Task b72f1422-ebbd-4313-b5a7-f977df1e953b created with tenant_id='default'
-INFO:	05:06:42 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task b72f1422-ebbd-4313-b5a7-f977df1e953b
-INFO:	05:06:42 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:06:42 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 4fa5caf7e8092416b78c52fe7ac35118
-INFO:	05:06:42 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:06:42 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:42 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:06:42 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:06:42 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 639/770 [00:00<00:00, 6383.69it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6433.02it/s]
-INFO:	05:06:43 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:06:43 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:43 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:06:43 - docling.document_converter - Going to convert document batch...
-INFO:	05:06:43 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 4fa5caf7e8092416b78c52fe7ac35118
-INFO:	05:06:43 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:06:43 - docling.document_converter - Finished converting document file in 0.28 sec.
+INFO:	04:46:00 - docling_jobkit.convert.results - Processed 1 docs in 0.64 seconds.
+INFO:	04:46:00 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 85bc1bae-c9a0-4942-8e65-09dde730c031 in 0.64 seconds
+INFO:	04:46:00 - uvicorn.access - 172.17.0.1:52814 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:46:00 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:46:00 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:46:00 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:46:00 - docling_serve.app - [TENANT_ID] Task 18581bfd-d101-4f69-9e61-6641b7a636ff created with tenant_id='default'
+INFO:	04:46:00 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 18581bfd-d101-4f69-9e61-6641b7a636ff
+INFO:	04:46:00 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:46:00 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash bf2d58ba5240fd55cb9d9221e637b3fd
+INFO:	04:46:00 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:46:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:46:00 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:46:00 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:46:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  77%|███████▋  | 594/770 [00:00<00:00, 5913.35it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 5886.29it/s]
+INFO:	04:46:01 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:46:01 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:46:01 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:46:01 - docling.document_converter - Going to convert document batch...
+INFO:	04:46:01 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash bf2d58ba5240fd55cb9d9221e637b3fd
+INFO:	04:46:01 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:46:01 - docling.document_converter - Finished converting document file in 0.30 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:743: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:06:43 - docling_jobkit.convert.results - Processed 1 docs in 0.32 seconds.
-INFO:	05:06:43 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job b72f1422-ebbd-4313-b5a7-f977df1e953b in 0.32 seconds
-INFO:	05:06:44 - uvicorn.access - 172.17.0.1:57532 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:06:45 - uvicorn.access - 172.17.0.1:57532 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	05:06:45 - uvicorn.access - 172.17.0.1:57532 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:46:01 - docling_jobkit.convert.results - Processed 1 docs in 0.33 seconds.
+INFO:	04:46:01 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 18581bfd-d101-4f69-9e61-6641b7a636ff in 0.33 seconds
+INFO:	04:46:02 - uvicorn.access - 172.17.0.1:52814 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:46:02 - uvicorn.access - 172.17.0.1:52814 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:46:02 - uvicorn.access - 172.17.0.1:52814 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -568,128 +888,128 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	05:06:17 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:06:17 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	05:06:17 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	05:06:22 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	05:06:22 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	05:06:22 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	05:06:22 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
-INFO:	05:06:22 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
-INFO:	05:06:22 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	05:06:22 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
-INFO:	05:06:22 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	05:06:22 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	05:06:22 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	05:06:22 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/livez$,/ready$,/readyz$,/health$,/healthz$,/metrics$)
-INFO:	05:06:22 - uvicorn.error - Started server process [1]
-INFO:	05:06:22 - uvicorn.error - Waiting for application startup.
-INFO:	05:06:26 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:06:26 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	05:06:26 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:06:26 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	05:06:26 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:06:26 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 811a003628dad8a3195ada493ad268cc
-INFO:	05:06:26 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:06:26 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	05:06:26 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 05:06:27.005617485 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	05:06:27 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:27 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:06:27 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:06:27 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  78%|███████▊  | 599/770 [00:00<00:00, 5987.84it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7248.83it/s]
-INFO:	05:06:28 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:06:28 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:28 - uvicorn.error - Application startup complete.
-INFO:	05:06:28 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	05:06:29 - docling_serve.app - Health check requested
-INFO:	05:06:29 - uvicorn.access - 172.17.0.1:46584 - "GET /health HTTP/1.1" 200
-INFO:	05:06:29 - docling_serve.app - Health check requested
-INFO:	05:06:29 - uvicorn.access - 172.17.0.1:46594 - "GET /health HTTP/1.1" 200
-INFO:	05:06:29 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:06:29 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:06:29 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:06:29 - docling_serve.app - [TENANT_ID] Task e577caab-cba4-4461-9951-e36cc76280a3 created with tenant_id='default'
-INFO:	05:06:29 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task e577caab-cba4-4461-9951-e36cc76280a3
-INFO:	05:06:29 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:06:29 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash d77d9a250580cec11466117d63aa2477
-INFO:	05:06:29 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:06:29 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:29 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:06:29 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:06:29 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  97%|█████████▋| 748/770 [00:00<00:00, 7447.88it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7478.80it/s]
-INFO:	05:06:30 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:06:30 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:30 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:06:30 - docling.document_converter - Going to convert document batch...
-INFO:	05:06:30 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash d77d9a250580cec11466117d63aa2477
-INFO:	05:06:30 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:06:30 - docling.document_converter - Finished converting document file in 0.44 sec.
+INFO:	04:42:40 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:42:40 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:42:40 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:42:41 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:42:41 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:42:41 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:42:41 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:42:41 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:42:41 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:42:41 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
+INFO:	04:42:41 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:42:41 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:42:41 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:42:41 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/livez$,/healthz$,/ready$,/metrics$,/health$,/readyz$)
+INFO:	04:42:41 - uvicorn.error - Started server process [1]
+INFO:	04:42:41 - uvicorn.error - Waiting for application startup.
+INFO:	04:42:44 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:42:44 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:42:44 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:42:44 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:42:44 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:42:44 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash dfd3e23e99bd608bfa02eaeda698e42a
+INFO:	04:42:44 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:42:44 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:42:44 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:42:44.725220459 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:42:45 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:42:45 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:42:45 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:42:45 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  80%|████████  | 616/770 [00:00<00:00, 6156.42it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6296.40it/s]
+INFO:	04:42:45 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:42:45 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:42:46 - uvicorn.error - Application startup complete.
+INFO:	04:42:46 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:42:46 - docling_serve.app - Health check requested
+INFO:	04:42:46 - uvicorn.access - 172.17.0.1:45186 - "GET /health HTTP/1.1" 200
+INFO:	04:42:46 - docling_serve.app - Health check requested
+INFO:	04:42:46 - uvicorn.access - 172.17.0.1:45200 - "GET /health HTTP/1.1" 200
+INFO:	04:42:46 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:42:46 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:42:46 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:42:46 - docling_serve.app - [TENANT_ID] Task 937b48fc-0d97-48f5-ba29-f6723ba2fcbf created with tenant_id='default'
+INFO:	04:42:46 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 937b48fc-0d97-48f5-ba29-f6723ba2fcbf
+INFO:	04:42:46 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:42:46 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash c9df3d27e9eb2f4098b48f4522013c97
+INFO:	04:42:46 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:42:46 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:42:46 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:42:46 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:42:46 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 27983.59it/s]
+INFO:	04:42:47 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:42:47 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:42:48 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:42:48 - docling.document_converter - Going to convert document batch...
+INFO:	04:42:48 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash c9df3d27e9eb2f4098b48f4522013c97
+INFO:	04:42:48 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:42:48 - docling.document_converter - Finished converting document file in 0.57 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:681: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:06:30 - docling_jobkit.convert.results - Processed 1 docs in 0.50 seconds.
-INFO:	05:06:30 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job e577caab-cba4-4461-9951-e36cc76280a3 in 0.50 seconds
-INFO:	05:06:31 - uvicorn.access - 172.17.0.1:46594 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:06:31 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:06:31 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:06:31 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:06:31 - docling_serve.app - [TENANT_ID] Task 5a6e1a1b-8858-4c39-9905-fcb8f2821651 created with tenant_id='default'
-INFO:	05:06:31 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 5a6e1a1b-8858-4c39-9905-fcb8f2821651
-INFO:	05:06:31 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:06:31 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash d77d9a250580cec11466117d63aa2477
-INFO:	05:06:31 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:06:31 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:31 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:06:31 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:06:31 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  84%|████████▍ | 646/770 [00:00<00:00, 6425.99it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6499.28it/s]
-INFO:	05:06:32 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:06:32 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:32 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:06:32 - docling.document_converter - Going to convert document batch...
-INFO:	05:06:32 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash d77d9a250580cec11466117d63aa2477
-INFO:	05:06:32 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:06:32 - docling.document_converter - Finished converting document file in 0.42 sec.
+INFO:	04:42:48 - docling_jobkit.convert.results - Processed 1 docs in 0.62 seconds.
+INFO:	04:42:48 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 937b48fc-0d97-48f5-ba29-f6723ba2fcbf in 0.62 seconds
+INFO:	04:42:48 - uvicorn.access - 172.17.0.1:45200 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:42:48 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:42:48 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:42:48 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:42:48 - docling_serve.app - [TENANT_ID] Task 91104bde-7cea-40b6-9d64-02f76eb1298d created with tenant_id='default'
+INFO:	04:42:48 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 91104bde-7cea-40b6-9d64-02f76eb1298d
+INFO:	04:42:48 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:42:48 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash c9df3d27e9eb2f4098b48f4522013c97
+INFO:	04:42:48 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:42:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:42:48 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:42:48 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:42:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7965.64it/s]
+INFO:	04:42:49 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:42:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:42:49 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:42:49 - docling.document_converter - Going to convert document batch...
+INFO:	04:42:49 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash c9df3d27e9eb2f4098b48f4522013c97
+INFO:	04:42:49 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:42:49 - docling.document_converter - Finished converting document file in 0.48 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:681: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:06:32 - docling_jobkit.convert.results - Processed 1 docs in 0.42 seconds.
-INFO:	05:06:32 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 5a6e1a1b-8858-4c39-9905-fcb8f2821651 in 0.42 seconds
-INFO:	05:06:33 - uvicorn.access - 172.17.0.1:46594 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:06:33 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:06:33 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:06:33 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:06:33 - docling_serve.app - [TENANT_ID] Task 831048a0-a563-4cdf-aa0c-6d4678c8f49d created with tenant_id='default'
-INFO:	05:06:33 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 831048a0-a563-4cdf-aa0c-6d4678c8f49d
-INFO:	05:06:33 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:06:33 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash f8867c55498a2013c154d7bc373dfc25
-INFO:	05:06:33 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:06:33 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:33 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:06:33 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:06:33 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  82%|████████▏ | 631/770 [00:00<00:00, 6302.33it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6359.19it/s]
-INFO:	05:06:34 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:06:34 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:06:35 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:06:35 - docling.document_converter - Going to convert document batch...
-INFO:	05:06:35 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash f8867c55498a2013c154d7bc373dfc25
-INFO:	05:06:35 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:06:35 - docling.document_converter - Finished converting document file in 0.41 sec.
+INFO:	04:42:49 - docling_jobkit.convert.results - Processed 1 docs in 0.48 seconds.
+INFO:	04:42:49 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 91104bde-7cea-40b6-9d64-02f76eb1298d in 0.48 seconds
+INFO:	04:42:50 - uvicorn.access - 172.17.0.1:45200 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:42:50 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:42:50 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:42:50 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:42:50 - docling_serve.app - [TENANT_ID] Task 0543f4ee-f0e6-491c-97b4-596e11e60cd8 created with tenant_id='default'
+INFO:	04:42:50 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 0543f4ee-f0e6-491c-97b4-596e11e60cd8
+INFO:	04:42:50 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:42:50 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 210a2460c39df2e0c34448a65bea6887
+INFO:	04:42:50 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:42:50 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:42:50 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:42:50 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:42:50 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  78%|███████▊  | 599/770 [00:00<00:00, 5952.38it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6062.75it/s]
+INFO:	04:42:51 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:42:51 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:42:52 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:42:52 - docling.document_converter - Going to convert document batch...
+INFO:	04:42:52 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 210a2460c39df2e0c34448a65bea6887
+INFO:	04:42:52 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:42:52 - docling.document_converter - Finished converting document file in 0.46 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:681: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:06:35 - docling_jobkit.convert.results - Processed 1 docs in 0.44 seconds.
-INFO:	05:06:35 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 831048a0-a563-4cdf-aa0c-6d4678c8f49d in 0.44 seconds
-INFO:	05:06:35 - uvicorn.access - 172.17.0.1:46594 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:06:36 - uvicorn.access - 172.17.0.1:46594 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	05:06:36 - uvicorn.access - 172.17.0.1:46594 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:42:52 - docling_jobkit.convert.results - Processed 1 docs in 0.48 seconds.
+INFO:	04:42:52 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 0543f4ee-f0e6-491c-97b4-596e11e60cd8 in 0.48 seconds
+INFO:	04:42:52 - uvicorn.access - 172.17.0.1:45200 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:42:52 - uvicorn.access - 172.17.0.1:45200 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:42:52 - uvicorn.access - 172.17.0.1:45200 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -727,152 +1047,152 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	05:02:21 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:02:21 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	05:02:21 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	05:02:22 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	05:02:22 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	05:02:22 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	05:02:22 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
-INFO:	05:02:22 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
-INFO:	05:02:22 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	05:02:22 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
-INFO:	05:02:22 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	05:02:22 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	05:02:22 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	05:02:22 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/health$,/readyz$,/livez$,/metrics$,/healthz$,/ready$)
-INFO:	05:02:22 - uvicorn.error - Started server process [1]
-INFO:	05:02:22 - uvicorn.error - Waiting for application startup.
-INFO:	05:02:25 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:02:26 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	05:02:26 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:02:26 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	05:02:26 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:02:26 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash ffff0321c892ed653962337c4de09a93
-INFO:	05:02:26 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:02:26 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	05:02:26 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 05:02:26.435098729 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	05:02:26 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 05:02:26,672 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:26,674 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 05:02:26,769 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:26,769 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 05:02:26,822 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:26,822 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	05:02:26 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:02:26 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:02:26 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  84%|████████▍ | 646/770 [00:00<00:00, 6457.82it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6526.28it/s]
-INFO:	05:02:27 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:02:27 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:02:28 - uvicorn.error - Application startup complete.
-INFO:	05:02:28 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	05:02:28 - docling_serve.app - Health check requested
-INFO:	05:02:28 - uvicorn.access - 172.17.0.1:47274 - "GET /health HTTP/1.1" 200
-INFO:	05:02:28 - docling_serve.app - Health check requested
-INFO:	05:02:28 - uvicorn.access - 172.17.0.1:47288 - "GET /health HTTP/1.1" 200
-INFO:	05:02:28 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:02:28 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:02:28 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:02:28 - docling_serve.app - [TENANT_ID] Task fa3c21ca-79b2-43e1-b71f-4eb0aa38137c created with tenant_id='default'
-INFO:	05:02:28 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task fa3c21ca-79b2-43e1-b71f-4eb0aa38137c
-INFO:	05:02:28 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:02:28 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash e00507e72c8d7968d8f5362d9d50dcdb
-INFO:	05:02:28 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:02:28 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 05:02:28,737 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:28,737 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 05:02:28,784 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:28,784 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 05:02:28,845 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:28,846 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	05:02:28 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:02:28 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:02:28 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  82%|████████▏ | 635/770 [00:00<00:00, 6342.91it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6380.85it/s]
-INFO:	05:02:29 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:02:29 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:02:29 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:02:29 - docling.document_converter - Going to convert document batch...
-INFO:	05:02:29 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash e00507e72c8d7968d8f5362d9d50dcdb
-INFO:	05:02:29 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:02:29 - docling.document_converter - Finished converting document file in 0.46 sec.
+INFO:	04:42:25 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:42:25 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:42:25 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:42:26 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:42:26 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:42:26 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:42:26 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:42:26 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:42:26 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:42:26 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
+INFO:	04:42:26 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:42:26 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:42:26 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:42:26 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/readyz$,/health$,/ready$,/livez$,/healthz$,/metrics$)
+INFO:	04:42:27 - uvicorn.error - Started server process [1]
+INFO:	04:42:27 - uvicorn.error - Waiting for application startup.
+INFO:	04:42:34 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:42:35 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:42:35 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:42:35 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:42:35 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:42:35 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 09ad7eb42b1b02c6f33727a896018794
+INFO:	04:42:35 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:42:35 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:42:35 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:42:35.579880052 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:42:35 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:42:35,829 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:42:35,831 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:42:35,952 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:42:35,955 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:42:36,018 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:42:36,023 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:42:36 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:42:36 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:42:36 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  80%|████████  | 618/770 [00:00<00:00, 6172.69it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6229.23it/s]
+INFO:	04:42:37 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:42:37 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:42:38 - uvicorn.error - Application startup complete.
+INFO:	04:42:38 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:42:38 - docling_serve.app - Health check requested
+INFO:	04:42:38 - uvicorn.access - 172.17.0.1:53950 - "GET /health HTTP/1.1" 200
+INFO:	04:42:38 - docling_serve.app - Health check requested
+INFO:	04:42:38 - uvicorn.access - 172.17.0.1:53954 - "GET /health HTTP/1.1" 200
+INFO:	04:42:38 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:42:38 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:42:38 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:42:38 - docling_serve.app - [TENANT_ID] Task 6484a5c7-2c01-4da0-b7eb-46e325ec53df created with tenant_id='default'
+INFO:	04:42:38 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 6484a5c7-2c01-4da0-b7eb-46e325ec53df
+INFO:	04:42:38 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:42:38 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 85169e511be645c0b5bc193fea12b6c5
+INFO:	04:42:38 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:42:38 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:42:38,839 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:42:38,840 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:42:38,883 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:42:38,883 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:42:38,971 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:42:38,971 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:42:39 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:42:39 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:42:39 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 19441.92it/s]
+INFO:	04:42:39 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:42:39 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:42:41 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:42:41 - docling.document_converter - Going to convert document batch...
+INFO:	04:42:41 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 85169e511be645c0b5bc193fea12b6c5
+INFO:	04:42:41 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:42:41 - docling.document_converter - Finished converting document file in 0.48 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:675: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:02:30 - docling_jobkit.convert.results - Processed 1 docs in 0.52 seconds.
-INFO:	05:02:30 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job fa3c21ca-79b2-43e1-b71f-4eb0aa38137c in 0.52 seconds
-INFO:	05:02:30 - uvicorn.access - 172.17.0.1:47288 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:02:30 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:02:30 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:02:30 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:02:30 - docling_serve.app - [TENANT_ID] Task a03dd470-66e8-463b-a00f-fd327ce4d588 created with tenant_id='default'
-INFO:	05:02:30 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task a03dd470-66e8-463b-a00f-fd327ce4d588
-INFO:	05:02:30 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:02:30 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash e00507e72c8d7968d8f5362d9d50dcdb
-INFO:	05:02:30 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:02:30 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 05:02:30,793 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:30,793 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 05:02:30,838 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:30,838 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 05:02:30,897 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:30,897 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	05:02:30 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:02:30 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:02:30 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 641/770 [00:00<00:00, 6409.36it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6520.40it/s]
-INFO:	05:02:31 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:02:31 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:02:31 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:02:31 - docling.document_converter - Going to convert document batch...
-INFO:	05:02:31 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash e00507e72c8d7968d8f5362d9d50dcdb
-INFO:	05:02:31 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:02:31 - docling.document_converter - Finished converting document file in 0.29 sec.
+INFO:	04:42:41 - docling_jobkit.convert.results - Processed 1 docs in 0.53 seconds.
+INFO:	04:42:41 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 6484a5c7-2c01-4da0-b7eb-46e325ec53df in 0.53 seconds
+INFO:	04:42:42 - uvicorn.access - 172.17.0.1:53954 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:42:42 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:42:42 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:42:42 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:42:42 - docling_serve.app - [TENANT_ID] Task 0ffffe07-256b-4c39-8952-ce0134a7773d created with tenant_id='default'
+INFO:	04:42:42 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 0ffffe07-256b-4c39-8952-ce0134a7773d
+INFO:	04:42:42 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:42:42 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 85169e511be645c0b5bc193fea12b6c5
+INFO:	04:42:42 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:42:42 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:42:42,907 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:42:42,907 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:42:42,947 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:42:42,948 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:42:43,035 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:42:43,038 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:42:43 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:42:43 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:42:43 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 11189.85it/s]
+INFO:	04:42:43 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:42:43 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:42:45 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:42:45 - docling.document_converter - Going to convert document batch...
+INFO:	04:42:45 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 85169e511be645c0b5bc193fea12b6c5
+INFO:	04:42:45 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:42:45 - docling.document_converter - Finished converting document file in 0.48 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:675: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:02:31 - docling_jobkit.convert.results - Processed 1 docs in 0.29 seconds.
-INFO:	05:02:31 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job a03dd470-66e8-463b-a00f-fd327ce4d588 in 0.29 seconds
-INFO:	05:02:32 - uvicorn.access - 172.17.0.1:47288 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:02:32 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:02:32 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:02:32 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:02:32 - docling_serve.app - [TENANT_ID] Task 99a309bd-de3a-4e09-af8d-67c5805493d2 created with tenant_id='default'
-INFO:	05:02:32 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 99a309bd-de3a-4e09-af8d-67c5805493d2
-INFO:	05:02:32 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:02:32 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 48e2c8b8fdf11fa63c8d8b11acf303ad
-INFO:	05:02:32 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:02:32 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 05:02:32,780 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:32,780 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 05:02:32,817 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:32,817 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 05:02:32,850 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:32,851 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	05:02:32 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:02:32 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:02:32 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  88%|████████▊ | 678/770 [00:00<00:00, 6752.44it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6758.07it/s]
-INFO:	05:02:33 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:02:33 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:02:34 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:02:34 - docling.document_converter - Going to convert document batch...
-INFO:	05:02:34 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 48e2c8b8fdf11fa63c8d8b11acf303ad
-INFO:	05:02:34 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:02:34 - docling.document_converter - Finished converting document file in 0.31 sec.
+INFO:	04:42:45 - docling_jobkit.convert.results - Processed 1 docs in 0.48 seconds.
+INFO:	04:42:45 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 0ffffe07-256b-4c39-8952-ce0134a7773d in 0.48 seconds
+INFO:	04:42:46 - uvicorn.access - 172.17.0.1:53954 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:42:46 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:42:46 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:42:46 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:42:46 - docling_serve.app - [TENANT_ID] Task b9b08802-63be-4d37-b8db-9c2599162e0f created with tenant_id='default'
+INFO:	04:42:46 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task b9b08802-63be-4d37-b8db-9c2599162e0f
+INFO:	04:42:46 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:42:46 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 44834b4eb26b8d8aa7ba8a2194d47d80
+INFO:	04:42:46 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:42:46 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:42:46,881 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:42:46,881 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:42:46,958 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:42:46,958 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:42:47,051 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:42:47,052 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:42:47 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:42:47 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:42:47 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 33575.71it/s]
+INFO:	04:42:48 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:42:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:42:48 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:42:48 - docling.document_converter - Going to convert document batch...
+INFO:	04:42:48 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 44834b4eb26b8d8aa7ba8a2194d47d80
+INFO:	04:42:48 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:42:49 - docling.document_converter - Finished converting document file in 0.80 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:675: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:02:34 - docling_jobkit.convert.results - Processed 1 docs in 0.35 seconds.
-INFO:	05:02:34 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 99a309bd-de3a-4e09-af8d-67c5805493d2 in 0.35 seconds
-INFO:	05:02:34 - uvicorn.access - 172.17.0.1:47288 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:02:34 - uvicorn.access - 172.17.0.1:47288 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	05:02:34 - uvicorn.access - 172.17.0.1:47288 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:42:49 - docling_jobkit.convert.results - Processed 1 docs in 0.82 seconds.
+INFO:	04:42:49 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job b9b08802-63be-4d37-b8db-9c2599162e0f in 0.82 seconds
+INFO:	04:42:50 - uvicorn.access - 172.17.0.1:53954 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:42:51 - uvicorn.access - 172.17.0.1:53954 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:42:51 - uvicorn.access - 172.17.0.1:53954 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -910,152 +1230,152 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	05:02:10 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:02:10 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	05:02:10 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	05:02:11 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	05:02:11 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	05:02:11 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	05:02:11 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
-INFO:	05:02:11 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
-INFO:	05:02:11 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	05:02:11 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
-INFO:	05:02:11 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	05:02:11 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	05:02:11 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	05:02:11 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/readyz$,/metrics$,/healthz$,/health$,/livez$,/ready$)
-INFO:	05:02:11 - uvicorn.error - Started server process [1]
-INFO:	05:02:11 - uvicorn.error - Waiting for application startup.
-INFO:	05:02:15 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:02:16 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	05:02:16 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:02:16 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	05:02:16 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:02:16 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 0ab639ecdc2efb028414d8a77edb52a3
-INFO:	05:02:16 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	05:02:16 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	05:02:16 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 05:02:16.502245003 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	05:02:16 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 05:02:16,956 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:16,958 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 05:02:17,218 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:17,218 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 05:02:17,271 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:17,272 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	05:02:17 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:02:17 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:02:17 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  89%|████████▉ | 684/770 [00:00<00:00, 6819.24it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6841.58it/s]
-INFO:	05:02:18 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:02:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:02:18 - uvicorn.error - Application startup complete.
-INFO:	05:02:18 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	05:02:19 - docling_serve.app - Health check requested
-INFO:	05:02:19 - uvicorn.access - 172.17.0.1:45490 - "GET /health HTTP/1.1" 200
-INFO:	05:02:19 - docling_serve.app - Health check requested
-INFO:	05:02:19 - uvicorn.access - 172.17.0.1:45506 - "GET /health HTTP/1.1" 200
-INFO:	05:02:19 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:02:19 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:02:19 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:02:19 - docling_serve.app - [TENANT_ID] Task 9fdff4c1-3a5b-47bc-bfc3-7cba5970923a created with tenant_id='default'
-INFO:	05:02:19 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 9fdff4c1-3a5b-47bc-bfc3-7cba5970923a
-INFO:	05:02:19 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:02:19 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash d828397767694a78737c45c7496c81f0
-INFO:	05:02:19 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:02:19 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 05:02:19,711 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:19,711 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 05:02:19,762 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:19,762 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 05:02:19,843 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:19,843 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	05:02:19 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:02:19 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:02:19 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  80%|███████▉  | 615/770 [00:00<00:00, 6122.97it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6184.49it/s]
-INFO:	05:02:20 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:02:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:02:21 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:02:21 - docling.document_converter - Going to convert document batch...
-INFO:	05:02:21 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash d828397767694a78737c45c7496c81f0
-INFO:	05:02:21 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:02:21 - docling.document_converter - Finished converting document file in 0.77 sec.
+INFO:	04:39:29 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:39:29 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:39:29 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:39:30 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:39:30 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:39:30 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:39:30 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:39:30 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:39:30 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:39:30 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
+INFO:	04:39:30 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:39:30 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:39:30 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:39:30 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/metrics$,/livez$,/readyz$,/healthz$,/ready$,/health$)
+INFO:	04:39:30 - uvicorn.error - Started server process [1]
+INFO:	04:39:30 - uvicorn.error - Waiting for application startup.
+INFO:	04:39:32 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:39:33 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:39:33 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:39:33 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:39:33 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:39:33 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash aa1562c45129c3647044fed40fe5866d
+INFO:	04:39:33 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:39:33 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:39:33 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:39:33.235349621 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:39:33 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:39:33,404 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:33,406 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:39:33,447 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:33,447 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:39:33,508 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:33,508 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:39:33 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:39:33 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:39:33 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 12811.61it/s]
+INFO:	04:39:35 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:39:35 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:39:36 - uvicorn.error - Application startup complete.
+INFO:	04:39:36 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:39:37 - docling_serve.app - Health check requested
+INFO:	04:39:37 - uvicorn.access - 172.17.0.1:37624 - "GET /health HTTP/1.1" 200
+INFO:	04:39:37 - docling_serve.app - Health check requested
+INFO:	04:39:37 - uvicorn.access - 172.17.0.1:37636 - "GET /health HTTP/1.1" 200
+INFO:	04:39:37 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:39:37 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:39:37 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:39:37 - docling_serve.app - [TENANT_ID] Task bc19627e-0025-4573-8713-1c881e00e0fc created with tenant_id='default'
+INFO:	04:39:37 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task bc19627e-0025-4573-8713-1c881e00e0fc
+INFO:	04:39:37 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:39:37 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 031b310767e879a8962e3766824b6189
+INFO:	04:39:37 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:39:37 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:39:37,449 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:37,449 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:39:37,489 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:37,489 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:39:37,618 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:37,618 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:39:37 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:39:37 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:39:37 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  40%|███▉      | 307/770 [00:00<00:00, 3068.99it/s]Loading weights:  97%|█████████▋| 746/770 [00:00<00:00, 3785.23it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 3667.27it/s]
+INFO:	04:39:39 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:39:39 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:39:40 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:39:40 - docling.document_converter - Going to convert document batch...
+INFO:	04:39:40 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 031b310767e879a8962e3766824b6189
+INFO:	04:39:40 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:39:40 - docling.document_converter - Finished converting document file in 0.54 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:661: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:02:21 - docling_jobkit.convert.results - Processed 1 docs in 0.86 seconds.
-INFO:	05:02:21 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 9fdff4c1-3a5b-47bc-bfc3-7cba5970923a in 0.86 seconds
-INFO:	05:02:21 - uvicorn.access - 172.17.0.1:45506 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:02:21 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:02:21 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:02:21 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:02:21 - docling_serve.app - [TENANT_ID] Task 378ed76b-0207-4713-b7d0-bdf4d323a321 created with tenant_id='default'
-INFO:	05:02:21 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 378ed76b-0207-4713-b7d0-bdf4d323a321
-INFO:	05:02:21 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:02:21 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash d828397767694a78737c45c7496c81f0
-INFO:	05:02:21 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:02:21 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 05:02:21,732 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:21,732 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 05:02:21,778 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:21,778 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 05:02:21,817 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:21,817 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	05:02:21 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:02:21 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:02:21 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  90%|████████▉ | 692/770 [00:00<00:00, 6917.99it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6950.76it/s]
-INFO:	05:02:22 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:02:22 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:02:22 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:02:22 - docling.document_converter - Going to convert document batch...
-INFO:	05:02:22 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash d828397767694a78737c45c7496c81f0
-INFO:	05:02:22 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:02:22 - docling.document_converter - Finished converting document file in 0.44 sec.
+INFO:	04:39:40 - docling_jobkit.convert.results - Processed 1 docs in 0.63 seconds.
+INFO:	04:39:40 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job bc19627e-0025-4573-8713-1c881e00e0fc in 0.63 seconds
+INFO:	04:39:41 - uvicorn.access - 172.17.0.1:37636 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:39:41 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:39:41 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:39:41 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:39:41 - docling_serve.app - [TENANT_ID] Task d3aa3faa-ab8f-40fb-9233-d2cb38130a87 created with tenant_id='default'
+INFO:	04:39:41 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task d3aa3faa-ab8f-40fb-9233-d2cb38130a87
+INFO:	04:39:41 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:39:41 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 031b310767e879a8962e3766824b6189
+INFO:	04:39:41 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:39:41 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:39:41,547 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:41,547 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:39:42,222 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:42,222 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:39:42,414 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:42,415 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:39:43 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:39:43 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:39:43 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 10353.95it/s]
+INFO:	04:39:43 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:39:43 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:39:46 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:39:46 - docling.document_converter - Going to convert document batch...
+INFO:	04:39:46 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 031b310767e879a8962e3766824b6189
+INFO:	04:39:46 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:39:46 - docling.document_converter - Finished converting document file in 0.51 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:661: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:02:22 - docling_jobkit.convert.results - Processed 1 docs in 0.44 seconds.
-INFO:	05:02:22 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 378ed76b-0207-4713-b7d0-bdf4d323a321 in 0.44 seconds
-INFO:	05:02:23 - uvicorn.access - 172.17.0.1:45506 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:02:23 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	05:02:23 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	05:02:23 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	05:02:23 - docling_serve.app - [TENANT_ID] Task ec882246-0856-4a62-9204-04c3db81f77a created with tenant_id='default'
-INFO:	05:02:23 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task ec882246-0856-4a62-9204-04c3db81f77a
-INFO:	05:02:23 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	05:02:24 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 39ee85f501b55e2df6acaabe91b2d27b
-INFO:	05:02:24 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	05:02:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 05:02:24,109 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:24,109 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 05:02:24,176 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:24,176 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 05:02:24,210 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 05:02:24,210 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	05:02:24 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	05:02:24 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	05:02:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  81%|████████▏ | 627/770 [00:00<00:00, 6239.50it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6260.23it/s]
-INFO:	05:02:24 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	05:02:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	05:02:25 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	05:02:25 - docling.document_converter - Going to convert document batch...
-INFO:	05:02:25 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 39ee85f501b55e2df6acaabe91b2d27b
-INFO:	05:02:25 - docling.pipeline.base_pipeline - Processing document file
-INFO:	05:02:25 - docling.document_converter - Finished converting document file in 0.42 sec.
+INFO:	04:39:46 - docling_jobkit.convert.results - Processed 1 docs in 0.51 seconds.
+INFO:	04:39:46 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job d3aa3faa-ab8f-40fb-9233-d2cb38130a87 in 0.51 seconds
+INFO:	04:39:47 - uvicorn.access - 172.17.0.1:37636 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:39:47 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:39:47 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:39:47 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:39:47 - docling_serve.app - [TENANT_ID] Task eb5a2c82-1a79-4fde-9e8b-655b13017ee9 created with tenant_id='default'
+INFO:	04:39:47 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task eb5a2c82-1a79-4fde-9e8b-655b13017ee9
+INFO:	04:39:47 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:39:47 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 0370b27b9338c3a31a708fba960bbd35
+INFO:	04:39:47 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:39:47 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:39:47,963 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:47,963 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:39:48,153 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:48,154 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:39:48,203 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:48,203 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:39:48 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:39:48 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:39:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9170.01it/s]
+INFO:	04:39:49 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:39:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:39:50 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:39:50 - docling.document_converter - Going to convert document batch...
+INFO:	04:39:50 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 0370b27b9338c3a31a708fba960bbd35
+INFO:	04:39:50 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:39:50 - docling.document_converter - Finished converting document file in 0.42 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:661: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	05:02:25 - docling_jobkit.convert.results - Processed 1 docs in 0.44 seconds.
-INFO:	05:02:25 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job ec882246-0856-4a62-9204-04c3db81f77a in 0.44 seconds
-INFO:	05:02:25 - uvicorn.access - 172.17.0.1:45506 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	05:02:26 - uvicorn.access - 172.17.0.1:45506 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	05:02:26 - uvicorn.access - 172.17.0.1:45506 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:39:50 - docling_jobkit.convert.results - Processed 1 docs in 0.45 seconds.
+INFO:	04:39:50 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job eb5a2c82-1a79-4fde-9e8b-655b13017ee9 in 0.45 seconds
+INFO:	04:39:51 - uvicorn.access - 172.17.0.1:37636 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:39:51 - uvicorn.access - 172.17.0.1:37636 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:39:51 - uvicorn.access - 172.17.0.1:37636 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -1093,153 +1413,153 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:58:16 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:58:16 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:58:16 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:58:17 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	04:58:17 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	04:58:17 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:58:17 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
-INFO:	04:58:17 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
-INFO:	04:58:17 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	04:58:17 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
-INFO:	04:58:17 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
-INFO:	04:58:17 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:58:17 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:58:17 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/healthz$,/ready$,/readyz$,/livez$,/metrics$,/health$)
-INFO:	04:58:17 - uvicorn.error - Started server process [1]
-INFO:	04:58:17 - uvicorn.error - Waiting for application startup.
-INFO:	04:58:20 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:58:20 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:58:21 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:58:21 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:58:21 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:58:21 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 4b071d1415ad1ebea85cea80f4d6fa7b
-INFO:	04:58:21 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:58:21 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	04:58:21 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 04:58:21.190622914 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:58:21 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:58:21,766 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:21,768 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:58:21,851 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:21,852 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:58:21,883 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:21,884 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:58:21 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:58:21 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:58:21 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  88%|████████▊ | 679/770 [00:00<00:00, 6789.33it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6770.85it/s]
-INFO:	04:58:22 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:58:22 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:58:22 - uvicorn.error - Application startup complete.
-INFO:	04:58:22 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:58:23 - docling_serve.app - Health check requested
-INFO:	04:58:23 - uvicorn.access - 172.17.0.1:51030 - "GET /health HTTP/1.1" 200
-INFO:	04:58:23 - docling_serve.app - Health check requested
-INFO:	04:58:23 - uvicorn.access - 172.17.0.1:51044 - "GET /health HTTP/1.1" 200
-INFO:	04:58:23 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:58:23 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:58:23 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:58:23 - docling_serve.app - [TENANT_ID] Task ee52579a-5508-47e8-b400-f2ed5593b7c5 created with tenant_id='default'
-INFO:	04:58:23 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task ee52579a-5508-47e8-b400-f2ed5593b7c5
-INFO:	04:58:23 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:58:23 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
-INFO:	04:58:23 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:58:23 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:58:23,898 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:23,899 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:58:23,941 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:23,941 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:58:24,005 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:24,006 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:58:24 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:58:24 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:58:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  84%|████████▍ | 647/770 [00:00<00:00, 6462.95it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6524.71it/s]
-INFO:	04:58:24 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:58:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:58:24 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:58:25 - docling.document_converter - Going to convert document batch...
-INFO:	04:58:25 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
-INFO:	04:58:25 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:58:25 - docling.document_converter - Finished converting document file in 0.47 sec.
+INFO:	04:38:46 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:38:46 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:38:46 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:38:47 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:38:47 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxSourceProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:38:47 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:38:47 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:38:47 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:38:47 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:38:47 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
+INFO:	04:38:47 - docling_jobkit.connectors.plugins.defaults - Connector 'BoxTargetProcessor' skipped — optional dependency not installed (No module named 'box_sdk_gen'). Install the matching extra to enable it.
+INFO:	04:38:47 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:38:47 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:38:47 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/ready$,/livez$,/health$,/metrics$,/healthz$,/readyz$)
+INFO:	04:38:47 - uvicorn.error - Started server process [1]
+INFO:	04:38:47 - uvicorn.error - Waiting for application startup.
+INFO:	04:38:57 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:38:58 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:38:58 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:38:58 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:38:58 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:38:58 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 4b071d1415ad1ebea85cea80f4d6fa7b
+INFO:	04:38:58 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:38:58 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:38:58 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:38:58.599569893 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:38:59 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:38:59,177 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:38:59,179 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:38:59,269 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:38:59,270 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:38:59,352 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:38:59,352 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:38:59 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:38:59 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:38:59 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9035.28it/s]
+INFO:	04:39:00 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:39:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:39:01 - uvicorn.error - Application startup complete.
+INFO:	04:39:01 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:39:01 - docling_serve.app - Health check requested
+INFO:	04:39:01 - uvicorn.access - 172.17.0.1:48580 - "GET /health HTTP/1.1" 200
+INFO:	04:39:01 - docling_serve.app - Health check requested
+INFO:	04:39:01 - uvicorn.access - 172.17.0.1:48584 - "GET /health HTTP/1.1" 200
+INFO:	04:39:01 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:39:01 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:39:01 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:39:01 - docling_serve.app - [TENANT_ID] Task 63c936d3-bac4-4364-94ab-c616e84743d8 created with tenant_id='default'
+INFO:	04:39:01 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 63c936d3-bac4-4364-94ab-c616e84743d8
+INFO:	04:39:01 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:39:01 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
+INFO:	04:39:01 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:39:01 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:39:01,585 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:01,585 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:39:01,633 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:01,633 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:39:01,741 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:01,741 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:39:01 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:39:01 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:39:01 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 15355.64it/s]
+INFO:	04:39:02 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:39:02 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:39:04 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:39:04 - docling.document_converter - Going to convert document batch...
+INFO:	04:39:04 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
+INFO:	04:39:04 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:39:04 - docling.document_converter - Finished converting document file in 0.58 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:661: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-WARNING:	04:58:25 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:58:25 - docling_jobkit.convert.results - Processed 1 docs in 0.52 seconds.
-INFO:	04:58:25 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job ee52579a-5508-47e8-b400-f2ed5593b7c5 in 0.52 seconds
-INFO:	04:58:25 - uvicorn.access - 172.17.0.1:51044 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:58:25 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:58:25 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:58:25 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:58:25 - docling_serve.app - [TENANT_ID] Task e953cca7-a616-451c-a741-a9ca4ca024b5 created with tenant_id='default'
-INFO:	04:58:25 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task e953cca7-a616-451c-a741-a9ca4ca024b5
-INFO:	04:58:25 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:58:25 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
-INFO:	04:58:25 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:58:25 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:58:25,949 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:25,949 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:58:25,995 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:25,995 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:58:26,055 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:26,055 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:58:26 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:58:26 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:58:26 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 639/770 [00:00<00:00, 6386.49it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6412.56it/s]
-INFO:	04:58:26 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:58:26 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:58:27 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:58:27 - docling.document_converter - Going to convert document batch...
-INFO:	04:58:27 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
-INFO:	04:58:27 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:58:27 - docling.document_converter - Finished converting document file in 0.43 sec.
+WARNING:	04:39:04 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:39:04 - docling_jobkit.convert.results - Processed 1 docs in 0.64 seconds.
+INFO:	04:39:04 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 63c936d3-bac4-4364-94ab-c616e84743d8 in 0.64 seconds
+INFO:	04:39:05 - uvicorn.access - 172.17.0.1:48584 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:39:05 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:39:05 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:39:05 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:39:05 - docling_serve.app - [TENANT_ID] Task 72b8fdbd-954a-4289-94b5-3d3840b482dd created with tenant_id='default'
+INFO:	04:39:05 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 72b8fdbd-954a-4289-94b5-3d3840b482dd
+INFO:	04:39:05 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:39:05 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
+INFO:	04:39:05 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:39:05 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:39:05,624 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:05,625 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:39:05,661 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:05,662 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:39:05,695 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:05,695 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:39:05 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:39:05 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:39:05 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7987.23it/s]
+INFO:	04:39:06 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:39:06 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:39:07 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:39:07 - docling.document_converter - Going to convert document batch...
+INFO:	04:39:07 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
+INFO:	04:39:07 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:39:07 - docling.document_converter - Finished converting document file in 0.58 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:661: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:58:27 - docling_jobkit.convert.results - Processed 1 docs in 0.43 seconds.
-INFO:	04:58:27 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job e953cca7-a616-451c-a741-a9ca4ca024b5 in 0.43 seconds
-INFO:	04:58:27 - uvicorn.access - 172.17.0.1:51044 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:58:27 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:58:27 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:58:27 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:58:27 - docling_serve.app - [TENANT_ID] Task 36967057-9f10-4f79-a245-fe9613a70130 created with tenant_id='default'
-INFO:	04:58:27 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 36967057-9f10-4f79-a245-fe9613a70130
-INFO:	04:58:27 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:58:28 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 78cb5ade368814d0813875c101ee149b
-INFO:	04:58:28 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:58:28 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:58:28,327 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:28,328 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:58:28,372 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:28,372 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:58:28,413 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:28,413 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:58:28 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:58:28 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:58:28 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 639/770 [00:00<00:00, 6386.34it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6463.46it/s]
-INFO:	04:58:28 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:58:28 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:58:29 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:58:29 - docling.document_converter - Going to convert document batch...
-INFO:	04:58:29 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 78cb5ade368814d0813875c101ee149b
-INFO:	04:58:29 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:58:29 - docling.document_converter - Finished converting document file in 0.56 sec.
+INFO:	04:39:07 - docling_jobkit.convert.results - Processed 1 docs in 0.58 seconds.
+INFO:	04:39:07 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 72b8fdbd-954a-4289-94b5-3d3840b482dd in 0.58 seconds
+INFO:	04:39:09 - uvicorn.access - 172.17.0.1:48584 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:39:09 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:39:09 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:39:09 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:39:09 - docling_serve.app - [TENANT_ID] Task 8ac1e096-9af3-4ee8-be32-768511f3fbb5 created with tenant_id='default'
+INFO:	04:39:09 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 8ac1e096-9af3-4ee8-be32-768511f3fbb5
+INFO:	04:39:09 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:39:09 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 78cb5ade368814d0813875c101ee149b
+INFO:	04:39:09 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:39:09 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:39:09,610 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:09,611 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:39:09,648 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:09,648 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:39:09,677 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:39:09,677 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:39:09 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:39:09 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:39:09 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8048.96it/s]
+INFO:	04:39:11 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:39:11 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:39:12 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:39:12 - docling.document_converter - Going to convert document batch...
+INFO:	04:39:12 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 78cb5ade368814d0813875c101ee149b
+INFO:	04:39:12 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:39:12 - docling.document_converter - Finished converting document file in 0.51 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:661: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:58:29 - docling_jobkit.convert.results - Processed 1 docs in 0.59 seconds.
-INFO:	04:58:29 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 36967057-9f10-4f79-a245-fe9613a70130 in 0.59 seconds
-INFO:	04:58:29 - uvicorn.access - 172.17.0.1:51044 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:58:30 - uvicorn.access - 172.17.0.1:51044 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:58:30 - uvicorn.access - 172.17.0.1:51044 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:39:12 - docling_jobkit.convert.results - Processed 1 docs in 0.55 seconds.
+INFO:	04:39:12 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 8ac1e096-9af3-4ee8-be32-768511f3fbb5 in 0.55 seconds
+INFO:	04:39:13 - uvicorn.access - 172.17.0.1:48584 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:39:13 - uvicorn.access - 172.17.0.1:48584 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:39:13 - uvicorn.access - 172.17.0.1:48584 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -1277,151 +1597,151 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:58:06 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:58:06 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:58:06 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:58:07 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	04:58:07 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:58:07 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
-INFO:	04:58:07 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
-INFO:	04:58:07 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	04:58:07 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
-INFO:	04:58:07 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:58:07 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:58:07 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/readyz$,/livez$,/healthz$,/ready$,/health$,/metrics$)
-INFO:	04:58:07 - uvicorn.error - Started server process [1]
-INFO:	04:58:07 - uvicorn.error - Waiting for application startup.
-INFO:	04:58:11 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:58:12 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:58:12 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:58:12 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:58:12 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:58:12 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 4b071d1415ad1ebea85cea80f4d6fa7b
-INFO:	04:58:12 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:58:12 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	04:58:12 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 04:58:12.738013669 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:58:12 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:58:13,288 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:13,289 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:58:13,373 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:13,373 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:58:13,419 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:13,419 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:58:13 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:58:13 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:58:13 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 639/770 [00:00<00:00, 6385.51it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6422.03it/s]
-INFO:	04:58:13 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:58:13 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:58:14 - uvicorn.error - Application startup complete.
-INFO:	04:58:14 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:58:15 - docling_serve.app - Health check requested
-INFO:	04:58:15 - uvicorn.access - 172.17.0.1:47246 - "GET /health HTTP/1.1" 200
-INFO:	04:58:15 - docling_serve.app - Health check requested
-INFO:	04:58:15 - uvicorn.access - 172.17.0.1:47258 - "GET /health HTTP/1.1" 200
-INFO:	04:58:15 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:58:15 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:58:15 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:58:15 - docling_serve.app - [TENANT_ID] Task 6f4bb88c-f954-4379-940b-833ab9dd0f76 created with tenant_id='default'
-INFO:	04:58:15 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 6f4bb88c-f954-4379-940b-833ab9dd0f76
-INFO:	04:58:15 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:58:15 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
-INFO:	04:58:15 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:58:15 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:58:15,124 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:15,125 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:58:15,168 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:15,168 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:58:15,210 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:15,210 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:58:15 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:58:15 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:58:15 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  86%|████████▌ | 661/770 [00:00<00:00, 6607.14it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6628.04it/s]
-INFO:	04:58:15 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:58:15 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:58:16 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:58:16 - docling.document_converter - Going to convert document batch...
-INFO:	04:58:16 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
-INFO:	04:58:16 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:58:16 - docling.document_converter - Finished converting document file in 0.46 sec.
+INFO:	04:36:02 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:36:02 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:36:02 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:36:03 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:36:03 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:36:03 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:36:03 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:36:03 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:36:03 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
+INFO:	04:36:03 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:36:03 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:36:03 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/ready$,/health$,/healthz$,/readyz$,/livez$,/metrics$)
+INFO:	04:36:03 - uvicorn.error - Started server process [1]
+INFO:	04:36:03 - uvicorn.error - Waiting for application startup.
+INFO:	04:36:05 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:36:05 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:36:05 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:36:05 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:36:05 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:36:06 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 4b071d1415ad1ebea85cea80f4d6fa7b
+INFO:	04:36:06 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:36:06 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:36:06 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:36:06.058297326 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:36:06 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:36:06,488 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:36:06,490 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:36:06,531 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:36:06,532 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:36:06,560 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:36:06,560 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:36:06 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:36:06 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:36:06 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  99%|█████████▉| 764/770 [00:00<00:00, 7370.38it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7398.68it/s]
+INFO:	04:36:07 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:36:07 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:36:08 - uvicorn.error - Application startup complete.
+INFO:	04:36:08 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:36:08 - docling_serve.app - Health check requested
+INFO:	04:36:08 - uvicorn.access - 172.17.0.1:49684 - "GET /health HTTP/1.1" 200
+INFO:	04:36:08 - docling_serve.app - Health check requested
+INFO:	04:36:08 - uvicorn.access - 172.17.0.1:49700 - "GET /health HTTP/1.1" 200
+INFO:	04:36:08 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:36:08 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:36:08 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:36:08 - docling_serve.app - [TENANT_ID] Task 4cbdc637-67f5-4f9c-86de-f48a5697b33f created with tenant_id='default'
+INFO:	04:36:08 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 4cbdc637-67f5-4f9c-86de-f48a5697b33f
+INFO:	04:36:08 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:36:08 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
+INFO:	04:36:08 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:36:08 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:36:08,685 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:36:08,685 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:36:08,727 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:36:08,727 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:36:08,755 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:36:08,755 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:36:08 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:36:08 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:36:08 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 16036.62it/s]
+INFO:	04:36:09 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:36:09 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:36:10 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:36:10 - docling.document_converter - Going to convert document batch...
+INFO:	04:36:10 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
+INFO:	04:36:10 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:36:10 - docling.document_converter - Finished converting document file in 0.44 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:655: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-WARNING:	04:58:16 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:58:16 - docling_jobkit.convert.results - Processed 1 docs in 0.51 seconds.
-INFO:	04:58:16 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 6f4bb88c-f954-4379-940b-833ab9dd0f76 in 0.51 seconds
-INFO:	04:58:17 - uvicorn.access - 172.17.0.1:47258 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:58:17 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:58:17 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:58:17 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:58:17 - docling_serve.app - [TENANT_ID] Task aa927bcb-ce4b-4c95-8c30-f4044b033546 created with tenant_id='default'
-INFO:	04:58:17 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task aa927bcb-ce4b-4c95-8c30-f4044b033546
-INFO:	04:58:17 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:58:17 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
-INFO:	04:58:17 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:58:17 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:58:17,139 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:17,140 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:58:17,183 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:17,183 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:58:17,254 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:17,255 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:58:17 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:58:17 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:58:17 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  88%|████████▊ | 675/770 [00:00<00:00, 6706.64it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6911.00it/s]
-INFO:	04:58:17 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:58:17 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:58:18 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:58:18 - docling.document_converter - Going to convert document batch...
-INFO:	04:58:18 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
-INFO:	04:58:18 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:58:18 - docling.document_converter - Finished converting document file in 0.42 sec.
+WARNING:	04:36:10 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:36:10 - docling_jobkit.convert.results - Processed 1 docs in 0.50 seconds.
+INFO:	04:36:10 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 4cbdc637-67f5-4f9c-86de-f48a5697b33f in 0.50 seconds
+INFO:	04:36:12 - uvicorn.access - 172.17.0.1:49700 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:36:12 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:36:12 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:36:12 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:36:12 - docling_serve.app - [TENANT_ID] Task 0da3ffdc-0803-41d7-a3b6-b4012bb83118 created with tenant_id='default'
+INFO:	04:36:12 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 0da3ffdc-0803-41d7-a3b6-b4012bb83118
+INFO:	04:36:12 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:36:12 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
+INFO:	04:36:12 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:36:12 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:36:12,789 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:36:12,789 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:36:12,871 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:36:12,871 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:36:12,938 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:36:12,939 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:36:13 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:36:13 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:36:13 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 13062.19it/s]
+INFO:	04:36:14 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:36:14 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:36:15 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:36:15 - docling.document_converter - Going to convert document batch...
+INFO:	04:36:15 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash a2e22ed4b71003a02ccc48074bc1ab74
+INFO:	04:36:15 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:36:15 - docling.document_converter - Finished converting document file in 0.39 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:655: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:58:18 - docling_jobkit.convert.results - Processed 1 docs in 0.42 seconds.
-INFO:	04:58:18 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job aa927bcb-ce4b-4c95-8c30-f4044b033546 in 0.42 seconds
-INFO:	04:58:19 - uvicorn.access - 172.17.0.1:47258 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:58:19 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:58:19 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:58:19 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:58:19 - docling_serve.app - [TENANT_ID] Task 141de9a1-cf01-496b-a77c-8a832a0a2f38 created with tenant_id='default'
-INFO:	04:58:19 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 141de9a1-cf01-496b-a77c-8a832a0a2f38
-INFO:	04:58:19 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:58:19 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 78cb5ade368814d0813875c101ee149b
-INFO:	04:58:19 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:58:19 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:58:19,561 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:19,561 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:58:19,600 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:19,601 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:58:19,672 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:58:19,672 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:58:19 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:58:19 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:58:19 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  82%|████████▏ | 635/770 [00:00<00:00, 6342.91it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6443.87it/s]
-INFO:	04:58:20 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:58:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:58:20 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:58:20 - docling.document_converter - Going to convert document batch...
-INFO:	04:58:20 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 78cb5ade368814d0813875c101ee149b
-INFO:	04:58:20 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:58:20 - docling.document_converter - Finished converting document file in 0.35 sec.
+INFO:	04:36:15 - docling_jobkit.convert.results - Processed 1 docs in 0.40 seconds.
+INFO:	04:36:15 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 0da3ffdc-0803-41d7-a3b6-b4012bb83118 in 0.40 seconds
+INFO:	04:36:16 - uvicorn.access - 172.17.0.1:49700 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:36:16 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:36:16 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:36:16 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:36:16 - docling_serve.app - [TENANT_ID] Task 60ac708f-dfc4-4cfd-b1ed-4d67e234ccbe created with tenant_id='default'
+INFO:	04:36:16 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 60ac708f-dfc4-4cfd-b1ed-4d67e234ccbe
+INFO:	04:36:16 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:36:16 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 78cb5ade368814d0813875c101ee149b
+INFO:	04:36:16 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:36:16 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:36:16,976 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:36:16,976 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:36:17,545 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:36:17,545 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:36:17,637 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:36:17,638 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:36:18 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:36:18 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:36:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 11522.69it/s]
+INFO:	04:36:19 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:36:19 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:36:23 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:36:23 - docling.document_converter - Going to convert document batch...
+INFO:	04:36:23 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 78cb5ade368814d0813875c101ee149b
+INFO:	04:36:23 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:36:23 - docling.document_converter - Finished converting document file in 0.30 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:655: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:58:20 - docling_jobkit.convert.results - Processed 1 docs in 0.38 seconds.
-INFO:	04:58:20 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 141de9a1-cf01-496b-a77c-8a832a0a2f38 in 0.38 seconds
-INFO:	04:58:21 - uvicorn.access - 172.17.0.1:47258 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:58:21 - uvicorn.access - 172.17.0.1:47258 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:58:21 - uvicorn.access - 172.17.0.1:47258 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:36:23 - docling_jobkit.convert.results - Processed 1 docs in 0.33 seconds.
+INFO:	04:36:23 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 60ac708f-dfc4-4cfd-b1ed-4d67e234ccbe in 0.33 seconds
+INFO:	04:36:25 - uvicorn.access - 172.17.0.1:49700 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:36:25 - uvicorn.access - 172.17.0.1:49700 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:36:25 - uvicorn.access - 172.17.0.1:49700 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -1459,151 +1779,151 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:53:48 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:53:48 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:53:48 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:53:49 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	04:53:49 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:53:49 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
-INFO:	04:53:49 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
-INFO:	04:53:49 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	04:53:49 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
-INFO:	04:53:49 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:53:49 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:53:49 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/readyz$,/healthz$,/livez$,/metrics$,/ready$,/health$)
-INFO:	04:53:49 - uvicorn.error - Started server process [1]
-INFO:	04:53:49 - uvicorn.error - Waiting for application startup.
-INFO:	04:53:52 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:53:52 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:53:52 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:53:52 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:53:52 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:53:52 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 019ac48c98c19d19127e62d9a66de678
-INFO:	04:53:52 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:53:52 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	04:53:52 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 04:53:52.804207709 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:53:52 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:53:52,983 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:52,985 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:53:53,056 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:53,056 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:53:53,086 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:53,086 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:53:53 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:53:53 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:53:53 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 29982.96it/s]
-INFO:	04:53:53 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:53:53 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:53:54 - uvicorn.error - Application startup complete.
-INFO:	04:53:54 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:53:55 - docling_serve.app - Health check requested
-INFO:	04:53:55 - uvicorn.access - 172.17.0.1:56314 - "GET /health HTTP/1.1" 200
-INFO:	04:53:55 - docling_serve.app - Health check requested
-INFO:	04:53:55 - uvicorn.access - 172.17.0.1:56330 - "GET /health HTTP/1.1" 200
-INFO:	04:53:55 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:53:55 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:53:55 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:53:55 - docling_serve.app - [TENANT_ID] Task b48f7b99-0340-44c0-82a3-d93115a29a2d created with tenant_id='default'
-INFO:	04:53:55 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task b48f7b99-0340-44c0-82a3-d93115a29a2d
-INFO:	04:53:55 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:53:55 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 6b5aa9d49bf5933a22591c3559b94bfd
-INFO:	04:53:55 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:53:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:53:55,117 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:55,117 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:53:55,157 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:55,158 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:53:55,187 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:55,187 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:53:55 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:53:55 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:53:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8610.44it/s]
-INFO:	04:53:55 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:53:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:53:56 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:53:56 - docling.document_converter - Going to convert document batch...
-INFO:	04:53:56 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 6b5aa9d49bf5933a22591c3559b94bfd
-INFO:	04:53:56 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:53:56 - docling.document_converter - Finished converting document file in 0.44 sec.
+INFO:	04:35:32 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:35:32 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:35:32 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:35:34 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:35:34 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:35:34 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:35:34 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:35:34 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:35:34 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
+INFO:	04:35:34 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:35:34 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:35:34 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/readyz$,/health$,/livez$,/ready$,/metrics$,/healthz$)
+INFO:	04:35:34 - uvicorn.error - Started server process [1]
+INFO:	04:35:34 - uvicorn.error - Waiting for application startup.
+INFO:	04:35:40 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:35:41 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:35:41 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:35:41 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:35:41 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:35:41 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 019ac48c98c19d19127e62d9a66de678
+INFO:	04:35:41 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:35:41 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:35:41 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:35:41.308291801 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:35:41 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:35:41,741 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:35:41,796 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:35:41,991 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:35:41,991 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:35:42,079 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:35:42,079 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:35:42 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:35:42 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:35:42 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 14336.89it/s]
+INFO:	04:35:43 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:35:43 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:35:43 - uvicorn.error - Application startup complete.
+INFO:	04:35:43 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:35:43 - docling_serve.app - Health check requested
+INFO:	04:35:43 - uvicorn.access - 172.17.0.1:47552 - "GET /health HTTP/1.1" 200
+INFO:	04:35:43 - docling_serve.app - Health check requested
+INFO:	04:35:43 - uvicorn.access - 172.17.0.1:47556 - "GET /health HTTP/1.1" 200
+INFO:	04:35:43 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:35:43 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:35:43 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:35:43 - docling_serve.app - [TENANT_ID] Task cc825ca8-5fa2-4386-879d-aa1718504fd4 created with tenant_id='default'
+INFO:	04:35:43 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task cc825ca8-5fa2-4386-879d-aa1718504fd4
+INFO:	04:35:43 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:35:44 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 6b5aa9d49bf5933a22591c3559b94bfd
+INFO:	04:35:44 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:35:44 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:35:44,083 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:35:44,083 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:35:44,124 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:35:44,124 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:35:44,193 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:35:44,194 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:35:44 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:35:44 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:35:44 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 10431.57it/s]
+INFO:	04:35:45 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:35:45 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:35:46 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:35:46 - docling.document_converter - Going to convert document batch...
+INFO:	04:35:46 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 6b5aa9d49bf5933a22591c3559b94bfd
+INFO:	04:35:46 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:35:46 - docling.document_converter - Finished converting document file in 0.62 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:645: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-WARNING:	04:53:56 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:53:56 - docling_jobkit.convert.results - Processed 1 docs in 0.49 seconds.
-INFO:	04:53:56 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job b48f7b99-0340-44c0-82a3-d93115a29a2d in 0.49 seconds
-INFO:	04:53:57 - uvicorn.access - 172.17.0.1:56330 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:53:57 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:53:57 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:53:57 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:53:57 - docling_serve.app - [TENANT_ID] Task 3a49273f-8a6e-4eb5-853e-6db45f217271 created with tenant_id='default'
-INFO:	04:53:57 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 3a49273f-8a6e-4eb5-853e-6db45f217271
-INFO:	04:53:57 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:53:57 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 6b5aa9d49bf5933a22591c3559b94bfd
-INFO:	04:53:57 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:53:57 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:53:57,131 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:57,131 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:53:57,170 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:57,170 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:53:57,199 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:57,200 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:53:57 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:53:57 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:53:57 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  91%|█████████ | 697/770 [00:00<00:00, 6957.45it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6980.26it/s]
-INFO:	04:53:57 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:53:57 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:53:58 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:53:58 - docling.document_converter - Going to convert document batch...
-INFO:	04:53:58 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 6b5aa9d49bf5933a22591c3559b94bfd
-INFO:	04:53:58 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:53:58 - docling.document_converter - Finished converting document file in 0.42 sec.
+WARNING:	04:35:46 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:35:46 - docling_jobkit.convert.results - Processed 1 docs in 0.79 seconds.
+INFO:	04:35:46 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job cc825ca8-5fa2-4386-879d-aa1718504fd4 in 0.79 seconds
+INFO:	04:35:47 - uvicorn.access - 172.17.0.1:47556 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:35:47 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:35:47 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:35:47 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:35:47 - docling_serve.app - [TENANT_ID] Task 28dcf62c-bca8-42a4-b3f5-e1af1e475817 created with tenant_id='default'
+INFO:	04:35:47 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 28dcf62c-bca8-42a4-b3f5-e1af1e475817
+INFO:	04:35:47 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:35:48 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 6b5aa9d49bf5933a22591c3559b94bfd
+INFO:	04:35:48 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:35:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:35:48,081 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:35:48,081 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:35:48,122 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:35:48,123 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:35:48,179 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:35:48,179 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:35:48 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:35:48 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:35:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 10245.52it/s]
+INFO:	04:35:49 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:35:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:35:50 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:35:50 - docling.document_converter - Going to convert document batch...
+INFO:	04:35:50 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 6b5aa9d49bf5933a22591c3559b94bfd
+INFO:	04:35:50 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:35:50 - docling.document_converter - Finished converting document file in 0.48 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:645: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:53:58 - docling_jobkit.convert.results - Processed 1 docs in 0.42 seconds.
-INFO:	04:53:58 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 3a49273f-8a6e-4eb5-853e-6db45f217271 in 0.42 seconds
-INFO:	04:53:59 - uvicorn.access - 172.17.0.1:56330 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:53:59 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:53:59 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:53:59 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:53:59 - docling_serve.app - [TENANT_ID] Task 30694faa-2e41-457a-b944-a1babcf25fd3 created with tenant_id='default'
-INFO:	04:53:59 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 30694faa-2e41-457a-b944-a1babcf25fd3
-INFO:	04:53:59 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:53:59 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 345bf8d309571831952bb6d347d0f005
-INFO:	04:53:59 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:53:59 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:53:59,151 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:59,152 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:53:59,193 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:59,194 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:53:59,235 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:59,236 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:53:59 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:53:59 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:53:59 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 639/770 [00:00<00:00, 6375.38it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6448.78it/s]
-INFO:	04:53:59 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:53:59 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:53:59 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:53:59 - docling.document_converter - Going to convert document batch...
-INFO:	04:53:59 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 345bf8d309571831952bb6d347d0f005
-INFO:	04:53:59 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:53:59 - docling.document_converter - Finished converting document file in 0.14 sec.
+INFO:	04:35:50 - docling_jobkit.convert.results - Processed 1 docs in 0.48 seconds.
+INFO:	04:35:50 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 28dcf62c-bca8-42a4-b3f5-e1af1e475817 in 0.48 seconds
+INFO:	04:35:51 - uvicorn.access - 172.17.0.1:47556 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:35:51 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:35:51 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:35:51 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:35:51 - docling_serve.app - [TENANT_ID] Task 9a918655-08f9-4371-9f88-7af9d6246041 created with tenant_id='default'
+INFO:	04:35:51 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 9a918655-08f9-4371-9f88-7af9d6246041
+INFO:	04:35:51 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:35:52 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 345bf8d309571831952bb6d347d0f005
+INFO:	04:35:52 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:35:52 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:35:52,086 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:35:52,087 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:35:52,303 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:35:52,303 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:35:52,401 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:35:52,401 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:35:52 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:35:52 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:35:52 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 17844.55it/s]
+INFO:	04:35:53 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:35:53 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:35:53 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:35:53 - docling.document_converter - Going to convert document batch...
+INFO:	04:35:53 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 345bf8d309571831952bb6d347d0f005
+INFO:	04:35:53 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:35:53 - docling.document_converter - Finished converting document file in 0.36 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:645: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:54:00 - docling_jobkit.convert.results - Processed 1 docs in 0.17 seconds.
-INFO:	04:54:00 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 30694faa-2e41-457a-b944-a1babcf25fd3 in 0.17 seconds
-INFO:	04:54:01 - uvicorn.access - 172.17.0.1:56330 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:54:01 - uvicorn.access - 172.17.0.1:56330 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:54:01 - uvicorn.access - 172.17.0.1:56330 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:35:53 - docling_jobkit.convert.results - Processed 1 docs in 0.38 seconds.
+INFO:	04:35:53 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 9a918655-08f9-4371-9f88-7af9d6246041 in 0.38 seconds
+INFO:	04:35:53 - uvicorn.access - 172.17.0.1:47556 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:35:54 - uvicorn.access - 172.17.0.1:47556 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:35:54 - uvicorn.access - 172.17.0.1:47556 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -1641,151 +1961,151 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:53:44 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:53:44 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:53:44 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:53:45 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	04:53:45 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:53:45 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
-INFO:	04:53:45 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
-INFO:	04:53:45 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	04:53:45 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
-INFO:	04:53:45 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:53:45 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:53:45 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/healthz$,/ready$,/health$,/livez$,/readyz$,/metrics$)
-INFO:	04:53:45 - uvicorn.error - Started server process [1]
-INFO:	04:53:45 - uvicorn.error - Waiting for application startup.
-INFO:	04:53:48 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:53:48 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:53:48 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:53:48 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:53:48 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:53:48 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 9d06178a9f1c8aeb9889d1e46440f3fa
-INFO:	04:53:48 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:53:48 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	04:53:48 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 04:53:48.787674740 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:53:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:53:48,990 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:48,992 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:53:49,079 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:49,079 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:53:49,109 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:49,110 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:53:49 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:53:49 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:53:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  93%|█████████▎| 713/770 [00:00<00:00, 7119.94it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7151.40it/s]
-INFO:	04:53:49 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:53:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:53:50 - uvicorn.error - Application startup complete.
-INFO:	04:53:50 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:53:51 - docling_serve.app - Health check requested
-INFO:	04:53:51 - uvicorn.access - 172.17.0.1:58188 - "GET /health HTTP/1.1" 200
-INFO:	04:53:51 - docling_serve.app - Health check requested
-INFO:	04:53:51 - uvicorn.access - 172.17.0.1:50740 - "GET /health HTTP/1.1" 200
-INFO:	04:53:51 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:53:51 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:53:51 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:53:51 - docling_serve.app - [TENANT_ID] Task 669f9902-4398-44d0-8396-e8bcb29b740e created with tenant_id='default'
-INFO:	04:53:51 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 669f9902-4398-44d0-8396-e8bcb29b740e
-INFO:	04:53:51 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:53:51 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a1d02772fb798c5f3e06aa82e0d32e7d
-INFO:	04:53:51 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:53:51 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:53:51,320 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:51,320 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:53:51,361 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:51,361 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:53:51,431 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:51,431 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:53:51 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:53:51 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:53:51 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  90%|████████▉ | 692/770 [00:00<00:00, 6903.09it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6907.32it/s]
-INFO:	04:53:51 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:53:51 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:53:52 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:53:52 - docling.document_converter - Going to convert document batch...
-INFO:	04:53:52 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash a1d02772fb798c5f3e06aa82e0d32e7d
-INFO:	04:53:52 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:53:52 - docling.document_converter - Finished converting document file in 0.43 sec.
+INFO:	04:32:42 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:32:42 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:32:42 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:32:43 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:32:43 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:32:43 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:32:43 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:32:43 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:32:43 - docling_jobkit.connectors.plugins.defaults - Connector 'KafkaTargetProcessor' skipped — optional dependency not installed (No module named 'confluent_kafka'). Install the matching extra to enable it.
+INFO:	04:32:43 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:32:43 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:32:43 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/ready$,/health$,/metrics$,/readyz$,/livez$,/healthz$)
+INFO:	04:32:43 - uvicorn.error - Started server process [1]
+INFO:	04:32:43 - uvicorn.error - Waiting for application startup.
+INFO:	04:32:46 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:32:46 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:32:46 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:32:46 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:32:46 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:32:46 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 9d06178a9f1c8aeb9889d1e46440f3fa
+INFO:	04:32:46 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:32:46 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:32:46 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:32:46.824990779 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:32:46 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:32:47,003 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:47,004 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:32:47,087 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:47,087 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:32:47,115 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:47,115 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:32:47 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:32:47 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:32:47 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9815.02it/s]
+INFO:	04:32:48 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:32:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:32:48 - uvicorn.error - Application startup complete.
+INFO:	04:32:48 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:32:48 - docling_serve.app - Health check requested
+INFO:	04:32:48 - uvicorn.access - 172.17.0.1:45202 - "GET /health HTTP/1.1" 200
+INFO:	04:32:48 - docling_serve.app - Health check requested
+INFO:	04:32:48 - uvicorn.access - 172.17.0.1:45212 - "GET /health HTTP/1.1" 200
+INFO:	04:32:48 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:32:48 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:32:48 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:32:48 - docling_serve.app - [TENANT_ID] Task 8cccf258-1a87-4aa8-80c2-c547e87d046c created with tenant_id='default'
+INFO:	04:32:48 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 8cccf258-1a87-4aa8-80c2-c547e87d046c
+INFO:	04:32:48 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:32:48 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a1d02772fb798c5f3e06aa82e0d32e7d
+INFO:	04:32:48 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:32:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:32:48,958 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:48,958 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:32:49,001 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:49,001 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:32:49,111 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:49,111 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:32:49 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:32:49 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:32:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  37%|███▋      | 288/770 [00:00<00:00, 2757.21it/s]Loading weights:  99%|█████████▉| 763/770 [00:00<00:00, 3865.29it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 3720.98it/s]
+INFO:	04:32:50 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:32:50 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:32:52 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:32:52 - docling.document_converter - Going to convert document batch...
+INFO:	04:32:52 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash a1d02772fb798c5f3e06aa82e0d32e7d
+INFO:	04:32:52 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:32:52 - docling.document_converter - Finished converting document file in 0.58 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:641: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-WARNING:	04:53:52 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:53:52 - docling_jobkit.convert.results - Processed 1 docs in 0.50 seconds.
-INFO:	04:53:52 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 669f9902-4398-44d0-8396-e8bcb29b740e in 0.50 seconds
-INFO:	04:53:53 - uvicorn.access - 172.17.0.1:50740 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:53:53 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:53:53 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:53:53 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:53:53 - docling_serve.app - [TENANT_ID] Task c167f9f2-825a-4ac5-a509-616641572fa3 created with tenant_id='default'
-INFO:	04:53:53 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task c167f9f2-825a-4ac5-a509-616641572fa3
-INFO:	04:53:53 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:53:53 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a1d02772fb798c5f3e06aa82e0d32e7d
-INFO:	04:53:53 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:53:53 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:53:53,342 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:53,342 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:53:53,385 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:53,385 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:53:53,451 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:53,451 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:53:53 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:53:53 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:53:53 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 21141.34it/s]
-INFO:	04:53:53 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:53:53 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:53:54 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:53:54 - docling.document_converter - Going to convert document batch...
-INFO:	04:53:54 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash a1d02772fb798c5f3e06aa82e0d32e7d
-INFO:	04:53:54 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:53:54 - docling.document_converter - Finished converting document file in 0.41 sec.
+WARNING:	04:32:52 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:32:52 - docling_jobkit.convert.results - Processed 1 docs in 0.63 seconds.
+INFO:	04:32:52 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 8cccf258-1a87-4aa8-80c2-c547e87d046c in 0.63 seconds
+INFO:	04:32:52 - uvicorn.access - 172.17.0.1:45212 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:32:52 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:32:52 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:32:52 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:32:52 - docling_serve.app - [TENANT_ID] Task 776a5b6d-4294-4125-a4e7-b2b5a0af8572 created with tenant_id='default'
+INFO:	04:32:52 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 776a5b6d-4294-4125-a4e7-b2b5a0af8572
+INFO:	04:32:52 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:32:52 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a1d02772fb798c5f3e06aa82e0d32e7d
+INFO:	04:32:52 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:32:52 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:32:52,980 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:52,980 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:32:53,021 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:53,021 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:32:53,048 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:53,049 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:32:53 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:32:53 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:32:53 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 15141.11it/s]
+INFO:	04:32:53 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:32:53 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:32:55 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:32:55 - docling.document_converter - Going to convert document batch...
+INFO:	04:32:55 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash a1d02772fb798c5f3e06aa82e0d32e7d
+INFO:	04:32:55 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:32:55 - docling.document_converter - Finished converting document file in 0.47 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:641: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:53:54 - docling_jobkit.convert.results - Processed 1 docs in 0.41 seconds.
-INFO:	04:53:54 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job c167f9f2-825a-4ac5-a509-616641572fa3 in 0.41 seconds
-INFO:	04:53:55 - uvicorn.access - 172.17.0.1:50740 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:53:55 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:53:55 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:53:55 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:53:55 - docling_serve.app - [TENANT_ID] Task 75874f85-94c3-4550-ab53-123c9486d201 created with tenant_id='default'
-INFO:	04:53:55 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 75874f85-94c3-4550-ab53-123c9486d201
-INFO:	04:53:55 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:53:55 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 21c1cdafbd5b48f9b0cfcb806e9e9d57
-INFO:	04:53:55 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:53:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:53:55,357 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:55,358 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:53:55,400 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:55,400 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:53:55,459 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:53:55,459 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:53:55 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:53:55 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:53:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8022.77it/s]
-INFO:	04:53:55 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:53:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:53:56 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:53:56 - docling.document_converter - Going to convert document batch...
-INFO:	04:53:56 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 21c1cdafbd5b48f9b0cfcb806e9e9d57
-INFO:	04:53:56 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:53:56 - docling.document_converter - Finished converting document file in 0.40 sec.
+INFO:	04:32:55 - docling_jobkit.convert.results - Processed 1 docs in 0.47 seconds.
+INFO:	04:32:55 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 776a5b6d-4294-4125-a4e7-b2b5a0af8572 in 0.47 seconds
+INFO:	04:32:56 - uvicorn.access - 172.17.0.1:45212 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:32:56 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:32:56 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:32:56 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:32:56 - docling_serve.app - [TENANT_ID] Task 03006c7b-e52c-4506-b0e2-760e3145b02b created with tenant_id='default'
+INFO:	04:32:56 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 03006c7b-e52c-4506-b0e2-760e3145b02b
+INFO:	04:32:56 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:32:56 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 21c1cdafbd5b48f9b0cfcb806e9e9d57
+INFO:	04:32:56 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:32:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:32:56,995 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:56,995 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:32:57,033 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:57,033 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:32:57,061 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:57,061 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:32:57 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:32:57 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:32:57 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  78%|███████▊  | 597/770 [00:00<00:00, 5968.44it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6147.83it/s]
+INFO:	04:32:58 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:32:58 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:32:58 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:32:59 - docling.document_converter - Going to convert document batch...
+INFO:	04:32:59 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 21c1cdafbd5b48f9b0cfcb806e9e9d57
+INFO:	04:32:59 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:32:59 - docling.document_converter - Finished converting document file in 0.50 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:641: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:53:56 - docling_jobkit.convert.results - Processed 1 docs in 0.42 seconds.
-INFO:	04:53:56 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 75874f85-94c3-4550-ab53-123c9486d201 in 0.42 seconds
-INFO:	04:53:57 - uvicorn.access - 172.17.0.1:50740 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:53:57 - uvicorn.access - 172.17.0.1:50740 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:53:57 - uvicorn.access - 172.17.0.1:50740 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:32:59 - docling_jobkit.convert.results - Processed 1 docs in 0.53 seconds.
+INFO:	04:32:59 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 03006c7b-e52c-4506-b0e2-760e3145b02b in 0.53 seconds
+INFO:	04:33:00 - uvicorn.access - 172.17.0.1:45212 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:33:01 - uvicorn.access - 172.17.0.1:45212 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:33:01 - uvicorn.access - 172.17.0.1:45212 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -1823,151 +2143,151 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:50:06 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:50:06 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:50:06 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:50:07 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	04:50:07 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:50:07 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
-INFO:	04:50:07 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
-INFO:	04:50:07 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
-INFO:	04:50:07 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:50:07 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:50:07 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/ready$,/livez$,/readyz$,/health$,/metrics$,/healthz$)
-INFO:	04:50:07 - uvicorn.error - Started server process [1]
-INFO:	04:50:07 - uvicorn.error - Waiting for application startup.
-INFO:	04:50:10 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:50:10 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:50:10 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:50:10 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:50:10 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:50:10 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash e2db689ab35ca52a08b5b7fa25de8cc8
-INFO:	04:50:10 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:50:10 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	04:50:10 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 04:50:10.962255011 [W:onnxruntime:Default, device_discovery.cc:134 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:50:11 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:50:11,160 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:11,161 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:50:11,236 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:11,236 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:50:11,272 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:11,273 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:50:11 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:50:11 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:50:11 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:32:36 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:32:36 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:32:36 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:32:37 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointSourceProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:32:37 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:32:37 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:32:37 - docling_jobkit.connectors.plugins.defaults - Connector 'AstraDBTargetProcessor' skipped — optional dependency not installed (No module named 'astrapy'). Install the matching extra to enable it.
+INFO:	04:32:37 - docling_jobkit.connectors.plugins.defaults - Connector 'SharePointTargetProcessor' skipped — optional dependency not installed (No module named 'office365'). Install the matching extra to enable it.
+INFO:	04:32:37 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:32:37 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:32:37 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/healthz$,/ready$,/readyz$,/metrics$,/health$,/livez$)
+INFO:	04:32:37 - uvicorn.error - Started server process [1]
+INFO:	04:32:37 - uvicorn.error - Waiting for application startup.
+INFO:	04:32:40 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:32:40 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:32:40 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:32:40 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:32:40 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:32:40 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash e2db689ab35ca52a08b5b7fa25de8cc8
+INFO:	04:32:40 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:32:40 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:32:40 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:32:40.819501491 [W:onnxruntime:Default, device_discovery.cc:134 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:32:41 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:32:41,033 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:41,035 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:32:41,218 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:41,218 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:32:41,275 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:41,276 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:32:41 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:32:41 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:32:41 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
 [transformers] `torch_dtype` is deprecated! Use `dtype` instead!
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  93%|█████████▎| 716/770 [00:00<00:00, 7142.82it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7182.99it/s]
-INFO:	04:50:12 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:50:12 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:50:13 - uvicorn.error - Application startup complete.
-INFO:	04:50:13 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:50:13 - docling_serve.app - Health check requested
-INFO:	04:50:13 - uvicorn.access - 172.17.0.1:52708 - "GET /health HTTP/1.1" 200
-INFO:	04:50:13 - docling_serve.app - Health check requested
-INFO:	04:50:13 - uvicorn.access - 172.17.0.1:52720 - "GET /health HTTP/1.1" 200
-INFO:	04:50:13 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:50:13 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:50:13 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:50:13 - docling_serve.app - [TENANT_ID] Task d6de5eb5-2192-427a-a55a-1ee85b8bc8b9 created with tenant_id='default'
-INFO:	04:50:13 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task d6de5eb5-2192-427a-a55a-1ee85b8bc8b9
-INFO:	04:50:13 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:50:13 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 5cd3e3811d2e4d7d996fcfcbbe327b1d
-INFO:	04:50:13 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:50:13 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:50:13,951 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:13,951 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:50:13,992 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:13,992 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:50:14,021 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:14,021 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:50:14 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:50:14 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:50:14 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 642/770 [00:00<00:00, 6392.06it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6409.60it/s]
-INFO:	04:50:14 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:50:14 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:50:15 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:50:15 - docling.document_converter - Going to convert document batch...
-INFO:	04:50:15 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 5cd3e3811d2e4d7d996fcfcbbe327b1d
-INFO:	04:50:15 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:50:15 - docling.document_converter - Finished converting document file in 0.47 sec.
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 11041.87it/s]
+INFO:	04:32:43 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:32:43 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:32:44 - uvicorn.error - Application startup complete.
+INFO:	04:32:44 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:32:44 - docling_serve.app - Health check requested
+INFO:	04:32:44 - uvicorn.access - 172.17.0.1:52374 - "GET /health HTTP/1.1" 200
+INFO:	04:32:44 - docling_serve.app - Health check requested
+INFO:	04:32:44 - uvicorn.access - 172.17.0.1:52388 - "GET /health HTTP/1.1" 200
+INFO:	04:32:44 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:32:44 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:32:44 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:32:44 - docling_serve.app - [TENANT_ID] Task b488f2ea-0211-42fe-9510-4e574c8fbf0d created with tenant_id='default'
+INFO:	04:32:44 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task b488f2ea-0211-42fe-9510-4e574c8fbf0d
+INFO:	04:32:44 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:32:44 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 5cd3e3811d2e4d7d996fcfcbbe327b1d
+INFO:	04:32:44 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:32:44 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:32:44,931 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:44,931 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:32:44,971 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:44,971 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:32:45,058 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:45,058 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:32:45 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:32:45 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:32:45 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 15921.98it/s]
+INFO:	04:32:46 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:32:46 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:32:47 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:32:47 - docling.document_converter - Going to convert document batch...
+INFO:	04:32:47 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 5cd3e3811d2e4d7d996fcfcbbe327b1d
+INFO:	04:32:47 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:32:47 - docling.document_converter - Finished converting document file in 0.64 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:635: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-WARNING:	04:50:15 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:50:15 - docling_jobkit.convert.results - Processed 1 docs in 0.53 seconds.
-INFO:	04:50:15 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job d6de5eb5-2192-427a-a55a-1ee85b8bc8b9 in 0.53 seconds
-INFO:	04:50:15 - uvicorn.access - 172.17.0.1:52720 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:50:15 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:50:15 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:50:15 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:50:15 - docling_serve.app - [TENANT_ID] Task 507a45fd-665b-4b09-a1d0-6e66ac224efb created with tenant_id='default'
-INFO:	04:50:15 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 507a45fd-665b-4b09-a1d0-6e66ac224efb
-INFO:	04:50:15 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:50:15 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 5cd3e3811d2e4d7d996fcfcbbe327b1d
-INFO:	04:50:15 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:50:15 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:50:15,954 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:15,954 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:50:16,000 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:16,000 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:50:16,040 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:16,040 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:50:16 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:50:16 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:50:16 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  82%|████████▏ | 628/770 [00:00<00:00, 6260.44it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6381.27it/s]
-INFO:	04:50:16 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:50:16 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:50:17 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:50:17 - docling.document_converter - Going to convert document batch...
-INFO:	04:50:17 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 5cd3e3811d2e4d7d996fcfcbbe327b1d
-INFO:	04:50:17 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:50:17 - docling.document_converter - Finished converting document file in 0.29 sec.
+WARNING:	04:32:47 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:32:47 - docling_jobkit.convert.results - Processed 1 docs in 0.71 seconds.
+INFO:	04:32:47 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job b488f2ea-0211-42fe-9510-4e574c8fbf0d in 0.71 seconds
+INFO:	04:32:48 - uvicorn.access - 172.17.0.1:52388 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:32:48 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:32:48 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:32:48 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:32:48 - docling_serve.app - [TENANT_ID] Task b9782c7f-1bdf-4ba8-8272-abc43c9da8ce created with tenant_id='default'
+INFO:	04:32:48 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task b9782c7f-1bdf-4ba8-8272-abc43c9da8ce
+INFO:	04:32:48 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:32:48 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 5cd3e3811d2e4d7d996fcfcbbe327b1d
+INFO:	04:32:48 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:32:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:32:48,946 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:48,946 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:32:49,055 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:49,056 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:32:49,110 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:49,110 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:32:49 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:32:49 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:32:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 29166.57it/s]
+INFO:	04:32:51 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:32:51 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:32:52 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:32:52 - docling.document_converter - Going to convert document batch...
+INFO:	04:32:52 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 5cd3e3811d2e4d7d996fcfcbbe327b1d
+INFO:	04:32:52 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:32:52 - docling.document_converter - Finished converting document file in 0.47 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:635: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:50:17 - docling_jobkit.convert.results - Processed 1 docs in 0.29 seconds.
-INFO:	04:50:17 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 507a45fd-665b-4b09-a1d0-6e66ac224efb in 0.29 seconds
-INFO:	04:50:17 - uvicorn.access - 172.17.0.1:52720 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:50:17 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:50:17 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:50:17 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:50:17 - docling_serve.app - [TENANT_ID] Task aabe31da-86cd-49e3-bc56-53abc9cc1179 created with tenant_id='default'
-INFO:	04:50:17 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task aabe31da-86cd-49e3-bc56-53abc9cc1179
-INFO:	04:50:17 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:50:17 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 9df8df3fc03c33cf6e8bd583e67dce64
-INFO:	04:50:17 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:50:17 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:50:17,972 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:17,972 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:50:18,012 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:18,013 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:50:18,063 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:18,064 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
-INFO:	04:50:18 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:50:18 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
-INFO:	04:50:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  97%|█████████▋| 749/770 [00:00<00:00, 7487.03it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7470.22it/s]
-INFO:	04:50:18 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
-INFO:	04:50:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:50:18 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:50:19 - docling.document_converter - Going to convert document batch...
-INFO:	04:50:19 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 9df8df3fc03c33cf6e8bd583e67dce64
-INFO:	04:50:19 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:50:19 - docling.document_converter - Finished converting document file in 0.40 sec.
+INFO:	04:32:52 - docling_jobkit.convert.results - Processed 1 docs in 0.48 seconds.
+INFO:	04:32:52 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job b9782c7f-1bdf-4ba8-8272-abc43c9da8ce in 0.48 seconds
+INFO:	04:32:53 - uvicorn.access - 172.17.0.1:52388 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:32:53 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:32:53 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:32:53 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:32:53 - docling_serve.app - [TENANT_ID] Task 6edb42b8-a09b-40d9-8464-64e918745dd5 created with tenant_id='default'
+INFO:	04:32:53 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 6edb42b8-a09b-40d9-8464-64e918745dd5
+INFO:	04:32:53 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:32:53 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 9df8df3fc03c33cf6e8bd583e67dce64
+INFO:	04:32:53 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:32:53 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:32:53,803 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:53,803 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:32:53,894 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:53,895 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:32:53,991 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:32:53,992 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/PP-OCRv6_rec_small.onnx
+INFO:	04:32:54 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:32:54 - docling.models.inference_engines.object_detection.transformers_engine - Initializing Transformers object-detection engine
+INFO:	04:32:54 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 11113.76it/s]
+INFO:	04:32:55 - docling.models.inference_engines.object_detection.transformers_engine - Transformers engine ready (device=cpu, dtype=torch.float32)
+INFO:	04:32:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:32:55 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:32:55 - docling.document_converter - Going to convert document batch...
+INFO:	04:32:55 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 9df8df3fc03c33cf6e8bd583e67dce64
+INFO:	04:32:55 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:32:56 - docling.document_converter - Finished converting document file in 0.28 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:635: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:50:19 - docling_jobkit.convert.results - Processed 1 docs in 0.43 seconds.
-INFO:	04:50:19 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job aabe31da-86cd-49e3-bc56-53abc9cc1179 in 0.43 seconds
-INFO:	04:50:19 - uvicorn.access - 172.17.0.1:52720 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:50:20 - uvicorn.access - 172.17.0.1:52720 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:50:20 - uvicorn.access - 172.17.0.1:52720 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:32:56 - docling_jobkit.convert.results - Processed 1 docs in 0.30 seconds.
+INFO:	04:32:56 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 6edb42b8-a09b-40d9-8464-64e918745dd5 in 0.30 seconds
+INFO:	04:32:57 - uvicorn.access - 172.17.0.1:52388 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:32:58 - uvicorn.access - 172.17.0.1:52388 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:32:58 - uvicorn.access - 172.17.0.1:52388 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -2005,139 +2325,139 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:49:49 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:49:49 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:49:50 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:49:52 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:49:52 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
-INFO:	04:49:52 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:49:52 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:49:52 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/metrics$,/healthz$,/readyz$,/health$,/ready$,/livez$)
-INFO:	04:49:52 - uvicorn.error - Started server process [1]
-INFO:	04:49:52 - uvicorn.error - Waiting for application startup.
-INFO:	04:50:00 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:50:01 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:50:01 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:50:01 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:50:01 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:50:01 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash caff667a02b7f037838d32d34acfe0b0
-INFO:	04:50:01 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:50:01 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	04:50:01 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 04:50:01.673288382 [W:onnxruntime:Default, device_discovery.cc:134 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:50:01 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:50:01,959 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:01,961 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:50:02,069 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:02,069 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:50:02,131 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:02,131 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
-INFO:	04:50:02 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:50:02 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  81%|████████  | 623/770 [00:00<00:00, 6217.61it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6274.35it/s]
-INFO:	04:50:02 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:50:03 - uvicorn.error - Application startup complete.
-INFO:	04:50:03 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:50:03 - docling_serve.app - Health check requested
-INFO:	04:50:03 - uvicorn.access - 172.17.0.1:42264 - "GET /health HTTP/1.1" 200
-INFO:	04:50:03 - docling_serve.app - Health check requested
-INFO:	04:50:03 - uvicorn.access - 172.17.0.1:42274 - "GET /health HTTP/1.1" 200
-INFO:	04:50:03 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:50:03 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:50:03 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:50:03 - docling_serve.app - [TENANT_ID] Task 8c20a4b2-ec60-4da2-aa44-c6c69950885f created with tenant_id='default'
-INFO:	04:50:03 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 8c20a4b2-ec60-4da2-aa44-c6c69950885f
-INFO:	04:50:03 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:50:03 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash ab12ef348c8fc273bf2be7a49773b303
-INFO:	04:50:03 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:50:03 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:50:03,937 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:03,937 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:50:03,975 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:03,975 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:50:04,005 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:04,005 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
-INFO:	04:50:04 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:50:04 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8236.75it/s]
-INFO:	04:50:04 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:50:05 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:50:05 - docling.document_converter - Going to convert document batch...
-INFO:	04:50:05 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:50:05 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:50:05 - docling.document_converter - Finished converting document file in 0.46 sec.
+INFO:	04:29:42 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:29:42 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:29:42 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:29:42 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:29:42 - docling_jobkit.connectors.plugins.defaults - Connector 'OpenSearchTargetProcessor' skipped — optional dependency not installed (No module named 'opensearchpy'). Install the matching extra to enable it.
+INFO:	04:29:43 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:29:43 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:29:43 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/healthz$,/livez$,/metrics$,/readyz$,/health$,/ready$)
+INFO:	04:29:43 - uvicorn.error - Started server process [1]
+INFO:	04:29:43 - uvicorn.error - Waiting for application startup.
+INFO:	04:29:45 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:29:45 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:29:45 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:29:45 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:29:45 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:29:45 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash caff667a02b7f037838d32d34acfe0b0
+INFO:	04:29:45 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:29:45 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:29:45 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:29:45.675766726 [W:onnxruntime:Default, device_discovery.cc:134 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:29:45 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:29:45,889 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:45,890 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:29:45,980 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:45,980 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:29:46,085 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:46,085 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+INFO:	04:29:46 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:29:46 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8127.15it/s]
+INFO:	04:29:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:29:48 - uvicorn.error - Application startup complete.
+INFO:	04:29:48 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:29:49 - docling_serve.app - Health check requested
+INFO:	04:29:49 - uvicorn.access - 172.17.0.1:59564 - "GET /health HTTP/1.1" 200
+INFO:	04:29:49 - docling_serve.app - Health check requested
+INFO:	04:29:49 - uvicorn.access - 172.17.0.1:59580 - "GET /health HTTP/1.1" 200
+INFO:	04:29:49 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:29:49 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:29:49 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:29:49 - docling_serve.app - [TENANT_ID] Task fc590f8b-761b-4c1e-93e1-b99811185fb9 created with tenant_id='default'
+INFO:	04:29:49 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task fc590f8b-761b-4c1e-93e1-b99811185fb9
+INFO:	04:29:49 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:29:49 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash ab12ef348c8fc273bf2be7a49773b303
+INFO:	04:29:49 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:29:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:29:49,639 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:49,641 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:29:49,725 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:49,728 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:29:49,863 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:49,866 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+INFO:	04:29:50 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:29:50 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  81%|████████▏ | 627/770 [00:00<00:00, 6265.46it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6253.72it/s]
+INFO:	04:29:52 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:29:53 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:29:53 - docling.document_converter - Going to convert document batch...
+INFO:	04:29:53 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:29:53 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:29:53 - docling.document_converter - Finished converting document file in 0.49 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:632: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-WARNING:	04:50:05 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:50:05 - docling_jobkit.convert.results - Processed 1 docs in 0.50 seconds.
-INFO:	04:50:05 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 8c20a4b2-ec60-4da2-aa44-c6c69950885f in 0.50 seconds
-INFO:	04:50:05 - uvicorn.access - 172.17.0.1:42274 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:50:05 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:50:05 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:50:05 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:50:05 - docling_serve.app - [TENANT_ID] Task a837da1b-5f47-4742-a5c9-226ae63d999e created with tenant_id='default'
-INFO:	04:50:05 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task a837da1b-5f47-4742-a5c9-226ae63d999e
-INFO:	04:50:05 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:50:05 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash ab12ef348c8fc273bf2be7a49773b303
-INFO:	04:50:05 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:50:05 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:50:05,968 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:05,968 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:50:06,018 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:06,018 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:50:06,047 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:06,047 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
-INFO:	04:50:06 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:50:06 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  84%|████████▍ | 650/770 [00:00<00:00, 6484.18it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6537.06it/s]
-INFO:	04:50:06 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:50:07 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:50:07 - docling.document_converter - Going to convert document batch...
-INFO:	04:50:07 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:50:07 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:50:07 - docling.document_converter - Finished converting document file in 0.48 sec.
+WARNING:	04:29:53 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:29:53 - docling_jobkit.convert.results - Processed 1 docs in 0.54 seconds.
+INFO:	04:29:53 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job fc590f8b-761b-4c1e-93e1-b99811185fb9 in 0.54 seconds
+INFO:	04:29:54 - uvicorn.access - 172.17.0.1:59580 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:29:54 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:29:54 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:29:54 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:29:54 - docling_serve.app - [TENANT_ID] Task 91e3c059-dc30-4127-b318-9f2239d7d640 created with tenant_id='default'
+INFO:	04:29:54 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 91e3c059-dc30-4127-b318-9f2239d7d640
+INFO:	04:29:54 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:29:54 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash ab12ef348c8fc273bf2be7a49773b303
+INFO:	04:29:54 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:29:54 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:29:54,258 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:54,258 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:29:54,299 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:54,299 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:29:54,327 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:54,327 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+INFO:	04:29:54 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:29:54 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 14121.87it/s]
+INFO:	04:29:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:29:55 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:29:56 - docling.document_converter - Going to convert document batch...
+INFO:	04:29:56 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:29:56 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:29:56 - docling.document_converter - Finished converting document file in 0.46 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:632: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:50:07 - docling_jobkit.convert.results - Processed 1 docs in 0.48 seconds.
-INFO:	04:50:07 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job a837da1b-5f47-4742-a5c9-226ae63d999e in 0.48 seconds
-INFO:	04:50:07 - uvicorn.access - 172.17.0.1:42274 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:50:07 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:50:07 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:50:07 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:50:07 - docling_serve.app - [TENANT_ID] Task 7750c9f2-4d78-42ae-94de-dce5a563a104 created with tenant_id='default'
-INFO:	04:50:07 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 7750c9f2-4d78-42ae-94de-dce5a563a104
-INFO:	04:50:07 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:50:07 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash b3849eabdc7ecae5f3d54428a0162342
-INFO:	04:50:07 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:50:07 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:50:07,991 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:07,991 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:50:08,028 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:08,029 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:50:08,096 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:50:08,096 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
-INFO:	04:50:08 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:50:08 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  95%|█████████▌| 734/770 [00:00<00:00, 7335.13it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7393.45it/s]
-INFO:	04:50:08 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:50:08 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:50:08 - docling.document_converter - Going to convert document batch...
-INFO:	04:50:08 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:50:08 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:50:08 - docling.document_converter - Finished converting document file in 0.31 sec.
+INFO:	04:29:56 - docling_jobkit.convert.results - Processed 1 docs in 0.47 seconds.
+INFO:	04:29:56 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 91e3c059-dc30-4127-b318-9f2239d7d640 in 0.47 seconds
+INFO:	04:29:56 - uvicorn.access - 172.17.0.1:59580 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:29:56 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:29:56 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:29:56 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:29:56 - docling_serve.app - [TENANT_ID] Task 03364398-91c8-443b-b4f8-8675c539fa56 created with tenant_id='default'
+INFO:	04:29:56 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 03364398-91c8-443b-b4f8-8675c539fa56
+INFO:	04:29:56 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:29:56 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash b3849eabdc7ecae5f3d54428a0162342
+INFO:	04:29:56 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:29:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:29:56,267 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:56,267 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:29:56,306 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:56,307 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:29:56,342 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:56,342 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+INFO:	04:29:56 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:29:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 29692.96it/s]
+INFO:	04:29:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:29:58 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:29:58 - docling.document_converter - Going to convert document batch...
+INFO:	04:29:58 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:29:58 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:29:58 - docling.document_converter - Finished converting document file in 0.54 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:632: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:50:08 - docling_jobkit.convert.results - Processed 1 docs in 0.33 seconds.
-INFO:	04:50:08 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 7750c9f2-4d78-42ae-94de-dce5a563a104 in 0.33 seconds
-INFO:	04:50:09 - uvicorn.access - 172.17.0.1:42274 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:50:10 - uvicorn.access - 172.17.0.1:42274 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:50:10 - uvicorn.access - 172.17.0.1:42274 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:29:58 - docling_jobkit.convert.results - Processed 1 docs in 0.56 seconds.
+INFO:	04:29:58 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 03364398-91c8-443b-b4f8-8675c539fa56 in 0.56 seconds
+INFO:	04:30:00 - uvicorn.access - 172.17.0.1:59580 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:30:00 - uvicorn.access - 172.17.0.1:59580 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:30:00 - uvicorn.access - 172.17.0.1:59580 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -2175,138 +2495,138 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:46:15 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:46:15 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:46:15 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:46:15 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
-INFO:	04:46:15 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:46:15 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:46:15 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/healthz$,/livez$,/metrics$,/readyz$,/ready$,/health$)
-INFO:	04:46:15 - uvicorn.error - Started server process [1]
-INFO:	04:46:15 - uvicorn.error - Waiting for application startup.
-INFO:	04:46:17 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:46:18 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:46:18 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:46:18 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:46:18 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:46:18 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 118619a1d3ed3b201b814dac997d6742
-INFO:	04:46:18 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:46:18 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	04:46:18 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 04:46:18.392906893 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:46:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:46:18,573 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:18,574 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:46:18,651 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:18,652 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:46:18,715 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:18,716 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
-INFO:	04:46:18 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:46:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8984.55it/s]
-INFO:	04:46:19 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:46:19 - uvicorn.error - Application startup complete.
-INFO:	04:46:19 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:46:19 - docling_serve.app - Health check requested
-INFO:	04:46:19 - uvicorn.access - 172.17.0.1:34634 - "GET /health HTTP/1.1" 200
-INFO:	04:46:19 - docling_serve.app - Health check requested
-INFO:	04:46:19 - uvicorn.access - 172.17.0.1:34638 - "GET /health HTTP/1.1" 200
-INFO:	04:46:19 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:46:19 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:46:19 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:46:19 - docling_serve.app - [TENANT_ID] Task 89d781cf-bf7f-466f-88e6-a1eb032c5c20 created with tenant_id='default'
-INFO:	04:46:19 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 89d781cf-bf7f-466f-88e6-a1eb032c5c20
-INFO:	04:46:19 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:46:20 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 83f6e7119a1499def48d21cd30b03869
-INFO:	04:46:20 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:46:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:46:20,070 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:20,070 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:46:20,150 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:20,150 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:46:20,207 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:20,207 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
-INFO:	04:46:20 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:46:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8594.31it/s]
-INFO:	04:46:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:46:21 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:46:21 - docling.document_converter - Going to convert document batch...
-INFO:	04:46:21 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:46:21 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:46:21 - docling.document_converter - Finished converting document file in 0.43 sec.
+INFO:	04:29:29 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:29:29 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:29:29 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:29:30 - docling_jobkit.connectors.connector_factory - Loading connector plugin 'docling_jobkit_defaults'
+INFO:	04:29:30 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:29:30 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:29:30 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/ready$,/livez$,/readyz$,/health$,/healthz$,/metrics$)
+INFO:	04:29:30 - uvicorn.error - Started server process [1]
+INFO:	04:29:30 - uvicorn.error - Waiting for application startup.
+INFO:	04:29:37 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:29:38 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:29:38 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:29:38 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:29:38 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:29:38 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 118619a1d3ed3b201b814dac997d6742
+INFO:	04:29:38 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:29:38 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:29:38 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:29:38.433610611 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:29:38 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:29:38,669 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:38,670 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:29:38,796 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:38,796 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:29:38,870 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:38,873 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+INFO:	04:29:39 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:29:39 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 18929.03it/s]
+INFO:	04:29:40 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:29:40 - uvicorn.error - Application startup complete.
+INFO:	04:29:40 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:29:41 - docling_serve.app - Health check requested
+INFO:	04:29:41 - uvicorn.access - 172.17.0.1:40026 - "GET /health HTTP/1.1" 200
+INFO:	04:29:41 - docling_serve.app - Health check requested
+INFO:	04:29:41 - uvicorn.access - 172.17.0.1:40040 - "GET /health HTTP/1.1" 200
+INFO:	04:29:41 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:29:41 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:29:41 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:29:41 - docling_serve.app - [TENANT_ID] Task 0c5d1d5d-88e0-477d-913a-9f0a59f0a965 created with tenant_id='default'
+INFO:	04:29:41 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 0c5d1d5d-88e0-477d-913a-9f0a59f0a965
+INFO:	04:29:41 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:29:41 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 83f6e7119a1499def48d21cd30b03869
+INFO:	04:29:41 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:29:41 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:29:41,564 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:41,564 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:29:41,611 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:41,611 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:29:41,735 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:41,738 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+INFO:	04:29:42 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:29:42 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 26241.88it/s]
+INFO:	04:29:43 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:29:44 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:29:44 - docling.document_converter - Going to convert document batch...
+INFO:	04:29:44 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:29:44 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:29:44 - docling.document_converter - Finished converting document file in 0.54 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:611: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-WARNING:	04:46:21 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:46:21 - docling_jobkit.convert.results - Processed 1 docs in 0.48 seconds.
-INFO:	04:46:21 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 89d781cf-bf7f-466f-88e6-a1eb032c5c20 in 0.48 seconds
-INFO:	04:46:21 - uvicorn.access - 172.17.0.1:34638 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:46:21 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:46:21 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:46:21 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:46:21 - docling_serve.app - [TENANT_ID] Task 0d26989d-03ab-4115-ad3a-53ec6e0a17cb created with tenant_id='default'
-INFO:	04:46:21 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 0d26989d-03ab-4115-ad3a-53ec6e0a17cb
-INFO:	04:46:21 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:46:22 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 83f6e7119a1499def48d21cd30b03869
-INFO:	04:46:22 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:46:22 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:46:22,091 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:22,091 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:46:22,136 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:22,136 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:46:22,207 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:22,208 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
-INFO:	04:46:22 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:46:22 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  98%|█████████▊| 753/770 [00:00<00:00, 7511.03it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7514.10it/s]
-INFO:	04:46:22 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:46:23 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:46:23 - docling.document_converter - Going to convert document batch...
-INFO:	04:46:23 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:46:23 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:46:23 - docling.document_converter - Finished converting document file in 0.25 sec.
+WARNING:	04:29:44 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:29:44 - docling_jobkit.convert.results - Processed 1 docs in 0.58 seconds.
+INFO:	04:29:44 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 0c5d1d5d-88e0-477d-913a-9f0a59f0a965 in 0.58 seconds
+INFO:	04:29:45 - uvicorn.access - 172.17.0.1:40040 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:29:45 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:29:45 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:29:45 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:29:45 - docling_serve.app - [TENANT_ID] Task 01a995ff-e815-4ffc-abd2-686ddb839536 created with tenant_id='default'
+INFO:	04:29:45 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 01a995ff-e815-4ffc-abd2-686ddb839536
+INFO:	04:29:45 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:29:45 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 83f6e7119a1499def48d21cd30b03869
+INFO:	04:29:45 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:29:45 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:29:45,577 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:45,578 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:29:45,621 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:45,622 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:29:45,731 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:45,732 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+INFO:	04:29:46 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:29:46 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9554.93it/s]
+INFO:	04:29:46 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:29:48 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:29:48 - docling.document_converter - Going to convert document batch...
+INFO:	04:29:48 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:29:48 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:29:48 - docling.document_converter - Finished converting document file in 0.52 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:611: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:46:23 - docling_jobkit.convert.results - Processed 1 docs in 0.25 seconds.
-INFO:	04:46:23 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 0d26989d-03ab-4115-ad3a-53ec6e0a17cb in 0.25 seconds
-INFO:	04:46:23 - uvicorn.access - 172.17.0.1:34638 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:46:24 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:46:24 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:46:24 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:46:24 - docling_serve.app - [TENANT_ID] Task e316f370-4e04-4e1c-bf90-cb15075c69e7 created with tenant_id='default'
-INFO:	04:46:24 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task e316f370-4e04-4e1c-bf90-cb15075c69e7
-INFO:	04:46:24 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:46:24 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 528ff53b5cc66cd5f7f61ef2cd72a8fc
-INFO:	04:46:24 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:46:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:46:24,120 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:24,120 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:46:24,163 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:24,164 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:46:24,224 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:24,225 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
-INFO:	04:46:24 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:46:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 12874.32it/s]
-INFO:	04:46:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:46:24 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:46:24 - docling.document_converter - Going to convert document batch...
-INFO:	04:46:24 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:46:24 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:46:25 - docling.document_converter - Finished converting document file in 0.28 sec.
+INFO:	04:29:48 - docling_jobkit.convert.results - Processed 1 docs in 0.52 seconds.
+INFO:	04:29:48 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 01a995ff-e815-4ffc-abd2-686ddb839536 in 0.52 seconds
+INFO:	04:29:49 - uvicorn.access - 172.17.0.1:40040 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:29:49 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:29:49 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:29:49 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:29:49 - docling_serve.app - [TENANT_ID] Task fca52272-719d-4ffc-89e6-7f4e83f4c255 created with tenant_id='default'
+INFO:	04:29:49 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task fca52272-719d-4ffc-89e6-7f4e83f4c255
+INFO:	04:29:49 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:29:49 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 528ff53b5cc66cd5f7f61ef2cd72a8fc
+INFO:	04:29:49 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:29:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:29:49,600 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:49,600 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:29:49,642 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:49,642 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:29:49,830 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:29:49,837 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+INFO:	04:29:50 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:29:50 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 13351.36it/s]
+INFO:	04:29:51 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:29:52 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:29:52 - docling.document_converter - Going to convert document batch...
+INFO:	04:29:52 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:29:52 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:29:52 - docling.document_converter - Finished converting document file in 0.47 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:611: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:46:25 - docling_jobkit.convert.results - Processed 1 docs in 0.30 seconds.
-INFO:	04:46:25 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job e316f370-4e04-4e1c-bf90-cb15075c69e7 in 0.30 seconds
-INFO:	04:46:26 - uvicorn.access - 172.17.0.1:34638 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:46:26 - uvicorn.access - 172.17.0.1:34638 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:46:26 - uvicorn.access - 172.17.0.1:34638 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:29:52 - docling_jobkit.convert.results - Processed 1 docs in 0.49 seconds.
+INFO:	04:29:52 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job fca52272-719d-4ffc-89e6-7f4e83f4c255 in 0.49 seconds
+INFO:	04:29:53 - uvicorn.access - 172.17.0.1:40040 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:29:53 - uvicorn.access - 172.17.0.1:40040 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:29:53 - uvicorn.access - 172.17.0.1:40040 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -2344,136 +2664,136 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:46:00 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:46:00 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:46:00 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:46:00 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:46:00 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/readyz$,/metrics$,/ready$,/healthz$,/health$,/livez$)
-INFO:	04:46:00 - uvicorn.error - Started server process [1]
-INFO:	04:46:00 - uvicorn.error - Waiting for application startup.
-INFO:	04:46:10 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:46:10 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:46:10 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:46:10 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:46:10 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:46:10 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 118619a1d3ed3b201b814dac997d6742
-INFO:	04:46:10 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:46:10 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	04:46:10 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 04:46:10.241576506 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:46:10 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:46:10,459 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:10,461 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:46:10,562 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:10,563 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:46:10,608 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:10,608 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
-INFO:	04:46:10 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:46:10 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  81%|████████  | 622/770 [00:00<00:00, 6165.06it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6398.86it/s]
-INFO:	04:46:11 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:46:11 - uvicorn.error - Application startup complete.
-INFO:	04:46:11 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:46:11 - docling_serve.app - Health check requested
-INFO:	04:46:11 - uvicorn.access - 172.17.0.1:53940 - "GET /health HTTP/1.1" 200
-INFO:	04:46:11 - docling_serve.app - Health check requested
-INFO:	04:46:11 - uvicorn.access - 172.17.0.1:53956 - "GET /health HTTP/1.1" 200
-INFO:	04:46:11 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:46:11 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:46:11 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:46:11 - docling_serve.app - [TENANT_ID] Task d64cd822-4d34-43c5-a89e-d13838dffbcf created with tenant_id='default'
-INFO:	04:46:11 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task d64cd822-4d34-43c5-a89e-d13838dffbcf
-INFO:	04:46:11 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:46:12 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 83f6e7119a1499def48d21cd30b03869
-INFO:	04:46:12 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:46:12 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:46:12,039 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:12,039 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:46:12,080 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:12,081 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:46:12,118 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:12,119 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
-INFO:	04:46:12 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:46:12 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  90%|█████████ | 693/770 [00:00<00:00, 6909.53it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6991.60it/s]
-INFO:	04:46:12 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:46:15 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:46:15 - docling.document_converter - Going to convert document batch...
-INFO:	04:46:15 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:46:15 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:46:15 - docling.document_converter - Finished converting document file in 3.20 sec.
+INFO:	04:26:46 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:26:46 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:26:46 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:26:46 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:26:46 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/readyz$,/health$,/livez$,/healthz$,/ready$,/metrics$)
+INFO:	04:26:46 - uvicorn.error - Started server process [1]
+INFO:	04:26:46 - uvicorn.error - Waiting for application startup.
+INFO:	04:26:49 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:26:49 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:26:49 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:26:49 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:26:49 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:26:49 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 118619a1d3ed3b201b814dac997d6742
+INFO:	04:26:49 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:26:49 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:26:49 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:26:49.265185607 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:26:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:26:49,446 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:49,447 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:26:49,491 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:49,491 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:26:49,523 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:49,523 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+INFO:	04:26:49 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:26:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 31428.10it/s]
+INFO:	04:26:50 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:26:51 - uvicorn.error - Application startup complete.
+INFO:	04:26:51 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:26:51 - docling_serve.app - Health check requested
+INFO:	04:26:51 - uvicorn.access - 172.17.0.1:43678 - "GET /health HTTP/1.1" 200
+INFO:	04:26:51 - docling_serve.app - Health check requested
+INFO:	04:26:51 - uvicorn.access - 172.17.0.1:43690 - "GET /health HTTP/1.1" 200
+INFO:	04:26:51 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:26:51 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:26:51 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:26:51 - docling_serve.app - [TENANT_ID] Task b6d313b1-af79-4930-986c-77fb4edd04e9 created with tenant_id='default'
+INFO:	04:26:51 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task b6d313b1-af79-4930-986c-77fb4edd04e9
+INFO:	04:26:51 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:26:52 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 83f6e7119a1499def48d21cd30b03869
+INFO:	04:26:52 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:26:52 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:26:52,091 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:52,092 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:26:52,138 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:52,138 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:26:52,226 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:52,229 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+INFO:	04:26:52 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:26:52 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 11948.61it/s]
+INFO:	04:26:53 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:26:54 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:26:54 - docling.document_converter - Going to convert document batch...
+INFO:	04:26:54 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:26:54 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:26:54 - docling.document_converter - Finished converting document file in 0.79 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:588: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-WARNING:	04:46:15 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:46:16 - docling_jobkit.convert.results - Processed 1 docs in 3.25 seconds.
-INFO:	04:46:16 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job d64cd822-4d34-43c5-a89e-d13838dffbcf in 3.25 seconds
-INFO:	04:46:17 - uvicorn.access - 172.17.0.1:53956 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:46:17 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:46:17 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:46:17 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:46:17 - docling_serve.app - [TENANT_ID] Task 0f0d555c-1c42-4c1d-ac8a-02c0e1122605 created with tenant_id='default'
-INFO:	04:46:17 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 0f0d555c-1c42-4c1d-ac8a-02c0e1122605
-INFO:	04:46:17 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:46:18 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 83f6e7119a1499def48d21cd30b03869
-INFO:	04:46:18 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:46:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:46:18,082 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:18,083 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:46:18,146 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:18,146 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:46:18,186 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:18,186 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
-INFO:	04:46:18 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:46:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 10276.62it/s]
-INFO:	04:46:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:46:19 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:46:19 - docling.document_converter - Going to convert document batch...
-INFO:	04:46:19 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:46:19 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:46:19 - docling.document_converter - Finished converting document file in 0.41 sec.
+WARNING:	04:26:54 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:26:54 - docling_jobkit.convert.results - Processed 1 docs in 0.84 seconds.
+INFO:	04:26:54 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job b6d313b1-af79-4930-986c-77fb4edd04e9 in 0.84 seconds
+INFO:	04:26:55 - uvicorn.access - 172.17.0.1:43690 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:26:56 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:26:56 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:26:56 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:26:56 - docling_serve.app - [TENANT_ID] Task 55aa0e44-7467-41c8-b86c-c1885a54398d created with tenant_id='default'
+INFO:	04:26:56 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 55aa0e44-7467-41c8-b86c-c1885a54398d
+INFO:	04:26:56 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:26:56 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 83f6e7119a1499def48d21cd30b03869
+INFO:	04:26:56 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:26:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:26:56,090 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:56,090 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:26:56,133 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:56,133 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:26:56,218 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:56,218 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+INFO:	04:26:56 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:26:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 12070.80it/s]
+INFO:	04:26:57 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:26:57 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:26:58 - docling.document_converter - Going to convert document batch...
+INFO:	04:26:58 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:26:58 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:26:58 - docling.document_converter - Finished converting document file in 0.50 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:588: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:46:19 - docling_jobkit.convert.results - Processed 1 docs in 0.41 seconds.
-INFO:	04:46:19 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 0f0d555c-1c42-4c1d-ac8a-02c0e1122605 in 0.41 seconds
-INFO:	04:46:19 - uvicorn.access - 172.17.0.1:53956 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:46:19 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:46:19 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:46:19 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:46:19 - docling_serve.app - [TENANT_ID] Task a9e67dd8-1449-40f4-a105-654905f80d8a created with tenant_id='default'
-INFO:	04:46:19 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task a9e67dd8-1449-40f4-a105-654905f80d8a
-INFO:	04:46:19 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:46:20 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 528ff53b5cc66cd5f7f61ef2cd72a8fc
-INFO:	04:46:20 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:46:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:46:20,079 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:20,079 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
-[INFO] 2026-11-23 04:46:20,158 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:20,158 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:46:20,280 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:46:20,281 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
-INFO:	04:46:20 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:46:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7879.01it/s]
-INFO:	04:46:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:46:21 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:46:21 - docling.document_converter - Going to convert document batch...
-INFO:	04:46:21 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:46:21 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:46:21 - docling.document_converter - Finished converting document file in 0.28 sec.
+INFO:	04:26:58 - docling_jobkit.convert.results - Processed 1 docs in 0.51 seconds.
+INFO:	04:26:58 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 55aa0e44-7467-41c8-b86c-c1885a54398d in 0.51 seconds
+INFO:	04:27:00 - uvicorn.access - 172.17.0.1:43690 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:27:00 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:27:00 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:27:00 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:27:00 - docling_serve.app - [TENANT_ID] Task 75cf9310-5dd6-4737-b085-2a0f1c172304 created with tenant_id='default'
+INFO:	04:27:00 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 75cf9310-5dd6-4737-b085-2a0f1c172304
+INFO:	04:27:00 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:27:00 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 528ff53b5cc66cd5f7f61ef2cd72a8fc
+INFO:	04:27:00 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:27:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:27:00,177 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:27:00,177 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+[INFO] 2026-11-30 04:27:00,225 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:27:00,225 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:27:00,341 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:27:00,341 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+INFO:	04:27:00 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:27:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 25356.76it/s]
+INFO:	04:27:01 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:27:02 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:27:02 - docling.document_converter - Going to convert document batch...
+INFO:	04:27:02 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:27:02 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:27:02 - docling.document_converter - Finished converting document file in 0.48 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:588: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:46:21 - docling_jobkit.convert.results - Processed 1 docs in 0.31 seconds.
-INFO:	04:46:21 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job a9e67dd8-1449-40f4-a105-654905f80d8a in 0.31 seconds
-INFO:	04:46:21 - uvicorn.access - 172.17.0.1:53956 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:46:22 - uvicorn.access - 172.17.0.1:53956 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:46:22 - uvicorn.access - 172.17.0.1:53956 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:27:02 - docling_jobkit.convert.results - Processed 1 docs in 0.51 seconds.
+INFO:	04:27:02 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 75cf9310-5dd6-4737-b085-2a0f1c172304 in 0.51 seconds
+INFO:	04:27:04 - uvicorn.access - 172.17.0.1:43690 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:27:04 - uvicorn.access - 172.17.0.1:43690 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:27:04 - uvicorn.access - 172.17.0.1:43690 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -2511,136 +2831,136 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:42:18 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:42:18 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:42:18 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:42:18 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:42:18 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/livez$,/ready$,/health$,/metrics$,/healthz$,/readyz$)
-INFO:	04:42:19 - uvicorn.error - Started server process [1]
-INFO:	04:42:19 - uvicorn.error - Waiting for application startup.
-INFO:	04:42:22 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:42:22 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:42:22 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:42:22 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:42:22 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:42:22 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash c4d6547d10e26a777a530d63ca01a1a1
-INFO:	04:42:22 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:42:22 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-INFO:	04:42:22 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-2026-11-23 04:42:22.345619125 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:42:22 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:42:22,839 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:22,844 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:42:22,968 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:22,968 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:42:23,026 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:23,027 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:42:23 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:42:23 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9372.42it/s]
-INFO:	04:42:23 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:42:23 - uvicorn.error - Application startup complete.
-INFO:	04:42:23 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:42:24 - docling_serve.app - Health check requested
-INFO:	04:42:24 - uvicorn.access - 172.17.0.1:58282 - "GET /health HTTP/1.1" 200
-INFO:	04:42:24 - docling_serve.app - Health check requested
-INFO:	04:42:24 - uvicorn.access - 172.17.0.1:58284 - "GET /health HTTP/1.1" 200
-INFO:	04:42:24 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:42:24 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:42:24 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:42:24 - docling_serve.app - [TENANT_ID] Task 2410f96e-e430-458a-aa31-6142a346b18e created with tenant_id='default'
-INFO:	04:42:24 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 2410f96e-e430-458a-aa31-6142a346b18e
-INFO:	04:42:24 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:42:24 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 4ef9920c0fc80ed745870d6025fc17ac
-INFO:	04:42:24 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:42:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:42:24,698 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:24,698 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:42:24,780 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:24,780 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:42:24,837 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:24,838 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:42:24 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:42:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 21049.16it/s]
-INFO:	04:42:25 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:42:25 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:42:25 - docling.document_converter - Going to convert document batch...
-INFO:	04:42:25 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:42:25 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:42:25 - docling.document_converter - Finished converting document file in 0.43 sec.
+INFO:	04:26:22 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:26:22 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'nemotron-ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:26:22 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:26:22 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:26:22 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/readyz$,/health$,/healthz$,/ready$,/livez$,/metrics$)
+INFO:	04:26:22 - uvicorn.error - Started server process [1]
+INFO:	04:26:22 - uvicorn.error - Waiting for application startup.
+INFO:	04:26:28 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:26:28 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:26:28 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:26:28 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:26:28 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:26:28 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash c4d6547d10e26a777a530d63ca01a1a1
+INFO:	04:26:28 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:26:28 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+INFO:	04:26:28 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+2026-11-30 04:26:28.321314497 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:26:28 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:26:28,831 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:28,833 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:26:28,969 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:28,970 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:26:29,041 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:29,043 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:26:29 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:26:29 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 31862.81it/s]
+INFO:	04:26:30 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:26:30 - uvicorn.error - Application startup complete.
+INFO:	04:26:30 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:26:31 - docling_serve.app - Health check requested
+INFO:	04:26:31 - uvicorn.access - 172.17.0.1:39108 - "GET /health HTTP/1.1" 200
+INFO:	04:26:31 - docling_serve.app - Health check requested
+INFO:	04:26:31 - uvicorn.access - 172.17.0.1:39116 - "GET /health HTTP/1.1" 200
+INFO:	04:26:31 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:26:31 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:26:31 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:26:31 - docling_serve.app - [TENANT_ID] Task c6d8d3de-9f3a-43ee-b23e-b83da821103c created with tenant_id='default'
+INFO:	04:26:31 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task c6d8d3de-9f3a-43ee-b23e-b83da821103c
+INFO:	04:26:31 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:26:31 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 4ef9920c0fc80ed745870d6025fc17ac
+INFO:	04:26:31 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:26:31 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:26:31,224 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:31,224 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:26:31,303 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:31,303 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:26:31,416 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:31,417 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:26:31 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:26:31 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 37187.83it/s]
+INFO:	04:26:32 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:26:33 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:26:33 - docling.document_converter - Going to convert document batch...
+INFO:	04:26:33 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:26:33 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:26:33 - docling.document_converter - Finished converting document file in 0.66 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:556: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-WARNING:	04:42:26 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:42:26 - docling_jobkit.convert.results - Processed 1 docs in 0.50 seconds.
-INFO:	04:42:26 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 2410f96e-e430-458a-aa31-6142a346b18e in 0.50 seconds
-INFO:	04:42:26 - uvicorn.access - 172.17.0.1:58284 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:42:26 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:42:26 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:42:26 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:42:26 - docling_serve.app - [TENANT_ID] Task 0471c798-4b1b-4c0f-8de8-71372caaeb20 created with tenant_id='default'
-INFO:	04:42:26 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 0471c798-4b1b-4c0f-8de8-71372caaeb20
-INFO:	04:42:26 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:42:26 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 4ef9920c0fc80ed745870d6025fc17ac
-INFO:	04:42:26 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:42:26 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:42:26,704 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:26,704 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:42:26,812 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:26,812 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:42:26,852 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:26,852 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:42:27 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:42:27 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  94%|█████████▍| 724/770 [00:00<00:00, 7221.27it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7274.35it/s]
-INFO:	04:42:27 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:42:27 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:42:27 - docling.document_converter - Going to convert document batch...
-INFO:	04:42:27 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:42:27 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:42:28 - docling.document_converter - Finished converting document file in 0.69 sec.
+WARNING:	04:26:33 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:26:33 - docling_jobkit.convert.results - Processed 1 docs in 0.83 seconds.
+INFO:	04:26:33 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job c6d8d3de-9f3a-43ee-b23e-b83da821103c in 0.83 seconds
+INFO:	04:26:35 - uvicorn.access - 172.17.0.1:39116 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:26:35 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:26:35 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:26:35 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:26:35 - docling_serve.app - [TENANT_ID] Task 8c7b672f-62dd-4357-9fce-1792c28a7f5c created with tenant_id='default'
+INFO:	04:26:35 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 8c7b672f-62dd-4357-9fce-1792c28a7f5c
+INFO:	04:26:35 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:26:35 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 4ef9920c0fc80ed745870d6025fc17ac
+INFO:	04:26:35 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:26:35 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:26:35,265 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:35,265 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:26:35,347 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:35,348 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:26:35,454 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:35,454 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:26:35 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:26:35 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 19149.23it/s]
+INFO:	04:26:36 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:26:37 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:26:37 - docling.document_converter - Going to convert document batch...
+INFO:	04:26:37 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:26:37 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:26:37 - docling.document_converter - Finished converting document file in 0.68 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:556: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:42:28 - docling_jobkit.convert.results - Processed 1 docs in 0.70 seconds.
-INFO:	04:42:28 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 0471c798-4b1b-4c0f-8de8-71372caaeb20 in 0.70 seconds
-INFO:	04:42:28 - uvicorn.access - 172.17.0.1:58284 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:42:28 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:42:28 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:42:28 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:42:28 - docling_serve.app - [TENANT_ID] Task de94f636-4ef8-4a87-ad22-44b2dec6ae4f created with tenant_id='default'
-INFO:	04:42:28 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task de94f636-4ef8-4a87-ad22-44b2dec6ae4f
-INFO:	04:42:28 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:42:28 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 63e8839d1103b03d45382915dba33c89
-INFO:	04:42:28 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
-INFO:	04:42:28 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:42:28,703 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:28,703 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:42:28,801 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:28,802 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:42:28,837 [RapidOCR] base.py:23: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:28,837 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:42:28 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:42:28 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8440.08it/s]
-INFO:	04:42:29 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:42:29 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:42:29 - docling.document_converter - Going to convert document batch...
-INFO:	04:42:29 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:42:29 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:42:29 - docling.document_converter - Finished converting document file in 0.30 sec.
+INFO:	04:26:37 - docling_jobkit.convert.results - Processed 1 docs in 0.68 seconds.
+INFO:	04:26:37 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 8c7b672f-62dd-4357-9fce-1792c28a7f5c in 0.68 seconds
+INFO:	04:26:39 - uvicorn.access - 172.17.0.1:39116 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:26:39 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:26:39 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:26:39 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:26:39 - docling_serve.app - [TENANT_ID] Task e77b6127-59be-4094-ba23-e9236881b832 created with tenant_id='default'
+INFO:	04:26:39 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task e77b6127-59be-4094-ba23-e9236881b832
+INFO:	04:26:39 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:26:39 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 63e8839d1103b03d45382915dba33c89
+INFO:	04:26:39 - docling.models.stages.ocr.auto_ocr_model - Nemotron cannot be used because it is not installed.
+INFO:	04:26:39 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:26:39,270 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:39,270 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:26:39,345 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:39,345 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:26:39,443 [RapidOCR] base.py:23: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:26:39,443 [RapidOCR] main.py:63: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:26:39 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:26:39 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 13996.59it/s]
+INFO:	04:26:40 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:26:41 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:26:41 - docling.document_converter - Going to convert document batch...
+INFO:	04:26:41 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:26:41 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:26:41 - docling.document_converter - Finished converting document file in 0.30 sec.
 /opt/app-root/lib64/python3.12/site-packages/docling/datamodel/base_models.py:556: RuntimeWarning: Mean of empty slice
   np.nanmean(
 /opt/app-root/lib64/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1573: RuntimeWarning: All-NaN slice encountered
   return _nanquantile_unchecked(
-INFO:	04:42:29 - docling_jobkit.convert.results - Processed 1 docs in 0.33 seconds.
-INFO:	04:42:29 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job de94f636-4ef8-4a87-ad22-44b2dec6ae4f in 0.33 seconds
-INFO:	04:42:30 - uvicorn.access - 172.17.0.1:58284 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:42:30 - uvicorn.access - 172.17.0.1:58284 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:42:30 - uvicorn.access - 172.17.0.1:58284 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:26:41 - docling_jobkit.convert.results - Processed 1 docs in 0.32 seconds.
+INFO:	04:26:41 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job e77b6127-59be-4094-ba23-e9236881b832 in 0.32 seconds
+INFO:	04:26:43 - uvicorn.access - 172.17.0.1:39116 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:26:43 - uvicorn.access - 172.17.0.1:39116 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:26:43 - uvicorn.access - 172.17.0.1:39116 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -2678,120 +2998,120 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:42:16 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:42:16 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:42:16 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:42:16 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:42:16 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/metrics$,/healthz$,/health$,/ready$,/livez$,/readyz$)
-INFO:	04:42:16 - uvicorn.error - Started server process [1]
-INFO:	04:42:16 - uvicorn.error - Waiting for application startup.
-INFO:	04:42:20 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:42:20 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:42:20 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:42:20 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:42:20 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:42:20 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash f446dcc5a1a7c6aff458e30cab474a9e
-INFO:	04:42:20 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:42:20 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-2026-11-23 04:42:20.407239933 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:42:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:42:20,716 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:20,717 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:42:20,842 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:20,842 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:42:20,877 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:20,877 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:42:20 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:42:21 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 11559.56it/s]
-INFO:	04:42:21 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:42:21 - uvicorn.error - Application startup complete.
-INFO:	04:42:21 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:42:22 - docling_serve.app - Health check requested
-INFO:	04:42:22 - uvicorn.access - 172.17.0.1:39924 - "GET /health HTTP/1.1" 200
-INFO:	04:42:22 - docling_serve.app - Health check requested
-INFO:	04:42:22 - uvicorn.access - 172.17.0.1:39932 - "GET /health HTTP/1.1" 200
-INFO:	04:42:22 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:42:22 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:42:22 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:42:22 - docling_serve.app - [TENANT_ID] Task 7b0deb14-2781-4d60-8220-09b02b9d0875 created with tenant_id='default'
-INFO:	04:42:22 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 7b0deb14-2781-4d60-8220-09b02b9d0875
-INFO:	04:42:22 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:42:22 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash c639c48e78aacd42b6243acf42ab1c3a
-INFO:	04:42:22 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:42:22,664 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:22,664 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:42:22,738 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:22,738 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:42:22,773 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:22,773 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:42:22 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:42:22 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 18548.42it/s]
-INFO:	04:42:23 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:42:23 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:42:23 - docling.document_converter - Going to convert document batch...
-INFO:	04:42:23 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:42:23 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:42:23 - docling.document_converter - Finished converting document file in 0.43 sec.
-WARNING:	04:42:23 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:42:23 - docling_jobkit.convert.results - Processed 1 docs in 0.48 seconds.
-INFO:	04:42:23 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 7b0deb14-2781-4d60-8220-09b02b9d0875 in 0.48 seconds
-INFO:	04:42:24 - uvicorn.access - 172.17.0.1:39932 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:42:24 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:42:24 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:42:24 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:42:24 - docling_serve.app - [TENANT_ID] Task ab811400-644d-4a83-8642-fc9aa06a8e9a created with tenant_id='default'
-INFO:	04:42:24 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task ab811400-644d-4a83-8642-fc9aa06a8e9a
-INFO:	04:42:24 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:42:25 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash c639c48e78aacd42b6243acf42ab1c3a
-INFO:	04:42:25 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:42:25,039 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:25,039 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:42:25,122 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:25,122 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:42:25,189 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:25,189 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:42:25 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:42:25 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9321.91it/s]
-INFO:	04:42:25 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:42:26 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:42:26 - docling.document_converter - Going to convert document batch...
-INFO:	04:42:26 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:42:26 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:42:26 - docling.document_converter - Finished converting document file in 0.42 sec.
-INFO:	04:42:26 - docling_jobkit.convert.results - Processed 1 docs in 0.43 seconds.
-INFO:	04:42:26 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job ab811400-644d-4a83-8642-fc9aa06a8e9a in 0.43 seconds
-INFO:	04:42:26 - uvicorn.access - 172.17.0.1:39932 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:42:26 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:42:26 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:42:26 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:42:26 - docling_serve.app - [TENANT_ID] Task 26b431da-a07d-475d-a4ab-819cc808e525 created with tenant_id='default'
-INFO:	04:42:26 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 26b431da-a07d-475d-a4ab-819cc808e525
-INFO:	04:42:26 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:42:26 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash e50b6140ec7ee9be0d0fea6ba20c9795
-INFO:	04:42:26 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:42:26,708 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:26,708 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:42:26,869 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:26,869 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:42:26,928 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:42:26,929 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:42:27 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:42:27 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7740.05it/s]
-INFO:	04:42:27 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:42:27 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:42:27 - docling.document_converter - Going to convert document batch...
-INFO:	04:42:27 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:42:27 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:42:28 - docling.document_converter - Finished converting document file in 0.41 sec.
-INFO:	04:42:28 - docling_jobkit.convert.results - Processed 1 docs in 0.43 seconds.
-INFO:	04:42:28 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 26b431da-a07d-475d-a4ab-819cc808e525 in 0.43 seconds
-INFO:	04:42:28 - uvicorn.access - 172.17.0.1:39932 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:42:28 - uvicorn.access - 172.17.0.1:39932 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:42:29 - uvicorn.access - 172.17.0.1:39932 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:23:30 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:23:30 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:23:30 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:23:30 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:23:30 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/metrics$,/healthz$,/readyz$,/ready$,/health$,/livez$)
+INFO:	04:23:30 - uvicorn.error - Started server process [1]
+INFO:	04:23:30 - uvicorn.error - Waiting for application startup.
+INFO:	04:23:33 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:23:33 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:23:33 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:23:33 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:23:33 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:23:33 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash f446dcc5a1a7c6aff458e30cab474a9e
+INFO:	04:23:33 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:23:33 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+2026-11-30 04:23:33.387350068 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:23:33 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:23:33,743 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:33,745 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:23:33,909 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:33,909 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:23:34,021 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:34,022 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:23:34 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:23:34 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 18379.84it/s]
+INFO:	04:23:35 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:23:37 - uvicorn.error - Application startup complete.
+INFO:	04:23:37 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:23:37 - docling_serve.app - Health check requested
+INFO:	04:23:37 - uvicorn.access - 172.17.0.1:47554 - "GET /health HTTP/1.1" 200
+INFO:	04:23:37 - docling_serve.app - Health check requested
+INFO:	04:23:37 - uvicorn.access - 172.17.0.1:47570 - "GET /health HTTP/1.1" 200
+INFO:	04:23:37 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:23:37 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:23:37 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:23:37 - docling_serve.app - [TENANT_ID] Task da7b4744-09de-4a3a-8c00-d8ab7405f429 created with tenant_id='default'
+INFO:	04:23:37 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task da7b4744-09de-4a3a-8c00-d8ab7405f429
+INFO:	04:23:37 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:23:37 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash c639c48e78aacd42b6243acf42ab1c3a
+INFO:	04:23:37 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:23:37,748 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:37,748 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:23:37,874 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:37,874 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:23:37,953 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:37,953 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:23:38 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:23:38 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 21576.36it/s]
+INFO:	04:23:38 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:23:39 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:23:39 - docling.document_converter - Going to convert document batch...
+INFO:	04:23:39 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:23:39 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:23:39 - docling.document_converter - Finished converting document file in 0.44 sec.
+WARNING:	04:23:39 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:23:39 - docling_jobkit.convert.results - Processed 1 docs in 0.48 seconds.
+INFO:	04:23:39 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job da7b4744-09de-4a3a-8c00-d8ab7405f429 in 0.48 seconds
+INFO:	04:23:41 - uvicorn.access - 172.17.0.1:47570 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:23:41 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:23:41 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:23:41 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:23:41 - docling_serve.app - [TENANT_ID] Task 5909d17c-f3d2-433a-9f1b-04957501ecb1 created with tenant_id='default'
+INFO:	04:23:41 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 5909d17c-f3d2-433a-9f1b-04957501ecb1
+INFO:	04:23:41 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:23:41 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash c639c48e78aacd42b6243acf42ab1c3a
+INFO:	04:23:41 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:23:41,747 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:41,747 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:23:41,824 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:41,824 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:23:41,917 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:41,917 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:23:42 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:23:42 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 21697.54it/s]
+INFO:	04:23:42 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:23:43 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:23:43 - docling.document_converter - Going to convert document batch...
+INFO:	04:23:43 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:23:43 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:23:43 - docling.document_converter - Finished converting document file in 0.43 sec.
+INFO:	04:23:43 - docling_jobkit.convert.results - Processed 1 docs in 0.44 seconds.
+INFO:	04:23:43 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 5909d17c-f3d2-433a-9f1b-04957501ecb1 in 0.44 seconds
+INFO:	04:23:45 - uvicorn.access - 172.17.0.1:47570 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:23:45 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:23:45 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:23:45 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:23:45 - docling_serve.app - [TENANT_ID] Task a54fd8b4-607f-4584-8f67-96404ad44bff created with tenant_id='default'
+INFO:	04:23:45 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task a54fd8b4-607f-4584-8f67-96404ad44bff
+INFO:	04:23:45 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:23:45 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash e50b6140ec7ee9be0d0fea6ba20c9795
+INFO:	04:23:45 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:23:45,785 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:45,785 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:23:45,934 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:45,934 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:23:46,062 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:46,062 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:23:46 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:23:46 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9655.63it/s]
+INFO:	04:23:47 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:23:47 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:23:47 - docling.document_converter - Going to convert document batch...
+INFO:	04:23:47 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:23:47 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:23:47 - docling.document_converter - Finished converting document file in 0.42 sec.
+INFO:	04:23:47 - docling_jobkit.convert.results - Processed 1 docs in 0.44 seconds.
+INFO:	04:23:47 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job a54fd8b4-607f-4584-8f67-96404ad44bff in 0.44 seconds
+INFO:	04:23:49 - uvicorn.access - 172.17.0.1:47570 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:23:49 - uvicorn.access - 172.17.0.1:47570 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:23:49 - uvicorn.access - 172.17.0.1:47570 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -2829,120 +3149,120 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:38:20 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:38:20 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:38:20 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:38:20 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:38:20 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/livez$,/healthz$,/ready$,/health$,/metrics$,/readyz$)
-INFO:	04:38:20 - uvicorn.error - Started server process [1]
-INFO:	04:38:20 - uvicorn.error - Waiting for application startup.
-INFO:	04:38:23 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:38:23 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:38:24 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:38:24 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:38:24 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:38:24 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 1743cd6dac10356c82ba7dfffff4ed02
-INFO:	04:38:24 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:38:24 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-2026-11-23 04:38:24.120369753 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:38:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:38:24,398 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:24,400 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:38:24,494 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:24,494 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:38:24,529 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:24,529 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:38:24 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:38:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  95%|█████████▍| 730/770 [00:00<00:00, 7282.11it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7318.58it/s]
-INFO:	04:38:25 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:38:25 - uvicorn.error - Application startup complete.
-INFO:	04:38:25 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:38:25 - docling_serve.app - Health check requested
-INFO:	04:38:25 - uvicorn.access - 172.17.0.1:53170 - "GET /health HTTP/1.1" 200
-INFO:	04:38:25 - docling_serve.app - Health check requested
-INFO:	04:38:25 - uvicorn.access - 172.17.0.1:53182 - "GET /health HTTP/1.1" 200
-INFO:	04:38:25 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:38:25 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:38:25 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:38:25 - docling_serve.app - [TENANT_ID] Task c9e518b2-dee2-42cf-8b33-d0104d64f353 created with tenant_id='default'
-INFO:	04:38:25 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task c9e518b2-dee2-42cf-8b33-d0104d64f353
-INFO:	04:38:25 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:38:25 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 447bb8cb2d04f05cb199adb5a03148da
-INFO:	04:38:25 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:38:25,997 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:25,997 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:38:26,071 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:26,071 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:38:26,105 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:26,105 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:38:26 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:38:26 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  94%|█████████▎| 720/770 [00:00<00:00, 7198.74it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7202.98it/s]
-INFO:	04:38:26 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:38:27 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:38:27 - docling.document_converter - Going to convert document batch...
-INFO:	04:38:27 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:38:27 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:38:27 - docling.document_converter - Finished converting document file in 0.52 sec.
-WARNING:	04:38:27 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:38:27 - docling_jobkit.convert.results - Processed 1 docs in 0.60 seconds.
-INFO:	04:38:27 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job c9e518b2-dee2-42cf-8b33-d0104d64f353 in 0.60 seconds
-INFO:	04:38:27 - uvicorn.access - 172.17.0.1:53182 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:38:27 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:38:27 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:38:27 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:38:27 - docling_serve.app - [TENANT_ID] Task e0b9458c-8b36-46c0-a5c5-4ea2b2d29797 created with tenant_id='default'
-INFO:	04:38:27 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task e0b9458c-8b36-46c0-a5c5-4ea2b2d29797
-INFO:	04:38:27 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:38:27 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 447bb8cb2d04f05cb199adb5a03148da
-INFO:	04:38:27 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:38:28,016 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:28,016 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:38:28,102 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:28,102 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:38:28,139 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:28,139 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:38:28 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:38:28 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  93%|█████████▎| 718/770 [00:00<00:00, 7179.77it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7190.69it/s]
-INFO:	04:38:28 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:38:29 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:38:29 - docling.document_converter - Going to convert document batch...
-INFO:	04:38:29 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:38:29 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:38:29 - docling.document_converter - Finished converting document file in 0.50 sec.
-INFO:	04:38:29 - docling_jobkit.convert.results - Processed 1 docs in 0.50 seconds.
-INFO:	04:38:29 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job e0b9458c-8b36-46c0-a5c5-4ea2b2d29797 in 0.50 seconds
-INFO:	04:38:29 - uvicorn.access - 172.17.0.1:53182 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:38:29 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:38:29 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:38:29 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:38:29 - docling_serve.app - [TENANT_ID] Task 532c1958-e13a-45fc-8c59-62a69be8a699 created with tenant_id='default'
-INFO:	04:38:29 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 532c1958-e13a-45fc-8c59-62a69be8a699
-INFO:	04:38:29 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:38:30 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 6102b5a2a09ce02f29b31fc27cc3d04f
-INFO:	04:38:30 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:38:30,045 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:30,045 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:38:30,123 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:30,123 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:38:30,157 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:30,157 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:38:30 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:38:30 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  98%|█████████▊| 752/770 [00:00<00:00, 7511.04it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7511.25it/s]
-INFO:	04:38:30 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:38:31 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:38:31 - docling.document_converter - Going to convert document batch...
-INFO:	04:38:31 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:38:31 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:38:31 - docling.document_converter - Finished converting document file in 0.50 sec.
-INFO:	04:38:31 - docling_jobkit.convert.results - Processed 1 docs in 0.52 seconds.
-INFO:	04:38:31 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 532c1958-e13a-45fc-8c59-62a69be8a699 in 0.52 seconds
-INFO:	04:38:31 - uvicorn.access - 172.17.0.1:53182 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:38:32 - uvicorn.access - 172.17.0.1:53182 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:38:32 - uvicorn.access - 172.17.0.1:53182 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:23:28 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:23:28 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:23:28 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:23:28 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:23:28 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/health$,/metrics$,/healthz$,/readyz$,/ready$,/livez$)
+INFO:	04:23:28 - uvicorn.error - Started server process [1]
+INFO:	04:23:28 - uvicorn.error - Waiting for application startup.
+INFO:	04:23:31 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:23:31 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:23:31 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:23:31 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:23:31 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:23:31 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 1743cd6dac10356c82ba7dfffff4ed02
+INFO:	04:23:31 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:23:31 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+2026-11-30 04:23:31.999569488 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:23:32 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:23:32,385 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:32,386 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:23:32,544 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:32,544 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:23:32,639 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:32,639 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:23:33 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:23:33 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 11856.89it/s]
+INFO:	04:23:34 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:23:35 - uvicorn.error - Application startup complete.
+INFO:	04:23:35 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:23:35 - docling_serve.app - Health check requested
+INFO:	04:23:35 - uvicorn.access - 172.17.0.1:33186 - "GET /health HTTP/1.1" 200
+INFO:	04:23:35 - docling_serve.app - Health check requested
+INFO:	04:23:35 - uvicorn.access - 172.17.0.1:33202 - "GET /health HTTP/1.1" 200
+INFO:	04:23:35 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:23:35 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:23:35 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:23:35 - docling_serve.app - [TENANT_ID] Task 0f80abae-d943-4ec7-a81f-6c7b405124e5 created with tenant_id='default'
+INFO:	04:23:35 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 0f80abae-d943-4ec7-a81f-6c7b405124e5
+INFO:	04:23:35 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:23:35 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 447bb8cb2d04f05cb199adb5a03148da
+INFO:	04:23:35 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:23:35,764 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:35,764 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:23:35,924 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:35,927 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:23:36,032 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:36,032 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:23:36 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:23:36 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 11198.85it/s]
+INFO:	04:23:37 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:23:38 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:23:38 - docling.document_converter - Going to convert document batch...
+INFO:	04:23:38 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:23:38 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:23:38 - docling.document_converter - Finished converting document file in 0.60 sec.
+WARNING:	04:23:38 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:23:38 - docling_jobkit.convert.results - Processed 1 docs in 0.67 seconds.
+INFO:	04:23:38 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 0f80abae-d943-4ec7-a81f-6c7b405124e5 in 0.67 seconds
+INFO:	04:23:39 - uvicorn.access - 172.17.0.1:33202 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:23:39 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:23:39 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:23:39 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:23:39 - docling_serve.app - [TENANT_ID] Task 645bf04e-19f5-41ec-9a30-6bc24dc985ac created with tenant_id='default'
+INFO:	04:23:39 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 645bf04e-19f5-41ec-9a30-6bc24dc985ac
+INFO:	04:23:39 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:23:39 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 447bb8cb2d04f05cb199adb5a03148da
+INFO:	04:23:39 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:23:39,750 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:39,750 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:23:39,827 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:39,827 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:23:39,905 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:39,905 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:23:40 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:23:40 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 14593.96it/s]
+INFO:	04:23:41 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:23:41 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:23:41 - docling.document_converter - Going to convert document batch...
+INFO:	04:23:41 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:23:41 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:23:41 - docling.document_converter - Finished converting document file in 0.52 sec.
+INFO:	04:23:41 - docling_jobkit.convert.results - Processed 1 docs in 0.52 seconds.
+INFO:	04:23:41 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 645bf04e-19f5-41ec-9a30-6bc24dc985ac in 0.52 seconds
+INFO:	04:23:43 - uvicorn.access - 172.17.0.1:33202 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:23:43 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:23:43 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:23:43 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:23:43 - docling_serve.app - [TENANT_ID] Task 8a1b923c-7892-4040-8696-3a6a58b12b35 created with tenant_id='default'
+INFO:	04:23:43 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 8a1b923c-7892-4040-8696-3a6a58b12b35
+INFO:	04:23:43 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:23:43 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 6102b5a2a09ce02f29b31fc27cc3d04f
+INFO:	04:23:43 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:23:43,774 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:43,774 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:23:43,850 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:43,850 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:23:43,945 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:23:43,946 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:23:44 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:23:44 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 21181.41it/s]
+INFO:	04:23:44 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:23:45 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:23:45 - docling.document_converter - Going to convert document batch...
+INFO:	04:23:45 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:23:45 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:23:45 - docling.document_converter - Finished converting document file in 0.27 sec.
+INFO:	04:23:45 - docling_jobkit.convert.results - Processed 1 docs in 0.29 seconds.
+INFO:	04:23:45 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 8a1b923c-7892-4040-8696-3a6a58b12b35 in 0.29 seconds
+INFO:	04:23:45 - uvicorn.access - 172.17.0.1:33202 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:23:45 - uvicorn.access - 172.17.0.1:33202 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:23:45 - uvicorn.access - 172.17.0.1:33202 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -2980,120 +3300,120 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:38:14 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:38:14 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:38:14 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:38:14 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:38:14 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/healthz$,/metrics$,/readyz$,/ready$,/livez$,/health$)
-INFO:	04:38:14 - uvicorn.error - Started server process [1]
-INFO:	04:38:14 - uvicorn.error - Waiting for application startup.
-INFO:	04:38:19 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:38:19 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:38:19 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:38:20 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:38:20 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:38:20 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 1743cd6dac10356c82ba7dfffff4ed02
-INFO:	04:38:20 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:38:20 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-2026-11-23 04:38:20.149673075 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:38:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:38:20,621 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:20,623 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:38:20,729 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:20,729 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:38:20,769 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:20,770 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:38:20 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:38:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  95%|█████████▍| 730/770 [00:00<00:00, 7296.72it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7296.22it/s]
-INFO:	04:38:21 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:38:22 - uvicorn.error - Application startup complete.
-INFO:	04:38:22 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:38:22 - docling_serve.app - Health check requested
-INFO:	04:38:22 - uvicorn.access - 172.17.0.1:35326 - "GET /health HTTP/1.1" 200
-INFO:	04:38:22 - docling_serve.app - Health check requested
-INFO:	04:38:22 - uvicorn.access - 172.17.0.1:35328 - "GET /health HTTP/1.1" 200
-INFO:	04:38:22 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:38:22 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:38:22 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:38:22 - docling_serve.app - [TENANT_ID] Task 5f13ca5e-3023-4f78-be0e-5dbf590b2266 created with tenant_id='default'
-INFO:	04:38:22 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 5f13ca5e-3023-4f78-be0e-5dbf590b2266
-INFO:	04:38:22 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:38:23 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 447bb8cb2d04f05cb199adb5a03148da
-INFO:	04:38:23 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:38:23,048 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:23,049 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:38:23,128 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:23,128 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:38:23,162 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:23,163 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:38:23 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:38:23 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  89%|████████▊ | 683/770 [00:00<00:00, 6818.55it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6930.53it/s]
-INFO:	04:38:23 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:38:24 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:38:24 - docling.document_converter - Going to convert document batch...
-INFO:	04:38:24 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:38:24 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:38:25 - docling.document_converter - Finished converting document file in 1.19 sec.
-WARNING:	04:38:25 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:38:25 - docling_jobkit.convert.results - Processed 1 docs in 1.24 seconds.
-INFO:	04:38:25 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 5f13ca5e-3023-4f78-be0e-5dbf590b2266 in 1.24 seconds
-INFO:	04:38:26 - uvicorn.access - 172.17.0.1:35328 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:38:26 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:38:26 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:38:26 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:38:26 - docling_serve.app - [TENANT_ID] Task 351ba2c0-38bf-421c-a710-1e8580ba3c31 created with tenant_id='default'
-INFO:	04:38:26 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 351ba2c0-38bf-421c-a710-1e8580ba3c31
-INFO:	04:38:26 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:38:27 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 447bb8cb2d04f05cb199adb5a03148da
-INFO:	04:38:27 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:38:27,041 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:27,041 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:38:27,127 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:27,128 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:38:27,168 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:27,168 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:38:27 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:38:27 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  95%|█████████▌| 735/770 [00:00<00:00, 7347.01it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7372.79it/s]
-INFO:	04:38:27 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:38:28 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:38:28 - docling.document_converter - Going to convert document batch...
-INFO:	04:38:28 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:38:28 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:38:28 - docling.document_converter - Finished converting document file in 0.39 sec.
-INFO:	04:38:28 - docling_jobkit.convert.results - Processed 1 docs in 0.39 seconds.
-INFO:	04:38:28 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 351ba2c0-38bf-421c-a710-1e8580ba3c31 in 0.39 seconds
-INFO:	04:38:29 - uvicorn.access - 172.17.0.1:35328 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:38:29 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:38:29 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:38:29 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:38:29 - docling_serve.app - [TENANT_ID] Task b8acbc96-bcb3-401c-bc7d-139f650bf9d3 created with tenant_id='default'
-INFO:	04:38:29 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task b8acbc96-bcb3-401c-bc7d-139f650bf9d3
-INFO:	04:38:29 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:38:29 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 6102b5a2a09ce02f29b31fc27cc3d04f
-INFO:	04:38:29 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:38:29,062 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:29,063 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:38:29,132 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:29,132 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:38:29,168 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:38:29,168 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:38:29 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:38:29 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 641/770 [00:00<00:00, 6405.20it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6230.83it/s]
-INFO:	04:38:29 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:38:29 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:38:30 - docling.document_converter - Going to convert document batch...
-INFO:	04:38:30 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:38:30 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:38:30 - docling.document_converter - Finished converting document file in 0.31 sec.
-INFO:	04:38:30 - docling_jobkit.convert.results - Processed 1 docs in 0.34 seconds.
-INFO:	04:38:30 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job b8acbc96-bcb3-401c-bc7d-139f650bf9d3 in 0.34 seconds
-INFO:	04:38:31 - uvicorn.access - 172.17.0.1:35328 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:38:31 - uvicorn.access - 172.17.0.1:35328 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:38:31 - uvicorn.access - 172.17.0.1:35328 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:20:38 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:20:38 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:20:38 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:20:38 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:20:38 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/healthz$,/livez$,/metrics$,/health$,/readyz$,/ready$)
+INFO:	04:20:38 - uvicorn.error - Started server process [1]
+INFO:	04:20:38 - uvicorn.error - Waiting for application startup.
+INFO:	04:20:41 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:20:41 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:20:41 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:20:41 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:20:41 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:20:41 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 1743cd6dac10356c82ba7dfffff4ed02
+INFO:	04:20:41 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:20:41 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+2026-11-30 04:20:41.449897469 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:20:41 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:20:41,699 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:41,700 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:20:41,778 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:41,778 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:20:41,860 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:41,863 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:20:42 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:20:42 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 16066.45it/s]
+INFO:	04:20:42 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:20:43 - uvicorn.error - Application startup complete.
+INFO:	04:20:43 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:20:43 - docling_serve.app - Health check requested
+INFO:	04:20:43 - uvicorn.access - 172.17.0.1:55746 - "GET /health HTTP/1.1" 200
+INFO:	04:20:43 - docling_serve.app - Health check requested
+INFO:	04:20:43 - uvicorn.access - 172.17.0.1:55752 - "GET /health HTTP/1.1" 200
+INFO:	04:20:43 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:20:43 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:20:43 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:20:43 - docling_serve.app - [TENANT_ID] Task 9339f039-8705-4c47-b7c5-a5cfdbd89221 created with tenant_id='default'
+INFO:	04:20:43 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 9339f039-8705-4c47-b7c5-a5cfdbd89221
+INFO:	04:20:43 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:20:43 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 447bb8cb2d04f05cb199adb5a03148da
+INFO:	04:20:43 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:20:43,545 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:43,545 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:20:43,627 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:43,627 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:20:43,692 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:43,693 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:20:44 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:20:44 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 12928.59it/s]
+INFO:	04:20:44 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:20:45 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:20:45 - docling.document_converter - Going to convert document batch...
+INFO:	04:20:45 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:20:45 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:20:45 - docling.document_converter - Finished converting document file in 0.49 sec.
+WARNING:	04:20:45 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:20:45 - docling_jobkit.convert.results - Processed 1 docs in 0.55 seconds.
+INFO:	04:20:45 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 9339f039-8705-4c47-b7c5-a5cfdbd89221 in 0.55 seconds
+INFO:	04:20:47 - uvicorn.access - 172.17.0.1:55752 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:20:47 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:20:47 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:20:47 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:20:47 - docling_serve.app - [TENANT_ID] Task 86c403e6-1c9e-48e4-983d-b285b54fb0f1 created with tenant_id='default'
+INFO:	04:20:47 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 86c403e6-1c9e-48e4-983d-b285b54fb0f1
+INFO:	04:20:47 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:20:47 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 447bb8cb2d04f05cb199adb5a03148da
+INFO:	04:20:47 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:20:47,855 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:47,855 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:20:47,935 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:47,936 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:20:47,996 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:47,996 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:20:48 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:20:48 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 10416.40it/s]
+INFO:	04:20:49 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:20:49 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:20:49 - docling.document_converter - Going to convert document batch...
+INFO:	04:20:49 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:20:49 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:20:49 - docling.document_converter - Finished converting document file in 0.36 sec.
+INFO:	04:20:49 - docling_jobkit.convert.results - Processed 1 docs in 0.37 seconds.
+INFO:	04:20:49 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 86c403e6-1c9e-48e4-983d-b285b54fb0f1 in 0.37 seconds
+INFO:	04:20:51 - uvicorn.access - 172.17.0.1:55752 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:20:51 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:20:51 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:20:51 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:20:51 - docling_serve.app - [TENANT_ID] Task acdda50f-e5bd-4436-a1b6-50ee1fc5e553 created with tenant_id='default'
+INFO:	04:20:51 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task acdda50f-e5bd-4436-a1b6-50ee1fc5e553
+INFO:	04:20:51 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:20:51 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 6102b5a2a09ce02f29b31fc27cc3d04f
+INFO:	04:20:51 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:20:51,596 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:51,596 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:20:51,712 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:51,713 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:20:51,801 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:51,801 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:20:52 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:20:52 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 25210.29it/s]
+INFO:	04:20:52 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:20:53 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:20:53 - docling.document_converter - Going to convert document batch...
+INFO:	04:20:53 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:20:53 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:20:54 - docling.document_converter - Finished converting document file in 0.86 sec.
+INFO:	04:20:54 - docling_jobkit.convert.results - Processed 1 docs in 0.89 seconds.
+INFO:	04:20:54 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job acdda50f-e5bd-4436-a1b6-50ee1fc5e553 in 0.89 seconds
+INFO:	04:20:55 - uvicorn.access - 172.17.0.1:55752 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:20:55 - uvicorn.access - 172.17.0.1:55752 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:20:55 - uvicorn.access - 172.17.0.1:55752 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -3131,120 +3451,120 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:34:12 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:34:12 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:34:12 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:34:12 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:34:12 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/healthz$,/metrics$,/readyz$,/livez$,/health$,/ready$)
-INFO:	04:34:12 - uvicorn.error - Started server process [1]
-INFO:	04:34:12 - uvicorn.error - Waiting for application startup.
-INFO:	04:34:16 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:34:16 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:34:16 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:34:16 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:34:16 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:34:16 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 1743cd6dac10356c82ba7dfffff4ed02
-INFO:	04:34:16 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:34:16 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-2026-11-23 04:34:16.691444733 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:34:17 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:34:17,028 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:17,029 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:34:17,139 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:17,139 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:34:17,175 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:17,175 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:34:17 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:34:17 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  89%|████████▊ | 683/770 [00:00<00:00, 6823.22it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6876.26it/s]
-INFO:	04:34:17 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:34:18 - uvicorn.error - Application startup complete.
-INFO:	04:34:18 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:34:19 - docling_serve.app - Health check requested
-INFO:	04:34:19 - uvicorn.access - 172.17.0.1:46222 - "GET /health HTTP/1.1" 200
-INFO:	04:34:19 - docling_serve.app - Health check requested
-INFO:	04:34:19 - uvicorn.access - 172.17.0.1:46226 - "GET /health HTTP/1.1" 200
-INFO:	04:34:19 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:34:19 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:34:19 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:34:19 - docling_serve.app - [TENANT_ID] Task 753f19b2-e758-4492-971a-885c29659808 created with tenant_id='default'
-INFO:	04:34:19 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 753f19b2-e758-4492-971a-885c29659808
-INFO:	04:34:19 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:34:19 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a1cb01c48360ff351eb870dc682aac59
-INFO:	04:34:19 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:34:19,296 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:19,296 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:34:19,401 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:19,401 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:34:19,436 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:19,436 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:34:19 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:34:19 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  94%|█████████▍| 725/770 [00:00<00:00, 7249.68it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7287.38it/s]
-INFO:	04:34:19 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:34:20 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:34:20 - docling.document_converter - Going to convert document batch...
-INFO:	04:34:20 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:34:20 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:34:20 - docling.document_converter - Finished converting document file in 0.52 sec.
-WARNING:	04:34:20 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:34:20 - docling_jobkit.convert.results - Processed 1 docs in 0.58 seconds.
-INFO:	04:34:20 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 753f19b2-e758-4492-971a-885c29659808 in 0.58 seconds
-INFO:	04:34:21 - uvicorn.access - 172.17.0.1:46226 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:34:21 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:34:21 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:34:21 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:34:21 - docling_serve.app - [TENANT_ID] Task d565f7d6-140d-441c-84fb-56f429086e1a created with tenant_id='default'
-INFO:	04:34:21 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task d565f7d6-140d-441c-84fb-56f429086e1a
-INFO:	04:34:21 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:34:21 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a1cb01c48360ff351eb870dc682aac59
-INFO:	04:34:21 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:34:21,316 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:21,316 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:34:21,397 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:21,397 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:34:21,457 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:21,457 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:34:21 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:34:21 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  93%|█████████▎| 719/770 [00:00<00:00, 7167.02it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7200.88it/s]
-INFO:	04:34:22 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:34:22 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:34:22 - docling.document_converter - Going to convert document batch...
-INFO:	04:34:22 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:34:22 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:34:22 - docling.document_converter - Finished converting document file in 0.29 sec.
-INFO:	04:34:22 - docling_jobkit.convert.results - Processed 1 docs in 0.30 seconds.
-INFO:	04:34:22 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job d565f7d6-140d-441c-84fb-56f429086e1a in 0.30 seconds
-INFO:	04:34:23 - uvicorn.access - 172.17.0.1:46226 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:34:23 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:34:23 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:34:23 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:34:23 - docling_serve.app - [TENANT_ID] Task f2570140-bb86-4d99-9660-9cd42556d979 created with tenant_id='default'
-INFO:	04:34:23 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task f2570140-bb86-4d99-9660-9cd42556d979
-INFO:	04:34:23 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:34:23 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash fb1751b09de6bdbe35ede48676ca8f82
-INFO:	04:34:23 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:34:23,337 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:23,337 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:34:23,440 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:23,440 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:34:23,475 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:23,475 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:34:23 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:34:23 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  85%|████████▍ | 654/770 [00:00<00:00, 6537.89it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6632.03it/s]
-INFO:	04:34:23 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:34:24 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:34:24 - docling.document_converter - Going to convert document batch...
-INFO:	04:34:24 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:34:24 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:34:24 - docling.document_converter - Finished converting document file in 0.42 sec.
-INFO:	04:34:24 - docling_jobkit.convert.results - Processed 1 docs in 0.45 seconds.
-INFO:	04:34:24 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job f2570140-bb86-4d99-9660-9cd42556d979 in 0.45 seconds
-INFO:	04:34:25 - uvicorn.access - 172.17.0.1:46226 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:34:25 - uvicorn.access - 172.17.0.1:46226 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:34:25 - uvicorn.access - 172.17.0.1:46226 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:20:09 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:20:09 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:20:09 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:20:09 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:20:09 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/ready$,/readyz$,/livez$,/health$,/metrics$,/healthz$)
+INFO:	04:20:09 - uvicorn.error - Started server process [1]
+INFO:	04:20:09 - uvicorn.error - Waiting for application startup.
+INFO:	04:20:15 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:20:15 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:20:15 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:20:15 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:20:15 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:20:15 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 1743cd6dac10356c82ba7dfffff4ed02
+INFO:	04:20:15 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:20:15 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+2026-11-30 04:20:15.503757987 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:20:16 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:20:16,181 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:16,183 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:20:16,384 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:16,384 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:20:16,453 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:16,453 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:20:16 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:20:16 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 18909.63it/s]
+INFO:	04:20:17 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:20:18 - uvicorn.error - Application startup complete.
+INFO:	04:20:18 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:20:18 - docling_serve.app - Health check requested
+INFO:	04:20:18 - uvicorn.access - 172.17.0.1:44330 - "GET /health HTTP/1.1" 200
+INFO:	04:20:18 - docling_serve.app - Health check requested
+INFO:	04:20:18 - uvicorn.access - 172.17.0.1:44336 - "GET /health HTTP/1.1" 200
+INFO:	04:20:18 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:20:18 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:20:18 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:20:18 - docling_serve.app - [TENANT_ID] Task 40cd1be2-d578-48ca-aeb6-ddc9860cbd19 created with tenant_id='default'
+INFO:	04:20:18 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 40cd1be2-d578-48ca-aeb6-ddc9860cbd19
+INFO:	04:20:18 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:20:18 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a1cb01c48360ff351eb870dc682aac59
+INFO:	04:20:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:20:18,679 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:18,679 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:20:18,759 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:18,760 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:20:18,843 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:18,844 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:20:19 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:20:19 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 37460.44it/s]
+INFO:	04:20:19 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:20:20 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:20:20 - docling.document_converter - Going to convert document batch...
+INFO:	04:20:20 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:20:20 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:20:21 - docling.document_converter - Finished converting document file in 0.76 sec.
+WARNING:	04:20:21 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:20:21 - docling_jobkit.convert.results - Processed 1 docs in 0.83 seconds.
+INFO:	04:20:21 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 40cd1be2-d578-48ca-aeb6-ddc9860cbd19 in 0.83 seconds
+INFO:	04:20:22 - uvicorn.access - 172.17.0.1:44336 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:20:22 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:20:22 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:20:22 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:20:22 - docling_serve.app - [TENANT_ID] Task cb03ab6e-49c3-498b-bc63-c9ffa5f807a6 created with tenant_id='default'
+INFO:	04:20:22 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task cb03ab6e-49c3-498b-bc63-c9ffa5f807a6
+INFO:	04:20:22 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:20:22 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash a1cb01c48360ff351eb870dc682aac59
+INFO:	04:20:22 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:20:22,708 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:22,709 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:20:22,788 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:22,788 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:20:22,880 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:22,881 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:20:23 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:20:23 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8150.84it/s]
+INFO:	04:20:24 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:20:24 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:20:24 - docling.document_converter - Going to convert document batch...
+INFO:	04:20:24 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:20:24 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:20:24 - docling.document_converter - Finished converting document file in 0.33 sec.
+INFO:	04:20:24 - docling_jobkit.convert.results - Processed 1 docs in 0.34 seconds.
+INFO:	04:20:24 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job cb03ab6e-49c3-498b-bc63-c9ffa5f807a6 in 0.34 seconds
+INFO:	04:20:26 - uvicorn.access - 172.17.0.1:44336 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:20:26 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:20:26 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:20:26 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:20:26 - docling_serve.app - [TENANT_ID] Task a4c4bb3c-805c-4abb-b1f1-2cf14b0f9084 created with tenant_id='default'
+INFO:	04:20:26 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task a4c4bb3c-805c-4abb-b1f1-2cf14b0f9084
+INFO:	04:20:26 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:20:26 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash fb1751b09de6bdbe35ede48676ca8f82
+INFO:	04:20:26 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:20:26,711 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:26,711 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:20:27,079 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:27,079 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:20:27,142 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:20:27,142 [RapidOCR] main.py:65: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:20:27 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:20:27 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 20141.78it/s]
+INFO:	04:20:28 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:20:28 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:20:28 - docling.document_converter - Going to convert document batch...
+INFO:	04:20:28 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:20:28 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:20:28 - docling.document_converter - Finished converting document file in 0.46 sec.
+INFO:	04:20:28 - docling_jobkit.convert.results - Processed 1 docs in 0.49 seconds.
+INFO:	04:20:28 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job a4c4bb3c-805c-4abb-b1f1-2cf14b0f9084 in 0.49 seconds
+INFO:	04:20:30 - uvicorn.access - 172.17.0.1:44336 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:20:31 - uvicorn.access - 172.17.0.1:44336 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:20:31 - uvicorn.access - 172.17.0.1:44336 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -3282,120 +3602,120 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-INFO:	04:34:09 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:34:09 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
-INFO:	04:34:09 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
-INFO:	04:34:09 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
-INFO:	04:34:09 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/ready$,/healthz$,/metrics$,/readyz$,/livez$,/health$)
-INFO:	04:34:09 - uvicorn.error - Started server process [1]
-INFO:	04:34:09 - uvicorn.error - Waiting for application startup.
-INFO:	04:34:13 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:34:13 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
-INFO:	04:34:13 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:34:13 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
-INFO:	04:34:13 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:34:13 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash bcb2e23b24bd94a42b5c00d662a7c1cf
-INFO:	04:34:13 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
-INFO:	04:34:13 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
-2026-11-23 04:34:13.675073541 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-INFO:	04:34:14 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:34:14,297 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:14,299 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:34:14,423 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:14,423 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:34:14,457 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:14,457 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:34:14 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:34:14 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9822.82it/s]
-INFO:	04:34:14 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:34:15 - uvicorn.error - Application startup complete.
-INFO:	04:34:15 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:	04:34:16 - docling_serve.app - Health check requested
-INFO:	04:34:16 - uvicorn.access - 172.17.0.1:50272 - "GET /health HTTP/1.1" 200
-INFO:	04:34:16 - docling_serve.app - Health check requested
-INFO:	04:34:16 - uvicorn.access - 172.17.0.1:50284 - "GET /health HTTP/1.1" 200
-INFO:	04:34:16 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:34:16 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:34:16 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:34:16 - docling_serve.app - [TENANT_ID] Task 42c1f82e-5467-44e0-bd8f-99d5a161043a created with tenant_id='default'
-INFO:	04:34:16 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 42c1f82e-5467-44e0-bd8f-99d5a161043a
-INFO:	04:34:16 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:34:16 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash c835e945376007df084ecda847e91f5b
-INFO:	04:34:16 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:34:16,289 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:16,289 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:34:16,378 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:16,378 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:34:16,417 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:16,417 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:34:16 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:34:16 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  89%|████████▊ | 683/770 [00:00<00:00, 6778.53it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6873.26it/s]
-INFO:	04:34:16 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:34:17 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:34:17 - docling.document_converter - Going to convert document batch...
-INFO:	04:34:17 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:34:17 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:34:17 - docling.document_converter - Finished converting document file in 0.56 sec.
-WARNING:	04:34:18 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-INFO:	04:34:18 - docling_jobkit.convert.results - Processed 1 docs in 0.97 seconds.
-INFO:	04:34:18 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 42c1f82e-5467-44e0-bd8f-99d5a161043a in 0.97 seconds
-INFO:	04:34:18 - uvicorn.access - 172.17.0.1:50284 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:34:18 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:34:18 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:34:18 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:34:18 - docling_serve.app - [TENANT_ID] Task 4d43b635-9c20-4655-829c-2e022756ad20 created with tenant_id='default'
-INFO:	04:34:18 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 4d43b635-9c20-4655-829c-2e022756ad20
-INFO:	04:34:18 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:34:18 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash c835e945376007df084ecda847e91f5b
-INFO:	04:34:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:34:18,307 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:18,307 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:34:18,381 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:18,381 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:34:18,414 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:18,415 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:34:18 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:34:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  93%|█████████▎| 717/770 [00:00<00:00, 7143.90it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7175.42it/s]
-INFO:	04:34:18 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:34:19 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:34:19 - docling.document_converter - Going to convert document batch...
-INFO:	04:34:19 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:34:19 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:34:19 - docling.document_converter - Finished converting document file in 0.45 sec.
-INFO:	04:34:19 - docling_jobkit.convert.results - Processed 1 docs in 0.47 seconds.
-INFO:	04:34:19 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 4d43b635-9c20-4655-829c-2e022756ad20 in 0.47 seconds
-INFO:	04:34:20 - uvicorn.access - 172.17.0.1:50284 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:34:20 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
-INFO:	04:34:20 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
-INFO:	04:34:20 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
-INFO:	04:34:20 - docling_serve.app - [TENANT_ID] Task 98a324bf-c734-4639-9b52-6861b14a55f3 created with tenant_id='default'
-INFO:	04:34:20 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 98a324bf-c734-4639-9b52-6861b14a55f3
-INFO:	04:34:20 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
-INFO:	04:34:20 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 3eabf304acb4a56e9ef52b02ef69bccb
-INFO:	04:34:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-[INFO] 2026-11-23 04:34:20,323 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:20,323 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:34:20,397 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:20,397 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:34:20,436 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:34:20,436 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-INFO:	04:34:20 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
-INFO:	04:34:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  94%|█████████▎| 721/770 [00:00<00:00, 7207.14it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7234.67it/s]
-INFO:	04:34:20 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
-INFO:	04:34:21 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
-INFO:	04:34:21 - docling.document_converter - Going to convert document batch...
-INFO:	04:34:21 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
-INFO:	04:34:21 - docling.pipeline.base_pipeline - Processing document file
-INFO:	04:34:21 - docling.document_converter - Finished converting document file in 0.37 sec.
-INFO:	04:34:21 - docling_jobkit.convert.results - Processed 1 docs in 0.41 seconds.
-INFO:	04:34:21 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 98a324bf-c734-4639-9b52-6861b14a55f3 in 0.41 seconds
-INFO:	04:34:22 - uvicorn.access - 172.17.0.1:50284 - "POST /v1/convert/source HTTP/1.1" 200
-INFO:	04:34:22 - uvicorn.access - 172.17.0.1:50284 - "GET /v1/clear/converters HTTP/1.1" 200
-INFO:	04:34:22 - uvicorn.access - 172.17.0.1:50284 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
+INFO:	04:17:51 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:17:51 - docling.models.factories - Registered ocr engines: ['auto', 'easyocr', 'kserve_v2_ocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+INFO:	04:17:51 - docling_serve.otel_instrumentation - Setting up OpenTelemetry metrics
+INFO:	04:17:51 - docling_serve.otel_instrumentation - Enabling Prometheus metrics export
+INFO:	04:17:51 - docling_serve.otel_instrumentation - Instrumenting FastAPI with OpenTelemetry (excluded_urls=/livez$,/metrics$,/readyz$,/ready$,/healthz$,/health$)
+INFO:	04:17:51 - uvicorn.error - Started server process [1]
+INFO:	04:17:51 - uvicorn.error - Waiting for application startup.
+INFO:	04:17:53 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:17:53 - docling.models.factories - Registered table structure engines: ['docling_tableformer', 'docling_tableformer_v2', 'granite_vision_table']
+INFO:	04:17:53 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:17:53 - docling.models.factories - Registered layout engines: ['layout_object_detection', 'docling_layout_default', 'docling_experimental_table_crops_layout']
+INFO:	04:17:53 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:17:53 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash bcb2e23b24bd94a42b5c00d662a7c1cf
+INFO:	04:17:53 - docling.models.factories.base_factory - Loading plugin 'docling_defaults'
+INFO:	04:17:53 - docling.models.factories - Registered picture descriptions: ['picture_description_vlm_engine', 'vlm', 'api']
+2026-11-30 04:17:53.840013576 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+INFO:	04:17:54 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:17:54,086 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:17:54,087 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:17:54,172 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:17:54,173 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:17:54,286 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:17:54,292 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:17:54 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:17:54 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 22271.20it/s]
+INFO:	04:17:55 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:17:55 - uvicorn.error - Application startup complete.
+INFO:	04:17:55 - uvicorn.error - Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+INFO:	04:17:56 - docling_serve.app - Health check requested
+INFO:	04:17:56 - uvicorn.access - 172.17.0.1:50900 - "GET /health HTTP/1.1" 200
+INFO:	04:17:56 - docling_serve.app - Health check requested
+INFO:	04:17:56 - uvicorn.access - 172.17.0.1:50908 - "GET /health HTTP/1.1" 200
+INFO:	04:17:56 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:17:56 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:17:56 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:17:56 - docling_serve.app - [TENANT_ID] Task fa039486-119e-4e40-9c64-b3aa1a2e1979 created with tenant_id='default'
+INFO:	04:17:56 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task fa039486-119e-4e40-9c64-b3aa1a2e1979
+INFO:	04:17:56 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:17:56 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash c835e945376007df084ecda847e91f5b
+INFO:	04:17:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:17:56,332 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:17:56,333 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:17:56,414 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:17:56,414 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:17:56,500 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:17:56,502 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:17:56 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:17:56 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 20681.97it/s]
+INFO:	04:17:57 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:17:58 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:17:58 - docling.document_converter - Going to convert document batch...
+INFO:	04:17:58 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:17:58 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:17:58 - docling.document_converter - Finished converting document file in 0.43 sec.
+WARNING:	04:17:58 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+INFO:	04:17:58 - docling_jobkit.convert.results - Processed 1 docs in 0.48 seconds.
+INFO:	04:17:58 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job fa039486-119e-4e40-9c64-b3aa1a2e1979 in 0.48 seconds
+INFO:	04:18:00 - uvicorn.access - 172.17.0.1:50908 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:18:00 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:18:00 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:18:00 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:18:00 - docling_serve.app - [TENANT_ID] Task 98ec5ecd-b5af-4bf4-ae15-b92e29573c7d created with tenant_id='default'
+INFO:	04:18:00 - docling_jobkit.orchestrators.local.worker - Worker 1 processing task 98ec5ecd-b5af-4bf4-ae15-b92e29573c7d
+INFO:	04:18:00 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:18:00 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash c835e945376007df084ecda847e91f5b
+INFO:	04:18:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:18:00,356 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:18:00,356 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:18:00,433 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:18:00,433 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:18:00,467 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:18:00,467 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:18:00 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:18:00 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 40408.06it/s]
+INFO:	04:18:01 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:18:02 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:18:02 - docling.document_converter - Going to convert document batch...
+INFO:	04:18:02 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:18:02 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:18:02 - docling.document_converter - Finished converting document file in 0.44 sec.
+INFO:	04:18:02 - docling_jobkit.convert.results - Processed 1 docs in 0.45 seconds.
+INFO:	04:18:02 - docling_jobkit.orchestrators.local.worker - Worker 1 completed job 98ec5ecd-b5af-4bf4-ae15-b92e29573c7d in 0.45 seconds
+INFO:	04:18:04 - uvicorn.access - 172.17.0.1:50908 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:18:04 - docling_serve.app - [TENANT_ID] Extracted tenant_id from header: 'default' (header_value: 'None')
+INFO:	04:18:04 - docling_serve.app - [TENANT_ID] process_url endpoint received tenant_id='default'
+INFO:	04:18:04 - docling_serve.app - [TENANT_ID] Preparing to enqueue with tenant_id='default' in metadata
+INFO:	04:18:04 - docling_serve.app - [TENANT_ID] Task 8c22c10d-82da-46fb-a681-3b17765e4057 created with tenant_id='default'
+INFO:	04:18:04 - docling_jobkit.orchestrators.local.worker - Worker 0 processing task 8c22c10d-82da-46fb-a681-3b17765e4057
+INFO:	04:18:04 - docling_jobkit.convert.manager - artifacts_path is set to a valid directory. No model weights will be downloaded at runtime.
+INFO:	04:18:04 - docling.document_converter - Initializing pipeline for StandardPdfPipeline with options hash 3eabf304acb4a56e9ef52b02ef69bccb
+INFO:	04:18:04 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+[INFO] 2026-11-30 04:18:04,364 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:18:04,364 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:18:04,453 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:18:04,453 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:18:04,557 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:18:04,558 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+INFO:	04:18:04 - docling.models.stages.ocr.auto_ocr_model - Auto OCR model selected rapidocr with onnxruntime.
+INFO:	04:18:04 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9687.52it/s]
+INFO:	04:18:05 - docling.utils.accelerator_utils - Accelerator device: 'cpu'
+INFO:	04:18:06 - docling.datamodel.document - detected formats: [<InputFormat.HTML: 'html'>]
+INFO:	04:18:06 - docling.document_converter - Going to convert document batch...
+INFO:	04:18:06 - docling.document_converter - Initializing pipeline for SimplePipeline with options hash 7d306d2d021deac65a97d1a5f925362a
+INFO:	04:18:06 - docling.pipeline.base_pipeline - Processing document file
+INFO:	04:18:06 - docling.document_converter - Finished converting document file in 0.40 sec.
+INFO:	04:18:06 - docling_jobkit.convert.results - Processed 1 docs in 0.44 seconds.
+INFO:	04:18:06 - docling_jobkit.orchestrators.local.worker - Worker 0 completed job 8c22c10d-82da-46fb-a681-3b17765e4057 in 0.44 seconds
+INFO:	04:18:08 - uvicorn.access - 172.17.0.1:50908 - "POST /v1/convert/source HTTP/1.1" 200
+INFO:	04:18:08 - uvicorn.access - 172.17.0.1:50908 - "GET /v1/clear/converters HTTP/1.1" 200
+INFO:	04:18:08 - uvicorn.access - 172.17.0.1:50908 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200
 
 ```
 
@@ -3433,37 +3753,37 @@ Documentation at http://0.0.0.0:5001/docs
 Scalar docs at http://0.0.0.0:5001/scalar
 
 Logs:
-2026-11-23 04:30:20.251103388 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:30:20,497 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:20,498 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:30:20,611 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:20,611 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:30:20,645 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:20,645 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  86%|████████▌ | 660/770 [00:00<00:00, 6579.02it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6991.35it/s]
-[INFO] 2026-11-23 04:30:22,646 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:22,646 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:30:22,737 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:22,737 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:30:22,772 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:22,772 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  86%|████████▌ | 664/770 [00:00<00:00, 6631.22it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6674.73it/s]
-WARNING:	04:30:23 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-WARNING:	04:30:23 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
-[INFO] 2026-11-23 04:30:24,655 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:24,655 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:30:24,758 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:24,758 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:30:24,796 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:24,796 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  87%|████████▋ | 668/770 [00:00<00:00, 6678.75it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6727.62it/s]
-[INFO] 2026-11-23 04:30:26,663 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:26,663 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:30:26,753 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:26,753 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:30:26,789 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:26,789 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  86%|████████▌ | 663/770 [00:00<00:00, 6620.41it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6634.55it/s]
+2026-11-30 04:15:25.235010226 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 04:15:25,487 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:25,488 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:15:25,569 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:25,570 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:15:25,632 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:25,632 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 12517.30it/s]
+[INFO] 2026-11-30 04:15:27,747 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:27,747 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:15:27,826 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:27,826 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:15:27,953 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:27,954 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 25866.50it/s]
+WARNING:	04:15:29 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+WARNING:	04:15:29 - docling_core.types.doc.document - Parameter `strict_text` has been deprecated and will be ignored.
+[INFO] 2026-11-30 04:15:31,784 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:31,784 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:15:31,900 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:31,900 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:15:31,949 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:31,949 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 21446.40it/s]
+[INFO] 2026-11-30 04:15:35,784 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:35,785 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:15:35,860 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:35,860 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:15:35,946 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:35,946 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 12614.30it/s]
 
 ```
 
@@ -3503,45 +3823,45 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:30:11.369301613 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:30:11,677 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:11,680 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:30:11,802 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:11,802 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:30:11,836 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:11,837 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  89%|████████▉ | 687/770 [00:00<00:00, 6864.67it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6931.78it/s]
+2026-11-30 04:15:08.673234313 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 04:15:09,258 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:09,260 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:15:09,389 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:09,389 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:15:09,466 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:09,466 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 28378.24it/s]
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:53238 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:53240 - "GET /health HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:30:13,567 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:13,567 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:30:13,647 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:13,647 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:30:13,682 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:13,682 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  92%|█████████▏| 711/770 [00:00<00:00, 7094.46it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7090.23it/s]
+INFO:     172.17.0.1:47330 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47342 - "GET /health HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:15:11,812 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:11,813 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:15:11,892 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:11,892 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:15:11,956 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:11,958 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 20617.01it/s]
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:53240 - "POST /v1/convert/source HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:30:15,570 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:15,571 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:30:15,643 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:15,643 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:30:15,676 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:15,677 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8005.33it/s]
-INFO:     172.17.0.1:53240 - "POST /v1/convert/source HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:30:17,588 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:17,589 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:30:17,687 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:17,687 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:30:17,722 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:30:17,722 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 28737.57it/s]
-INFO:     172.17.0.1:53240 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:53240 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:53240 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47342 - "POST /v1/convert/source HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:15:15,853 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:15,854 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:15:15,932 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:15,932 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:15:16,028 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:16,029 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  92%|█████████▏| 708/770 [00:00<00:00, 7074.73it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7147.76it/s]
+INFO:     172.17.0.1:47342 - "POST /v1/convert/source HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:15:19,888 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:19,888 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:15:19,980 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:19,980 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:15:20,018 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:15:20,018 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 14203.97it/s]
+INFO:     172.17.0.1:47342 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47342 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47342 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -3581,45 +3901,45 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:26:41.903833762 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:26:42,246 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:42,248 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:26:42,352 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:42,352 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:26:42,403 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:42,403 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  85%|████████▌ | 657/770 [00:00<00:00, 6562.07it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6647.39it/s]
+2026-11-30 04:12:09.148134818 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 04:12:09,547 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:09,550 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:12:09,725 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:09,727 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:12:09,843 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:09,843 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 39979.87it/s]
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:41716 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:41732 - "GET /health HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:26:43,872 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:43,872 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:26:43,968 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:43,969 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:26:44,004 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:44,005 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  85%|████████▌ | 657/770 [00:00<00:00, 6526.04it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6613.96it/s]
+INFO:     172.17.0.1:59618 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:59628 - "GET /health HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:12:13,585 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:13,585 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:12:13,663 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:13,663 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:12:13,759 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:13,760 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 20667.41it/s]
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:41732 - "POST /v1/convert/source HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:26:45,904 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:45,904 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:26:45,993 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:45,993 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:26:46,028 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:46,028 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  87%|████████▋ | 669/770 [00:00<00:00, 6684.36it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6699.47it/s]
-INFO:     172.17.0.1:41732 - "POST /v1/convert/source HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:26:47,914 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:47,914 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:26:47,988 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:47,988 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:26:48,024 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:48,024 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  88%|████████▊ | 681/770 [00:00<00:00, 6796.49it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6773.79it/s]
-INFO:     172.17.0.1:41732 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:41732 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:41732 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:59628 - "POST /v1/convert/source HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:12:17,613 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:17,613 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:12:17,692 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:17,693 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:12:17,745 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:17,746 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9575.33it/s]
+INFO:     172.17.0.1:59628 - "POST /v1/convert/source HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:12:21,627 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:21,627 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:12:21,781 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:21,782 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:12:21,869 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:21,869 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 22809.14it/s]
+INFO:     172.17.0.1:59628 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:59628 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:59628 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -3659,45 +3979,45 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:26:28.375482618 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:26:28,692 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:28,694 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:26:28,826 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:28,827 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:26:28,866 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:28,866 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  92%|█████████▏| 710/770 [00:00<00:00, 7095.63it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7048.22it/s]
+2026-11-30 04:12:07.902050015 [W:onnxruntime:Default, device_discovery.cc:133 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 04:12:08,233 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:08,234 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:12:08,454 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:08,454 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:12:08,549 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:08,550 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9693.24it/s]
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:48158 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:48160 - "GET /health HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:26:30,860 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:30,860 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:26:30,944 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:30,945 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:26:30,982 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:30,983 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  89%|████████▉ | 689/770 [00:00<00:00, 6879.08it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6803.71it/s]
+INFO:     172.17.0.1:39466 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:39478 - "GET /health HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:12:11,605 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:11,605 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:12:11,785 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:11,787 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:12:11,923 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:11,927 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 14678.80it/s]
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:48160 - "POST /v1/convert/source HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:26:32,874 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:32,875 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:26:32,949 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:32,949 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:26:32,984 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:32,984 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  97%|█████████▋| 744/770 [00:00<00:00, 7421.66it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7443.20it/s]
-INFO:     172.17.0.1:48160 - "POST /v1/convert/source HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:26:34,883 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:34,884 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:26:34,951 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:34,952 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:26:34,985 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:26:34,986 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  94%|█████████▍| 723/770 [00:00<00:00, 7227.92it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7259.97it/s]
-INFO:     172.17.0.1:48160 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:48160 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:48160 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:39478 - "POST /v1/convert/source HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:12:15,603 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:15,603 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:12:15,767 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:15,768 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:12:15,799 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:15,799 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 14224.43it/s]
+INFO:     172.17.0.1:39478 - "POST /v1/convert/source HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:12:19,614 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:19,614 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:12:19,750 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:19,751 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:12:19,794 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:12:19,794 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 20857.21it/s]
+INFO:     172.17.0.1:39478 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:39478 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:39478 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -3737,45 +4057,45 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:22:17.065622358 [W:onnxruntime:Default, device_discovery.cc:132 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:22:17,853 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:17,855 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:22:18,034 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:18,035 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:22:18,071 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:18,071 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9576.95it/s]
+2026-11-30 04:08:48.715541014 [W:onnxruntime:Default, device_discovery.cc:132 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 04:08:52,051 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:08:52,053 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:08:52,178 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:08:52,179 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:08:52,223 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:08:52,223 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 12464.84it/s]
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:52498 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52510 - "GET /health HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:22:20,475 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:20,476 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:22:20,554 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:20,555 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:22:20,591 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:20,591 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 11935.89it/s]
+INFO:     172.17.0.1:58356 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:58368 - "GET /health HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:08:55,891 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:08:55,891 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:08:55,970 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:08:55,970 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:08:56,026 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:08:56,026 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 10269.60it/s]
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:52510 - "POST /v1/convert/source HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:22:22,501 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:22,501 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:22:22,582 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:22,582 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:22:22,639 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:22,640 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8568.46it/s]
-INFO:     172.17.0.1:52510 - "POST /v1/convert/source HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:22:24,522 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:24,522 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
-[INFO] 2026-11-23 04:22:24,599 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:24,599 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
-[INFO] 2026-11-23 04:22:24,634 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:24,635 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  94%|█████████▍| 725/770 [00:00<00:00, 7234.71it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7279.91it/s]
-INFO:     172.17.0.1:52510 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52510 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52510 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:58368 - "POST /v1/convert/source HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:08:59,910 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:08:59,911 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:08:59,990 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:08:59,990 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:09:00,067 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:00,067 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 10605.42it/s]
+INFO:     172.17.0.1:58368 - "POST /v1/convert/source HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:09:03,926 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:03,926 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_mobile.onnx
+[INFO] 2026-11-30 04:09:04,054 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:04,056 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+[INFO] 2026-11-30 04:09:04,159 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:04,159 [RapidOCR] main.py:57: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 10296.54it/s]
+INFO:     172.17.0.1:58368 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:58368 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:58368 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -3815,45 +4135,45 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:22:45.641419919 [W:onnxruntime:Default, device_discovery.cc:132 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:22:46,152 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:46,154 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 04:22:46,230 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:46,230 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 04:22:46,264 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:46,265 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  85%|████████▌ | 657/770 [00:00<00:00, 6565.64it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6551.47it/s]
+2026-11-30 04:09:01.126964861 [W:onnxruntime:Default, device_discovery.cc:132 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 04:09:01,626 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:01,628 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 04:09:01,804 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:01,805 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 04:09:01,903 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:01,903 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 19385.90it/s]
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:33154 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:33156 - "GET /health HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:22:47,753 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:47,753 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 04:22:47,827 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:47,827 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 04:22:47,860 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:47,860 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  89%|████████▉ | 687/770 [00:00<00:00, 6844.87it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6923.83it/s]
+INFO:     172.17.0.1:35560 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35562 - "GET /health HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:09:03,906 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:03,906 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 04:09:04,042 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:04,045 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 04:09:04,176 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:04,181 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 8279.64it/s]
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:33156 - "POST /v1/convert/source HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:22:49,774 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:49,774 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 04:22:49,845 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:49,845 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 04:22:49,878 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:49,878 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  90%|████████▉ | 690/770 [00:00<00:00, 6896.92it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7017.21it/s]
-INFO:     172.17.0.1:33156 - "POST /v1/convert/source HTTP/1.1" 200 OK
-[INFO] 2026-11-23 04:22:51,801 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:51,802 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 04:22:51,876 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:51,876 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 04:22:51,912 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:22:51,912 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 11967.03it/s]
-INFO:     172.17.0.1:33156 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:33156 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:33156 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35562 - "POST /v1/convert/source HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:09:07,935 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:07,936 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 04:09:08,063 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:08,063 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 04:09:08,160 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:08,160 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 13765.88it/s]
+INFO:     172.17.0.1:35562 - "POST /v1/convert/source HTTP/1.1" 200 OK
+[INFO] 2026-11-30 04:09:11,959 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:11,959 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 04:09:12,038 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:12,038 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 04:09:12,091 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:09:12,092 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 9806.62it/s]
+INFO:     172.17.0.1:35562 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35562 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35562 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -3893,23 +4213,23 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:18:15.418319045 [W:onnxruntime:Default, device_discovery.cc:132 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:18:15,883 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:18:15,884 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 04:18:15,991 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:18:15,992 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 04:18:16,024 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:18:16,025 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+2026-11-30 04:05:40.404765923 [W:onnxruntime:Default, device_discovery.cc:132 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 04:05:40,806 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:05:40,807 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 04:05:40,885 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:05:40,886 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 04:05:40,962 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:05:40,962 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:48140 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:48148 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54136 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54142 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:48148 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:48148 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:48148 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:48148 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:48148 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54142 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54142 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54142 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54142 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54142 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -3949,23 +4269,23 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:17:58.385244622 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:17:59,420 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:17:59,422 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 04:17:59,543 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:17:59,543 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 04:17:59,577 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:17:59,577 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+2026-11-30 04:05:16.905637884 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 04:05:18,219 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:05:18,221 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 04:05:18,334 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:05:18,334 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 04:05:18,368 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:05:18,369 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:60270 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:60274 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44342 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44354 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:60274 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:60274 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:60274 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:60274 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:60274 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44354 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44354 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44354 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44354 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44354 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4005,23 +4325,23 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:13:20.872636462 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:13:21,423 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:13:21,425 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 04:13:21,583 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:13:21,583 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 04:13:21,662 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:13:21,662 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+2026-11-30 04:01:34.454750837 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 04:01:34,856 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:01:34,857 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 04:01:34,936 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:01:34,937 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 04:01:34,969 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:01:34,969 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:49376 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49388 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:50836 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:50840 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:49388 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49388 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49388 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49388 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49388 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:50840 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:50840 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:50840 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:50840 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:50840 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4061,23 +4381,23 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:13:20.098354548 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:13:20,841 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:13:20,843 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 04:13:20,959 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:13:20,959 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 04:13:21,022 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:13:21,023 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+2026-11-30 04:01:07.420998586 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 04:01:08,772 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:01:08,775 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 04:01:08,896 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:01:08,896 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 04:01:08,930 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 04:01:08,930 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:60042 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:60056 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36700 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36712 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:60056 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:60056 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:60056 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:60056 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:60056 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36712 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36712 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36712 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36712 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36712 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4117,23 +4437,23 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:08:27.003551884 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:08:27,564 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:08:27,567 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 04:08:27,677 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:08:27,677 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 04:08:27,728 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:08:27,728 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+2026-11-30 03:57:32.972037534 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 03:57:33,477 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:57:33,479 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 03:57:33,583 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:57:33,583 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 03:57:33,645 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:57:33,645 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:36770 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:36784 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45780 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45782 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:36784 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:36784 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:36784 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:36784 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:36784 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45782 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45782 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45782 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45782 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45782 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4173,23 +4493,23 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:08:19.546706613 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:08:20,301 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:08:20,303 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 04:08:20,412 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:08:20,412 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 04:08:20,452 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:08:20,453 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+2026-11-30 03:57:31.650692887 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 03:57:32,223 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:57:32,231 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 03:57:32,351 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:57:32,351 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 03:57:32,388 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:57:32,388 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:52714 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52724 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52244 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52252 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:52724 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52724 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52724 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52724 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52724 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52252 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52252 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52252 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52252 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52252 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4229,23 +4549,23 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:03:48.197397838 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:03:48,680 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:03:48,681 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 04:03:48,778 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:03:48,778 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 04:03:48,832 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:03:48,832 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+2026-11-30 03:53:49.649905133 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 03:53:50,091 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:53:50,092 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 03:53:50,179 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:53:50,180 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 03:53:50,232 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:53:50,232 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:45282 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:45294 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:46958 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:46960 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:45294 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:45294 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:45294 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:45294 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:45294 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:46960 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:46960 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:46960 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:46960 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:46960 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4285,23 +4605,23 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-2026-11-23 04:03:27.630277923 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-[INFO] 2026-11-23 04:03:28,145 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:03:28,147 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 04:03:28,284 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:03:28,284 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 04:03:28,328 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 04:03:28,328 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+2026-11-30 03:53:10.640879706 [W:onnxruntime:Default, device_discovery.cc:131 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename ""5620e0c7-8062-4dce-aeb7-520c7ef76171"" dit not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[INFO] 2026-11-30 03:53:11,282 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:53:11,285 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 03:53:11,712 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:53:11,713 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 03:53:11,750 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:53:11,750 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:47848 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47856 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57038 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57040 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:47856 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47856 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47856 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47856 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47856 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57040 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57040 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57040 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57040 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57040 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4341,21 +4661,22 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-[INFO] 2026-11-23 03:59:07,397 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:59:07,398 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 03:59:07,467 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:59:07,468 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 03:59:07,494 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:59:07,494 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+[INFO] 2026-11-30 03:49:52,285 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:49:52,286 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 03:49:52,342 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:49:52,342 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 03:49:52,372 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:49:52,372 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:49090 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49092 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52002 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52014 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:49092 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49092 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49092 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49092 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52014 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52014 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52014 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52014 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52014 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4395,22 +4716,22 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-[INFO] 2026-11-23 03:58:33,879 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:58:33,881 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 03:58:33,968 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:58:33,968 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 03:58:34,028 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:58:34,028 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+[INFO] 2026-11-30 03:49:30,888 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:49:30,890 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 03:49:30,986 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:49:30,986 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 03:49:31,017 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:49:31,017 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:42038 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:42050 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:48452 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:48460 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:42050 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:42050 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:42050 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:42050 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:42050 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:48460 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:48460 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:48460 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:48460 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:48460 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4450,22 +4771,22 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-[INFO] 2026-11-23 03:54:30,122 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:54:30,124 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 03:54:30,194 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:54:30,194 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 03:54:30,228 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:54:30,229 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+[INFO] 2026-11-30 03:45:39,669 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:45:39,670 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 03:45:39,744 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:45:39,745 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 03:45:39,769 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:45:39,770 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:44628 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:44636 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35772 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35780 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:44636 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:44636 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:44636 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:44636 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:44636 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35780 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35780 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35780 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35780 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35780 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4505,22 +4826,22 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-[INFO] 2026-11-23 03:53:01,139 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:53:01,141 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 03:53:01,264 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:53:01,264 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 03:53:01,320 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:53:01,320 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+[INFO] 2026-11-30 03:45:05,028 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:45:05,030 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 03:45:05,120 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:45:05,121 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 03:45:05,145 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:45:05,145 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:59176 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:59188 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47300 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47304 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:59188 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:59188 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:59188 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:59188 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:59188 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47304 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47304 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47304 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47304 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:47304 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4560,22 +4881,22 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-[INFO] 2026-11-23 03:48:59,706 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:48:59,708 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 03:48:59,781 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:48:59,781 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 03:48:59,809 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:48:59,809 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+[INFO] 2026-11-30 03:41:27,089 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:41:27,090 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 03:41:27,146 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:41:27,146 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 03:41:27,174 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:41:27,174 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:45910 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:45914 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44596 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44606 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:45914 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:45914 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:45914 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:45914 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:45914 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44606 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44606 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44606 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44606 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44606 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4615,22 +4936,22 @@ Scalar docs at http://0.0.0.0:5001/scalar
 Logs:
 INFO:     Started server process [1]
 INFO:     Waiting for application startup.
-[INFO] 2026-11-23 03:47:41,357 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:47:41,359 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
-[INFO] 2026-11-23 03:47:41,452 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:47:41,452 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
-[INFO] 2026-11-23 03:47:41,481 [RapidOCR] base.py:22: Using engine_name: onnxruntime
-[INFO] 2026-11-23 03:47:41,482 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
+[INFO] 2026-11-30 03:40:46,018 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:40:46,020 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/det/ch_PP-OCRv4_det_infer.onnx
+[INFO] 2026-11-30 03:40:46,103 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:40:46,103 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_infer.onnx
+[INFO] 2026-11-30 03:40:46,138 [RapidOCR] base.py:22: Using engine_name: onnxruntime
+[INFO] 2026-11-30 03:40:46,138 [RapidOCR] main.py:53: Using /opt/app-root/src/.cache/docling/models/RapidOcr/onnx/PP-OCRv4/rec/ch_PP-OCRv4_rec_infer.onnx
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:37240 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:37254 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53368 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53374 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:37254 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:37254 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:37254 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:37254 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:37254 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53374 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53374 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53374 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53374 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53374 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4672,14 +4993,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:47264 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47266 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44386 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44394 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:47266 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47266 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47266 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47266 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47266 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44394 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44394 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44394 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44394 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:44394 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4721,14 +5042,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:33330 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:33332 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45518 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45528 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:33332 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:33332 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:33332 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:33332 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:33332 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45528 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45528 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45528 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45528 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45528 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4770,14 +5091,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:37824 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:37838 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:43908 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:43918 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:37838 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:37838 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:37838 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:37838 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:37838 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:43918 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:43918 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:43918 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:43918 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:43918 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4819,14 +5140,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:49976 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49978 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53584 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53588 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:49978 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49978 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49978 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49978 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:49978 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53588 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53588 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53588 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53588 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:53588 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4868,14 +5189,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:40774 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:40786 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:56610 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:56620 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:40786 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:40786 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:40786 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:40786 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:40786 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:56620 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:56620 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:56620 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:56620 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:56620 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4917,14 +5238,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:35028 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:35038 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35012 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35024 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:35038 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:35038 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:35038 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:35038 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:35038 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35024 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35024 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35024 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35024 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35024 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -4966,14 +5287,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:52106 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52118 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:40380 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:40396 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:52118 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52118 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52118 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52118 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:52118 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:40396 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:40396 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:40396 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:40396 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:40396 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -5015,14 +5336,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:57088 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57100 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52598 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52606 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:57100 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57100 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57100 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57100 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57100 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52606 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52606 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52606 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52606 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52606 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -5064,14 +5385,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:47670 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47676 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37908 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37914 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:47676 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47676 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47676 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47676 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47676 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37914 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37914 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37914 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37914 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37914 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -5113,14 +5434,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:55096 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:55104 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:38616 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:38632 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:55104 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:55104 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:55104 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:55104 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:55104 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:38632 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:38632 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:38632 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:38632 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:38632 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -5162,14 +5483,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:47206 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47218 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57266 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57270 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:47218 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47218 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47218 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47218 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47218 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57270 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57270 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57270 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57270 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:57270 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -5211,14 +5532,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:34594 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:34598 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37224 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37232 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:34598 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:34598 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:34598 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:34598 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:34598 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37232 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37232 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37232 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37232 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37232 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -5260,14 +5581,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:47750 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47756 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:42640 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:42654 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:47756 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47756 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47756 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47756 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:47756 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:42654 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:42654 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:42654 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:42654 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:42654 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 
@@ -5309,14 +5630,14 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
-INFO:     172.17.0.1:57454 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57468 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45976 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45992 - "GET /health HTTP/1.1" 200 OK
 WARNING:docling_core.types.doc.document:Parameter `strict_text` has been deprecated and will be ignored.
-INFO:     172.17.0.1:57468 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57468 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57468 - "POST /v1/convert/source HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57468 - "GET /v1/clear/converters HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57468 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45992 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45992 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45992 - "POST /v1/convert/source HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45992 - "GET /v1/clear/converters HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45992 - "GET /v1/clear/results?older_then=3600 HTTP/1.1" 200 OK
 
 ```
 

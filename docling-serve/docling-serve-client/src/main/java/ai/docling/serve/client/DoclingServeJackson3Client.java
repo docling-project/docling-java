@@ -3,6 +3,7 @@ package ai.docling.serve.client;
 import static ai.docling.serve.api.util.ValidationUtils.ensureNotNull;
 
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -71,7 +72,10 @@ public class DoclingServeJackson3Client extends DoclingServeClient {
    * or {@link DoclingServeJackson3Client#toBuilder()} to obtain a builder instance.
    */
   public static final class Builder extends DoclingServeClientBuilder<DoclingServeJackson3Client, Builder> {
-    private JsonMapper.Builder jsonMapperBuilder = JsonMapper.builder();
+    private JsonMapper.Builder jsonMapperBuilder = JsonMapper.builder()
+        // Lets enums with a @JsonEnumDefaultValue constant (e.g. FailureCategory.UNKNOWN) absorb
+        // values added upstream after this library's enum was last updated, instead of failing.
+        .enable(EnumFeature.READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE);
 
     private Builder() {
     }

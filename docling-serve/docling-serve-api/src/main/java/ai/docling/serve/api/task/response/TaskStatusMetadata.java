@@ -1,5 +1,7 @@
 package ai.docling.serve.api.task.response;
 
+import org.jspecify.annotations.Nullable;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -21,6 +23,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * - {@code numDocs}: The total number of documents associated with the task.
  * - {@code numProcessed}: The number of documents that have been processed.
  * - {@code numSucceeded}: The number of documents that were successfully processed.
+ * - {@code numPartiallySucceeded}: The number of documents that were partially processed successfully.
  * - {@code numFailed}: The number of documents that failed processing.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -32,37 +35,53 @@ public class TaskStatusMetadata {
   /**
    * Total number of documents in the task.
    *
-   * @param numDocs the total number of documents
-   * @return the total number of documents
+   * @param numDocs the total number of documents, or null if not reported
+   * @return the total number of documents, or null if not reported
    */
   @JsonProperty("num_docs")
+  @Nullable
   private Long numDocs;
 
   /**
    * Number of documents processed so far.
    *
-   * @param numProcessed the number of processed documents
-   * @return the number of processed documents
+   * @param numProcessed the number of processed documents, or null if not reported
+   * @return the number of processed documents, or null if not reported
    */
   @JsonProperty("num_processed")
+  @Nullable
   private Long numProcessed;
 
   /**
    * Number of documents that succeeded.
    *
-   * @param numSucceeded the number of successful documents
-   * @return the number of successful documents
+   * @param numSucceeded the number of successful documents, or null if not reported
+   * @return the number of successful documents, or null if not reported
    */
   @JsonProperty("num_succeeded")
+  @Nullable
   private Long numSucceeded;
+
+  /**
+   * Number of documents that were partially processed successfully.
+   *
+   * <p>Absent from responses produced by Docling Serve versions predating this field.
+   *
+   * @param numPartiallySucceeded the number of partially successful documents, or null if not reported
+   * @return the number of partially successful documents, or null if not reported
+   */
+  @JsonProperty("num_partially_succeeded")
+  @Nullable
+  private Long numPartiallySucceeded;
 
   /**
    * Number of documents that failed.
    *
-   * @param numFailed the number of failed documents
-   * @return the number of failed documents
+   * @param numFailed the number of failed documents, or null if not reported
+   * @return the number of failed documents, or null if not reported
    */
   @JsonProperty("num_failed")
+  @Nullable
   private Long numFailed;
 
   /**
@@ -74,6 +93,7 @@ public class TaskStatusMetadata {
    * <li>{@code numDocs(Long)} - Set the total number of documents</li>
    * <li>{@code numProcessed(Long)} - Set the number of processed documents</li>
    * <li>{@code numSucceeded(Long)} - Set the number of successful documents</li>
+   * <li>{@code numPartiallySucceeded(Long)} - Set the number of partially successful documents</li>
    * <li>{@code numFailed(Long)} - Set the number of failed documents</li>
    * </ul>
    */

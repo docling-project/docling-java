@@ -104,7 +104,7 @@ class ConvertDocumentOptionsTests {
   @Test
   void convertDocumentOptionsWithCustomConfigs() {
     var options = ConvertDocumentOptions.builder()
-        .ocrCustomConfig(Map.of("kind", "tesseract_cli", "lang", List.of("eng", "deu")))
+        .ocrCustomConfig(Map.of("kind", "tesseract", "lang", List.of("eng", "deu")))
         .layoutCustomConfigEntry("kind", "docling_layout_default")
         .layoutCustomConfigEntry("keep_empty_clusters", false)
         .tableStructureCustomConfig(Map.of("kind", "docling_tableformer", "mode", "fast"))
@@ -112,7 +112,7 @@ class ConvertDocumentOptionsTests {
         .build();
 
     assertThat(options.getOcrCustomConfig())
-        .containsEntry("kind", "tesseract_cli")
+        .containsEntry("kind", "tesseract")
         .containsEntry("lang", List.of("eng", "deu"));
     assertThat(options.getLayoutCustomConfig())
         .hasSize(2)

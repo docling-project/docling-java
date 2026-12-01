@@ -96,7 +96,7 @@ public class ConvertDocumentOptions {
 
   /**
    * Custom configuration for the OCR engine, used to specify engine-specific options beyond {@link #getOcrLang()}. The {@code kind} entry selects the engine implementation, for
-   * example {@code easyocr} or {@code tesseract_cli}, and each engine kind has its own configuration schema. Mutually exclusive with {@link #getOcrPreset()}.
+   * example {@code easyocr} or {@code tesseract}, and each engine kind has its own configuration schema. Mutually exclusive with {@link #getOcrPreset()}.
    */
   @JsonProperty("ocr_custom_config")
   @JsonSetter(nulls = Nulls.AS_EMPTY)

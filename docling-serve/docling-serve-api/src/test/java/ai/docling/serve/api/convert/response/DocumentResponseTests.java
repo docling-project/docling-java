@@ -18,6 +18,7 @@ class DocumentResponseTests {
   @Test
   void createResponseWithAllFields() {
     String doctagsContent = "doctags content";
+    String doclangContent = "doclang content";
     String filename = "test-document.pdf";
     String htmlContent = "<html><body>Test content</body></html>";
     DoclingDocument doclingDocument = DoclingDocument.builder()
@@ -29,6 +30,7 @@ class DocumentResponseTests {
 
     DocumentResponse response = DocumentResponse.builder()
         .doctagsContent(doctagsContent)
+        .doclangContent(doclangContent)
         .filename(filename)
         .htmlContent(htmlContent)
         .jsonContent(doclingDocument)
@@ -37,6 +39,7 @@ class DocumentResponseTests {
         .build();
 
     assertThat(response.getDoctagsContent()).isEqualTo(doctagsContent);
+    assertThat(response.getDoclangContent()).isEqualTo(doclangContent);
     assertThat(response.getFilename()).isEqualTo(filename);
     assertThat(response.getHtmlContent()).isEqualTo(htmlContent);
     assertThat(response.getJsonContent()).isNotNull();
@@ -51,6 +54,7 @@ class DocumentResponseTests {
     DocumentResponse response = DocumentResponse.builder().build();
 
     assertThat(response.getDoctagsContent()).isNull();
+    assertThat(response.getDoclangContent()).isNull();
     assertThat(response.getFilename()).isNull();
     assertThat(response.getHtmlContent()).isNull();
     assertThat(response.getJsonContent()).isNull();
@@ -71,6 +75,7 @@ class DocumentResponseTests {
         .build();
 
     assertThat(response.getDoctagsContent()).isNull();
+    assertThat(response.getDoclangContent()).isNull();
     assertThat(response.getFilename()).isEqualTo(filename);
     assertThat(response.getHtmlContent()).isNull();
     assertThat(response.getJsonContent()).isNull();

@@ -42,6 +42,16 @@ public class DocumentResponse {
   private String doctagsContent;
 
   /**
+   * Document content in DocLang format (if requested).
+   *
+   * @param doclangContent the DocLang content, or null if not requested
+   * @return the DocLang content, or null if not requested
+   */
+  @JsonProperty("doclang_content")
+  @Nullable
+  private String doclangContent;
+
+  /**
    * Filename of the source document.
    *
    * @param filename the filename
@@ -97,6 +107,7 @@ public class DocumentResponse {
    * <p>Builder methods:
    * <ul>
    * <li>{@code doctagsContent(String)} - Set the DocTags content</li>
+   * <li>{@code doclangContent(String)} - Set the DocLang content</li>
    * <li>{@code filename(String)} - Set the filename</li>
    * <li>{@code htmlContent(String)} - Set the HTML content</li>
    * <li>{@code jsonContent(DoclingDocument)} - Set the JSON content</li>

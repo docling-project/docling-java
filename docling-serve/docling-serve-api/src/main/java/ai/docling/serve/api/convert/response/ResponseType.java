@@ -19,9 +19,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * <li>{@link #PRE_SIGNED_URL_RESPONSE} - Each output artifact is uploaded to the server's
  * configured object storage and returned as a time-limited presigned URL grouped by source document.
  * ({@link PreSignedUrlConvertResponse})</li>
- * <li>{@link #CHUNKED} - The document was chunked as part of the conversion itself and the
- * chunk records are embedded directly in the response body.
- * ({@link ChunkedConvertDocumentResponse})</li>
  * </ul>
  *
  * @see ConvertDocumentResponse
@@ -29,7 +26,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @see ZipArchiveConvertDocumentResponse
  * @see PreSignedUrlConvertDocumentResponse
  * @see PreSignedUrlConvertResponse
- * @see ChunkedConvertDocumentResponse
  */
 public enum ResponseType {
 
@@ -59,12 +55,5 @@ public enum ResponseType {
    *
    */
   @JsonProperty("presigned_url_response")
-  PRE_SIGNED_URL_RESPONSE,
-
-  /**
-   * Represents response type - {@link ChunkedConvertDocumentResponse}
-   *
-   */
-  @JsonProperty("chunked")
-  CHUNKED
+  PRE_SIGNED_URL_RESPONSE
 }

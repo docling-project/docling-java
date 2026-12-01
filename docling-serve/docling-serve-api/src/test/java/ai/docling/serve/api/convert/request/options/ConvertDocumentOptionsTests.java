@@ -190,12 +190,12 @@ class ConvertDocumentOptionsTests {
   void convertDocumentOptionsWithChunkingPreset() {
     var options = ConvertDocumentOptions.builder()
         .toFormat(OutputFormat.CHUNKS)
-        .chunkingPreset("hybrid")
+        .chunkingPreset("granite_embedding_278m")
         .build();
 
     assertThat(options)
         .extracting(ConvertDocumentOptions::getChunkingPreset, ConvertDocumentOptions::getChunkingOptions)
-        .containsExactly("hybrid", null);
+        .containsExactly("granite_embedding_278m", null);
     assertThat(options.getToFormats()).containsExactly(OutputFormat.CHUNKS);
   }
 

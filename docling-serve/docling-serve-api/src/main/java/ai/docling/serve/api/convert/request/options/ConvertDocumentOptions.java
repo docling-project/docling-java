@@ -431,8 +431,10 @@ public class ConvertDocumentOptions {
   private Map<String, Object> vlmPipelineCustomConfig;
 
   /**
-   * Preset id for the chunker, for example {@code hybrid} or {@code hierarchical}. Mutually exclusive with {@link #getChunkingOptions()}. Only takes effect when
-   * {@link #getToFormats()} includes {@link OutputFormat#CHUNKS}.
+   * Preset id for the chunker, for example {@code granite_embedding_278m}, registered by the Docling Serve deployment's chunker manager. This is a deployment-specific identifier,
+   * not the {@code chunker} discriminator used by {@link ai.docling.serve.api.chunk.request.options.ChunkerOptions} (e.g. {@code hybrid}/{@code hierarchical}). Mutually exclusive
+   * with {@link #getChunkingOptions()}. Only takes effect when {@link #getToFormats()} includes {@link OutputFormat#CHUNKS}, and only with a presigned target — Docling Serve
+   * silently omits chunk output when chunking is requested with a single-document in-body target.
    */
   @JsonProperty("chunking_preset")
   @Nullable
@@ -440,7 +442,8 @@ public class ConvertDocumentOptions {
 
   /**
    * Chunker configuration for convert-side chunking, performed in the same pass as the conversion. Mutually exclusive with {@link #getChunkingPreset()}. Only takes effect when
-   * {@link #getToFormats()} includes {@link OutputFormat#CHUNKS}.
+   * {@link #getToFormats()} includes {@link OutputFormat#CHUNKS}, and only with a presigned target — Docling Serve silently omits chunk output when chunking is requested with a
+   * single-document in-body target.
    */
   @JsonProperty("chunking_options")
   @Nullable

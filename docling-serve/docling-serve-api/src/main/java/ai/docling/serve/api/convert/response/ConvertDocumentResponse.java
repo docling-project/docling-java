@@ -21,8 +21,8 @@ import ai.docling.serve.api.serialization.Jackson3ConvertDocumentResponseDeseria
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = Jackson2ConvertDocumentResponseDeserializer.class)
 @tools.jackson.databind.annotation.JsonDeserialize(using = Jackson3ConvertDocumentResponseDeserializer.class)
-public abstract sealed class ConvertDocumentResponse extends ProcessedDocumentResponse permits ChunkedConvertDocumentResponse,
-    InBodyConvertDocumentResponse, PreSignedUrlConvertDocumentResponse, PreSignedUrlConvertResponse, ZipArchiveConvertDocumentResponse {
+public abstract sealed class ConvertDocumentResponse extends ProcessedDocumentResponse permits InBodyConvertDocumentResponse,
+    PreSignedUrlConvertDocumentResponse, PreSignedUrlConvertResponse, ZipArchiveConvertDocumentResponse {
   /**
    * Type of response
    *

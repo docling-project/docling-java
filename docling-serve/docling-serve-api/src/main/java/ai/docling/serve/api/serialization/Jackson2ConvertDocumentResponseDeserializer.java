@@ -10,7 +10,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ai.docling.serve.api.convert.response.ChunkedConvertDocumentResponse;
 import ai.docling.serve.api.convert.response.ConvertDocumentResponse;
 import ai.docling.serve.api.convert.response.InBodyConvertDocumentResponse;
 import ai.docling.serve.api.convert.response.PreSignedUrlConvertDocumentResponse;
@@ -32,10 +31,7 @@ public class Jackson2ConvertDocumentResponseDeserializer extends JsonDeserialize
       throw JsonMappingException.from(p, "Expected a JSON object for ConvertDocumentResponse but got " + tree.getNodeType());
     }
 
-    if (node.has("chunks")) {
-      return mapper.treeToValue(node, ChunkedConvertDocumentResponse.class);
-    }
-    else if (node.has("documents")) {
+    if (node.has("documents")) {
       return mapper.treeToValue(node, PreSignedUrlConvertResponse.class);
     }
     else if (node.has("document")) {
@@ -49,6 +45,6 @@ public class Jackson2ConvertDocumentResponseDeserializer extends JsonDeserialize
     }
 
     throw JsonMappingException
-        .from(p, "Cannot determine ConvertDocumentResponse subtype: none of the expected fields (chunks, documents, document, file_name, num_converted) found in JSON");
+        .from(p, "Cannot determine ConvertDocumentResponse subtype: none of the expected fields (documents, document, file_name, num_converted) found in JSON");
   }
 }

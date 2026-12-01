@@ -1432,6 +1432,51 @@ abstract class AbstractDoclingServeClientTests {
     }
 
     @Test
+    void shouldConvertFileWithDoclangFormatSuccessfully() {
+      var options = ConvertDocumentOptions.builder()
+          .toFormat(OutputFormat.DOCLANG)
+          .build();
+
+      var request = ConvertDocumentRequest.builder()
+          .options(options)
+          .build();
+
+      var response = getDoclingClient().convertFiles(request, Path.of("src", "test", "resources", "story.pdf"));
+      assertThat(ResponseType.IN_BODY.equals(response.getResponseType())).isTrue();
+
+      var inBodyResponse = (InBodyConvertDocumentResponse) response;
+
+      assertThat(inBodyResponse.getStatus()).isNotEmpty();
+      assertThat(inBodyResponse.getDocument()).isNotNull();
+      assertThat(inBodyResponse.getDocument().getDoclangContent()).isNotEmpty();
+    }
+
+    @Test
+    void shouldAcceptNewlySupportedOutputFormats() {
+      var options = ConvertDocumentOptions.builder()
+          .toFormat(OutputFormat.MARKDOWN)
+          .toFormat(OutputFormat.YAML)
+          .toFormat(OutputFormat.VTT)
+          .toFormat(OutputFormat.DCLX)
+          .toFormat(OutputFormat.LATEX)
+          .build();
+
+      var request = ConvertDocumentRequest.builder()
+          .options(options)
+          .build();
+
+      var response = getDoclingClient().convertFiles(request, Path.of("src", "test", "resources", "story.pdf"));
+      assertThat(ResponseType.IN_BODY.equals(response.getResponseType())).isTrue();
+
+      var inBodyResponse = (InBodyConvertDocumentResponse) response;
+
+      // Only MARKDOWN has an inline content accessor; the other requested formats
+      // are accepted by the server but have no DocumentResponse field (like HTML_SPLIT_PAGE).
+      assertThat(inBodyResponse.getStatus()).isNotEmpty();
+      assertThat(inBodyResponse.getDocument().getMarkdownContent()).isNotEmpty();
+    }
+
+    @Test
     void shouldHandleConversionWithDifferentDocumentOptions() {
       var options = ConvertDocumentOptions.builder()
           .doOcr(true)

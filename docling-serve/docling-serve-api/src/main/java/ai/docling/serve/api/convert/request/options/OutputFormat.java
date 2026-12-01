@@ -7,11 +7,27 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public enum OutputFormat {
 
-  @JsonProperty("doctags") DOCTAGS,
-  @JsonProperty("html") HTML,
-  @JsonProperty("html_split_page") HTML_SPLIT_PAGE,
-  @JsonProperty("json") JSON,
-  @JsonProperty("md") MARKDOWN,
-  @JsonProperty("text") TEXT
+  @JsonProperty("dclx")
+  DCLX,
+  @JsonProperty("doctags")
+  DOCTAGS,
+  @JsonProperty("doclang")
+  DOCLANG,
+  @JsonProperty("html")
+  HTML,
+  @JsonProperty("html_split_page")
+  HTML_SPLIT_PAGE,
+  @JsonProperty("json")
+  JSON,
+  @JsonProperty("latex")
+  LATEX,
+  @JsonProperty("md")
+  MARKDOWN,
+  @JsonProperty("text")
+  TEXT,
+  @JsonProperty("vtt")
+  VTT,
+  @JsonProperty("yaml")
+  YAML
 
 }

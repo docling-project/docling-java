@@ -30,7 +30,7 @@ public interface DoclingServeContainerConfig {
   /**
    * Represents the version identifier for the docling-serve container image.
    */
-  String DOCLING_IMAGE_VERSION = "v1.35.0";
+  String DOCLING_IMAGE_VERSION = "v1.41.0";
 
   /**
    * Default image name

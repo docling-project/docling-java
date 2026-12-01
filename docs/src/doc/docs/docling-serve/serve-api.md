@@ -204,18 +204,24 @@ the request.
 | VLM pipeline | `vlmPipelinePreset` | `vlmPipelineCustomConfig` |
 
 Presets are plain strings, because the available ids are determined by the Docling Serve deployment
-rather than by this library. `"default"` selects the deployment-controlled default for a stage and
-is the safest choice; `ocrPreset` additionally accepts engine ids such as `"easyocr"`.
+rather than by this library. `"default"` selects the deployment-controlled default for a stage,
+where the deployment registers one, and is usually the safest choice; `ocrPreset` additionally
+accepts engine ids such as `"easyocr"`.
 
 !!! warning
-    Not every id in the server's OpenAPI `examples` is registered in every Docling Serve build. On
-    `v1.35.0`, for instance, `layoutPreset("docling_layout_default")` and
-    `tableStructurePreset("tableformer_v2")` are rejected with `Unknown ... preset`, and
-    `ocrPreset("tesseract")` fails unless Tesseract is installed in the image. Prefer `"default"`
-    unless you know what the deployment registers.
+    Not every id in the server's OpenAPI `examples` is registered in every Docling Serve build, and
+    that includes `"default"` — it is not guaranteed for every stage. On `v1.35.0`, for instance,
+    `layoutPreset("docling_layout_default")`, `tableStructurePreset("tableformer_v2")` and
+    `codeFormulaPreset("default")` are rejected with `Unknown ... preset`, and
+    `ocrPreset("tesseract")` fails unless Tesseract is installed in the image. Check what your
+    deployment registers before relying on any particular id.
 
-A custom configuration is a `Map<String, Object>` whose `kind` entry selects the implementation and
-overrides the preset. Builders accept either the whole map or one entry at a time:
+A custom configuration is a `Map<String, Object>` and is an alternative to the stage's preset, not a
+modifier applied on top of one. Its schema is stage-specific: the model-backed stages (layout, OCR,
+table structure, picture description, picture classification, code & formula, chart extraction)
+select an implementation through a `kind` entry and take that implementation's own settings
+alongside it, while `vlmPipelineCustomConfig` instead requires `model_spec` and `engine_options`
+entries. Builders accept either the whole map or one entry at a time:
 
 ```java
 ConvertDocumentOptions options = ConvertDocumentOptions.builder()

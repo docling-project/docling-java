@@ -8,7 +8,7 @@
       
       
       
-        <link rel="canonical" href="https://docling-project.github.io/docling-java/0.7.3/whats-new/">
+        <link rel="canonical" href="https://docling-project.github.io/docling-java/0.7.4/whats-new/">
       
       
         <link rel="prev" href="../getting-started/">
@@ -479,9 +479,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#073" class="md-nav__link">
+  <a href="#074" class="md-nav__link">
     <span class="md-ellipsis">
-      0.7.3
+      0.7.4
     </span>
   </a>
   
@@ -530,9 +530,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#073_1" class="md-nav__link">
+  <a href="#074_1" class="md-nav__link">
     <span class="md-ellipsis">
-      0.7.3
+      0.7.4
     </span>
   </a>
   
@@ -958,9 +958,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#073" class="md-nav__link">
+  <a href="#074" class="md-nav__link">
     <span class="md-ellipsis">
-      0.7.3
+      0.7.4
     </span>
   </a>
   
@@ -1009,9 +1009,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#073_1" class="md-nav__link">
+  <a href="#074_1" class="md-nav__link">
     <span class="md-ellipsis">
-      0.7.3
+      0.7.4
     </span>
   </a>
   
@@ -1147,9 +1147,9 @@
 
 
 <h1 id="whats-new-in-docling-java">What's New in Docling Java<a class="headerlink" href="#whats-new-in-docling-java" title="Permanent link">#</a></h1>
-<p>Docling Java 0.7.3 includes important breaking changes, along with new features, enhancements, and bug fixes. This page includes the highlights of the release, but you can also check out the full <a href="https://github.com/docling-project/docling-java/releases">release notes</a> for more details about each change.</p>
+<p>Docling Java 0.7.4 includes important breaking changes, along with new features, enhancements, and bug fixes. This page includes the highlights of the release, but you can also check out the full <a href="https://github.com/docling-project/docling-java/releases">release notes</a> for more details about each change.</p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">#</a></h2>
-<h3 id="073">0.7.3<a class="headerlink" href="#073" title="Permanent link">#</a></h3>
+<h3 id="074">0.7.4<a class="headerlink" href="#074" title="Permanent link">#</a></h3>
 <ul>
 <li><strong><code>DoclingDocument</code> keeps required empty strings when it is serialized</strong> — Serializing a <code>DoclingDocument</code> used to drop the <code>text</code> and <code>orig</code> fields when they were empty strings, such as <code>"text": ""</code> on a formula converted without formula enrichment, or on a list item that only introduces a nested list. These fields are required by the <a href="https://github.com/docling-project/docling-core/tree/main/docs/schemas"><code>DoclingDocument</code> JSON schema</a>, so a document written back to JSON failed validation and could not be chunked. The required <code>text</code> and <code>orig</code> fields are now always written, even when empty. Empty lists are still left out.</li>
 <li><strong>Map the structured <code>failure</code> field of the task status response</strong> — <code>TaskStatusPollResponse</code> now exposes <code>failure</code>, a new <code>TaskFailureInfo</code> with <code>category</code> (<code>FailureCategory</code>), <code>message</code>, <code>retryable</code>, <code>phase</code> (<code>FailurePhase</code>), and <code>details</code>. This is populated only by Docling Serve deployments using the Ray orchestrator (v1.25.0+); other orchestrators continue to report only <code>errorMessage</code>. <code>FailureCategory</code> and <code>FailurePhase</code> are extensible upstream, so an unrecognized value deserializes to <code>UNKNOWN</code> instead of failing, when using the default JSON mappers in <code>docling-serve-client</code>; a consumer supplying its own Jackson 2 or Jackson 3 mapper must enable the equivalent "read unknown enum as default" feature to get the same behavior.</li>
@@ -1171,7 +1171,7 @@
 <li>New <code>docling-core</code> module with <code>DoclingDocument</code> API mirroring the <a href="https://github.com/docling-project/docling-core">docling-core</a> Python library's document representation model.</li>
 </ul>
 <h2 id="docling-serve">Docling Serve<a class="headerlink" href="#docling-serve" title="Permanent link">#</a></h2>
-<h3 id="073_1">0.7.3<a class="headerlink" href="#073_1" title="Permanent link">#</a></h3>
+<h3 id="074_1">0.7.4<a class="headerlink" href="#074_1" title="Permanent link">#</a></h3>
 <ul>
 <li><strong><code>OutputFormat</code> gains <code>YAML</code>, <code>VTT</code>, <code>DOCLANG</code>, <code>DCLX</code> and <code>LATEX</code></strong> — These were missing from the enum, so Docling Serve rejected <code>toFormats</code>/<code>toFormat</code> requests for them even though the server supports them. <code>DocumentResponse</code> also gains a <code>doclangContent</code> accessor, mirroring <code>doctagsContent</code>/<code>htmlContent</code>/etc., since Docling Serve returns <code>doclang_content</code> inline the same way it does for the existing formats. <code>DCLX</code> has no inline content field but is exported as a file, reachable through file-based targets such as a zip archive or a presigned URL. <code>YAML</code>, <code>VTT</code>, and <code>LATEX</code> are accepted by the server's request validation but currently have no implemented export at all, inline or file — requesting them succeeds but produces nothing for those formats.</li>
 <li><strong>Convert-side chunking</strong> — Docling Serve can chunk a document in the same pass as the conversion, instead of converting and then sending the result to <code>/chunk</code>. <code>OutputFormat</code> gains <code>CHUNKS</code>, which must be included in <code>toFormats</code>/<code>toFormat</code> to activate it, and <code>ConvertDocumentOptions</code> gains <code>chunkingPreset</code> (<code>String</code>, a deployment-registered preset id such as <code>granite_embedding_278m</code>) and <code>chunkingOptions</code> (the existing <code>ChunkerOptions</code> used by the <code>/chunk</code> endpoint), mutually exclusive, configuring the chunker. With a presigned target, the chunks file comes back as a <code>chunks</code> artifact on a <code>DocumentArtifactItem</code>, which required adding <code>ArtifactType.CHUNKS</code>. With a target that produces a ZIP archive (a <code>ZipTarget</code>, or multiple source documents with an <code>InBodyTarget</code>), the chunks come back as a <code>*.chunks.jsonl</code> file alongside the other per-document output files inside the archive. Docling Serve silently omits chunk output when <code>chunks</code> is requested together with a single-document in-body target, so this option has no effect in that one case.</li>

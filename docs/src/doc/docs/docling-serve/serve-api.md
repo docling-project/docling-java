@@ -181,7 +181,58 @@ Options (`ai.docling.serve.api.convert.request.options.ConvertDocumentOptions`) 
 - Pipelines and page ranges (e.g., `pipeline`, `pageRange`)
 - Timeouts and error behavior (e.g., `documentTimeout`, `abortOnError`)
 - Enrichments (code/formula/picture), image handling, scaling, page break placeholder
+- Chart extraction (e.g., `doChartExtraction`)
+- Full-page images and compact markdown tables (e.g., `includePageImages`, `mdCompactTables`)
+- Per-stage presets and custom configurations (see below)
 - VLM pipeline hints
+
+#### Per-stage presets and custom configurations
+
+Each pipeline stage can be tuned either by naming a server-side *preset* or by supplying a *custom
+configuration*. The two are mutually exclusive per stage — setting both makes Docling Serve reject
+the request.
+
+| Stage | Preset | Custom configuration |
+|---|---|---|
+| Layout | `layoutPreset` | `layoutCustomConfig` |
+| OCR | `ocrPreset` | `ocrCustomConfig` |
+| Table structure | `tableStructurePreset` | `tableStructureCustomConfig` |
+| Picture description | `pictureDescriptionPreset` | `pictureDescriptionCustomConfig` |
+| Picture classification | `pictureClassificationPreset` | `pictureClassificationCustomConfig` |
+| Code & formula | `codeFormulaPreset` | `codeFormulaCustomConfig` |
+| Chart extraction | `chartExtractionPreset` | `chartExtractionCustomConfig` |
+| VLM pipeline | `vlmPipelinePreset` | `vlmPipelineCustomConfig` |
+
+Presets are plain strings, because the available ids are determined by the Docling Serve deployment
+rather than by this library. `"default"` selects the deployment-controlled default for a stage and
+is the safest choice; `ocrPreset` additionally accepts engine ids such as `"easyocr"`.
+
+!!! warning
+    Not every id in the server's OpenAPI `examples` is registered in every Docling Serve build. On
+    `v1.35.0`, for instance, `layoutPreset("docling_layout_default")` and
+    `tableStructurePreset("tableformer_v2")` are rejected with `Unknown ... preset`, and
+    `ocrPreset("tesseract")` fails unless Tesseract is installed in the image. Prefer `"default"`
+    unless you know what the deployment registers.
+
+A custom configuration is a `Map<String, Object>` whose `kind` entry selects the implementation and
+overrides the preset. Builders accept either the whole map or one entry at a time:
+
+```java
+ConvertDocumentOptions options = ConvertDocumentOptions.builder()
+    .ocrPreset("easyocr")
+    .layoutCustomConfigEntry("kind", "docling_layout_default")
+    .layoutCustomConfigEntry("keep_empty_clusters", false)
+    .tableStructureCustomConfig(Map.of("kind", "docling_tableformer", "mode", "fast"))
+    .build();
+```
+
+!!! note
+    The preset and custom-config options supersede `ocrEngine`, `pictureDescriptionLocal`,
+    `pictureDescriptionApi` and the `vlmPipelineModel*` options, which Docling Serve marks as
+    deprecated. These are annotated `@Deprecated` in `docling-java` too, so using one produces a
+    compiler warning. They are not marked for removal: when they go depends on Docling Serve, not
+    on this library. A deprecated option cannot be combined with the preset or custom config for
+    the same stage.
 
 Explore the `options` package for the full list of knobs you can turn.
 

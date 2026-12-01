@@ -21,7 +21,11 @@ import ai.docling.serve.api.serialization.Jackson3DurationSerializer;
  * Configuration options for picture description API integration.
  * This class encapsulates settings for making API calls to describe pictures,
  * including URL, headers, parameters, timeout, concurrency, and custom prompts.
+ *
+ * @deprecated Only used by the deprecated {@code ConvertDocumentOptions.pictureDescriptionApi} option. Use
+ *             {@code ConvertDocumentOptions.pictureDescriptionPreset} or {@code ConvertDocumentOptions.pictureDescriptionCustomConfig} instead.
  */
+@Deprecated(since = "0.7.3")
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @lombok.extern.jackson.Jacksonized
 @lombok.Builder(toBuilder = true)

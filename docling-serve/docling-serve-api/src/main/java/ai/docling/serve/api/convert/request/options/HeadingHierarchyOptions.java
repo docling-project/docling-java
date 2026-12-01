@@ -45,8 +45,7 @@ public class HeadingHierarchyOptions {
 
   /**
    * Fall back to the heading's visual style (font size, weight, slant, letter case) when
-   * neither bookmarks nor numbering provide a level. Requires {@code generate_parsed_pages=True}
-   * in the pipeline options.
+   * neither bookmarks nor numbering provide a level.
    *
    * @param useStyle true to use visual style, or null for the default (true)
    * @return the use-style flag

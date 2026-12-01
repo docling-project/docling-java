@@ -21,6 +21,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * - {@code numDocs}: The total number of documents associated with the task.
  * - {@code numProcessed}: The number of documents that have been processed.
  * - {@code numSucceeded}: The number of documents that were successfully processed.
+ * - {@code numPartiallySucceeded}: The number of documents that were partially processed successfully.
  * - {@code numFailed}: The number of documents that failed processing.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -57,6 +58,15 @@ public class TaskStatusMetadata {
   private Long numSucceeded;
 
   /**
+   * Number of documents that were partially processed successfully.
+   *
+   * @param numPartiallySucceeded the number of partially successful documents
+   * @return the number of partially successful documents
+   */
+  @JsonProperty("num_partially_succeeded")
+  private Long numPartiallySucceeded;
+
+  /**
    * Number of documents that failed.
    *
    * @param numFailed the number of failed documents
@@ -74,6 +84,7 @@ public class TaskStatusMetadata {
    * <li>{@code numDocs(Long)} - Set the total number of documents</li>
    * <li>{@code numProcessed(Long)} - Set the number of processed documents</li>
    * <li>{@code numSucceeded(Long)} - Set the number of successful documents</li>
+   * <li>{@code numPartiallySucceeded(Long)} - Set the number of partially successful documents</li>
    * <li>{@code numFailed(Long)} - Set the number of failed documents</li>
    * </ul>
    */

@@ -81,7 +81,10 @@ public class DoclingServeJackson2Client extends DoclingServeClient {
   public static final class Builder extends DoclingServeClientBuilder<DoclingServeJackson2Client, Builder> {
     private JsonMapper.Builder jsonMapperBuilder = JsonMapper.builder()
         // This is the default in Jackson 3 whereas it needs to be set explicitly in Jackson 2.
-        .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+        // Lets enums with a @JsonEnumDefaultValue constant (e.g. FailureCategory.UNKNOWN) absorb
+        // values added upstream after this library's enum was last updated, instead of failing.
+        .configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE, true);
 
     private Builder() {
     }

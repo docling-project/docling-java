@@ -746,7 +746,8 @@ abstract class AbstractDoclingServeClientTests {
           "num_failed": 1
         }
         """;
-    private static final String TASK_META_STRING = "TaskStatusMetadata(numDocs=1, numProcessed=1, numSucceeded=0, numFailed=1)";
+    private static final String TASK_META_STRING =
+        "TaskStatusMetadata(numDocs=1, numProcessed=1, numSucceeded=0, numPartiallySucceeded=null, numFailed=1)";
 
     @AfterEach
     void resetStubs() {

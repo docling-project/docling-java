@@ -725,6 +725,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Requests: ConvertDocumentRequest">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#per-stage-presets-and-custom-configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      Per-stage presets and custom configurations
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -1584,6 +1599,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Requests: ConvertDocumentRequest">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#per-stage-presets-and-custom-configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      Per-stage presets and custom configurations
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2369,7 +2399,131 @@ provided by the <code>docling-serve-client</code> module.</p>
 - Pipelines and page ranges (e.g., <code>pipeline</code>, <code>pageRange</code>)
 - Timeouts and error behavior (e.g., <code>documentTimeout</code>, <code>abortOnError</code>)
 - Enrichments (code/formula/picture), image handling, scaling, page break placeholder
+- Chart extraction (e.g., <code>doChartExtraction</code>)
+- Full-page images and compact markdown tables (e.g., <code>includePageImages</code>, <code>mdCompactTables</code>)
+- Per-stage presets and custom configurations (see below)
 - VLM pipeline hints</p>
+<h4 id="per-stage-presets-and-custom-configurations">Per-stage presets and custom configurations<a class="headerlink" href="#per-stage-presets-and-custom-configurations" title="Permanent link">#</a></h4>
+<p>Each pipeline stage can be tuned either by naming a server-side <em>preset</em> or by supplying a <em>custom
+configuration</em>. The two are mutually exclusive per stage — setting both makes Docling Serve reject
+the request.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Preset</th>
+<th>Custom configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Layout</td>
+<td><code>layoutPreset</code></td>
+<td><code>layoutCustomConfig</code></td>
+</tr>
+<tr>
+<td>OCR</td>
+<td><code>ocrPreset</code></td>
+<td><code>ocrCustomConfig</code></td>
+</tr>
+<tr>
+<td>Table structure</td>
+<td><code>tableStructurePreset</code></td>
+<td><code>tableStructureCustomConfig</code></td>
+</tr>
+<tr>
+<td>Picture description</td>
+<td><code>pictureDescriptionPreset</code></td>
+<td><code>pictureDescriptionCustomConfig</code></td>
+</tr>
+<tr>
+<td>Picture classification</td>
+<td><code>pictureClassificationPreset</code></td>
+<td><code>pictureClassificationCustomConfig</code></td>
+</tr>
+<tr>
+<td>Code &amp; formula</td>
+<td><code>codeFormulaPreset</code></td>
+<td><code>codeFormulaCustomConfig</code></td>
+</tr>
+<tr>
+<td>Chart extraction</td>
+<td><code>chartExtractionPreset</code></td>
+<td><code>chartExtractionCustomConfig</code></td>
+</tr>
+<tr>
+<td>VLM pipeline</td>
+<td><code>vlmPipelinePreset</code></td>
+<td><code>vlmPipelineCustomConfig</code></td>
+</tr>
+</tbody>
+</table>
+<p>Presets are plain strings, because the available ids are determined by the Docling Serve deployment
+rather than by this library. <code>"default"</code> selects the deployment-controlled default for a stage,
+where the deployment registers one, and is usually the safest choice; <code>ocrPreset</code> additionally
+accepts engine ids such as <code>"easyocr"</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Not every id in the server's OpenAPI <code>examples</code> is registered in every Docling Serve build, and
+that includes <code>"default"</code> — it is not guaranteed for every stage. On <code>v1.35.0</code>, for instance,
+<code>layoutPreset("docling_layout_default")</code>, <code>tableStructurePreset("tableformer_v2")</code> and
+<code>codeFormulaPreset("default")</code> are rejected with <code>Unknown ... preset</code>, and
+<code>ocrPreset("tesseract")</code> fails unless Tesseract is installed in the image. Check what your
+deployment registers before relying on any particular id.</p>
+</div>
+<p>A custom configuration is a <code>Map&lt;String, Object&gt;</code> and is an alternative to the stage's preset, not a
+modifier applied on top of one. Its schema is stage-specific, and the eight stages split into two
+groups:</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Stages</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kind-selected</td>
+<td>Layout, OCR, table structure, picture classification</td>
+<td>A <code>kind</code> entry selects the implementation, and the remaining entries are that implementation's own settings</td>
+</tr>
+<tr>
+<td>VLM-backed</td>
+<td>Picture description, code &amp; formula, chart extraction, VLM pipeline</td>
+<td><code>model_spec</code> and <code>engine_options</code> entries, plus any stage-specific flags — no <code>kind</code></td>
+</tr>
+</tbody>
+</table>
+<p>Builders accept either the whole map or one entry at a time:</p>
+<div class="highlight"><pre><span></span><code><span class="n">ConvertDocumentOptions</span><span class="w"> </span><span class="n">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ConvertDocumentOptions</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">ocrPreset</span><span class="p">(</span><span class="s">&quot;easyocr&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">layoutCustomConfigEntry</span><span class="p">(</span><span class="s">&quot;kind&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;docling_layout_default&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">layoutCustomConfigEntry</span><span class="p">(</span><span class="s">&quot;keep_empty_clusters&quot;</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">tableStructureCustomConfig</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;kind&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;docling_tableformer&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;mode&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;fast&quot;</span><span class="p">))</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+</code></pre></div>
+<p>A VLM-backed stage takes the model and the engine instead:</p>
+<div class="highlight"><pre><span></span><code><span class="n">ConvertDocumentOptions</span><span class="w"> </span><span class="n">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ConvertDocumentOptions</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">doChartExtraction</span><span class="p">(</span><span class="kc">true</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">chartExtractionCustomConfigEntry</span><span class="p">(</span><span class="s">&quot;model_spec&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">        </span><span class="s">&quot;name&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Granite-Vision-4.1-4B&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s">&quot;default_repo_id&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;ibm-granite/granite-vision-4.1-4b&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s">&quot;prompt&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;&lt;chart2csv&gt;&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s">&quot;response_format&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;plain text&quot;</span><span class="p">))</span>
+<span class="w">    </span><span class="p">.</span><span class="na">chartExtractionCustomConfigEntry</span><span class="p">(</span><span class="s">&quot;engine_options&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">&quot;engine_type&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;api_lmstudio&quot;</span><span class="p">))</span>
+<span class="w">    </span><span class="p">.</span><span class="na">chartExtractionCustomConfigEntry</span><span class="p">(</span><span class="s">&quot;chart2csv&quot;</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The preset and custom-config options supersede <code>ocrEngine</code>, <code>pictureDescriptionLocal</code>,
+<code>pictureDescriptionApi</code> and the <code>vlmPipelineModel*</code> options, which Docling Serve marks as
+deprecated. These are annotated <code>@Deprecated</code> in <code>docling-java</code> too, so using one produces a
+compiler warning. They are not marked for removal: when they go depends on Docling Serve, not
+on this library. A deprecated option cannot be combined with the preset or custom config for
+the same stage.</p>
+</div>
 <p>Explore the <code>options</code> package for the full list of knobs you can turn.</p>
 <h3 id="responses-inbodyconvertdocumentresponse-presignedurlconvertdocumentresponse-presignedurlconvertresponse-ziparchiveconvertdocumentresponse-and-documentresponse">Responses: <code>InBodyConvertDocumentResponse</code>, <code>PreSignedUrlConvertDocumentResponse</code>, <code>PreSignedUrlConvertResponse</code>, <code>ZipArchiveConvertDocumentResponse</code>, and <code>DocumentResponse</code><a class="headerlink" href="#responses-inbodyconvertdocumentresponse-presignedurlconvertdocumentresponse-presignedurlconvertresponse-ziparchiveconvertdocumentresponse-and-documentresponse" title="Permanent link">#</a></h3>
 <ul>

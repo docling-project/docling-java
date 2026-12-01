@@ -49,10 +49,13 @@ public class ErrorItem {
   /**
    * Semantic category of the error, for filtering.
    *
-   * @param category the error category
-   * @return the error category
+   * <p>Absent from responses produced by Docling Serve versions predating this field.
+   *
+   * @param category the error category, or null if not reported
+   * @return the error category, or null if not reported
    */
   @JsonProperty("category")
+  @Nullable
   private FailureCategory category;
 
   /**

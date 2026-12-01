@@ -2465,11 +2465,11 @@ accepts engine ids such as <code>"easyocr"</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Not every id in the server's OpenAPI <code>examples</code> is registered in every Docling Serve build, and
-that includes <code>"default"</code> — it is not guaranteed for every stage. On <code>v1.35.0</code>, for instance,
-<code>layoutPreset("docling_layout_default")</code>, <code>tableStructurePreset("tableformer_v2")</code> and
-<code>codeFormulaPreset("default")</code> are rejected with <code>Unknown ... preset</code>, and
-<code>ocrPreset("tesseract")</code> fails unless Tesseract is installed in the image. Check what your
-deployment registers before relying on any particular id.</p>
+that includes <code>"default"</code> — it is not guaranteed for every stage. On <code>v1.41.0</code>, for instance,
+<code>layoutPreset("docling_layout_default")</code> is rejected with <code>Unknown layout preset</code>, and
+<code>tableStructurePreset("tableformer_v2")</code> fails because its model weights are not bundled in the
+image. <code>ocrPreset("tesseract")</code> fails unless Tesseract has the requested OCR language installed.
+Check what your deployment registers before relying on any particular id.</p>
 </div>
 <p>A custom configuration is a <code>Map&lt;String, Object&gt;</code> and is an alternative to the stage's preset, not a
 modifier applied on top of one. Its schema is stage-specific, and the eight stages split into two

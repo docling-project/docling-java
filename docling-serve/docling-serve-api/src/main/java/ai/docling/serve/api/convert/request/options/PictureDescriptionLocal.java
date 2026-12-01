@@ -12,7 +12,11 @@ import com.fasterxml.jackson.annotation.Nulls;
 /**
  * Configuration for local picture description generation.
  * This class contains settings for generating descriptions of pictures using a local model.
+ *
+ * @deprecated Only used by the deprecated {@code ConvertDocumentOptions.pictureDescriptionLocal} option. Use
+ *             {@code ConvertDocumentOptions.pictureDescriptionPreset} or {@code ConvertDocumentOptions.pictureDescriptionCustomConfig} instead.
  */
+@Deprecated(since = "0.7.3")
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @lombok.extern.jackson.Jacksonized
 @lombok.Builder(toBuilder = true)

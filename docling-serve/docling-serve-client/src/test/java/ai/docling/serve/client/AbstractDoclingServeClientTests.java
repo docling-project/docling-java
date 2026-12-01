@@ -1490,16 +1490,16 @@ abstract class AbstractDoclingServeClientTests {
       assertThat(headers).isNotEmpty();
 
       // Verify that numbering-based hierarchy was applied (all headings at level 1 would be a
-      // failure — this PDF has sections like "3.1 PDFbackends" that should be below "3")
+      // failure — this PDF has sections like "3.1 PDF backends" that should be below "3")
       assertThat(headers.stream().allMatch(h -> (h.getLevel() != null)))
           .as("All section headers should have a level assigned")
           .isTrue();
       assertThat(headers.stream().map(SectionHeaderItem::getLevel).distinct().count())
           .as("Multiple heading levels should be present after hierarchy inference")
           .isGreaterThan(1);
-      // There should be at least one level-2 header (e.g. "3.1 PDFbackends")
+      // There should be at least one level-2 header (e.g. "3.1 PDF backends")
       assertThat(headers)
-          .anyMatch(h -> "3.1 PDFbackends".equals(h.getText()) && (h.getLevel() >= 2));
+          .anyMatch(h -> "3.1 PDF backends".equals(h.getText()) && (h.getLevel() >= 2));
     }
 
     @Test
@@ -1753,7 +1753,7 @@ abstract class AbstractDoclingServeClientTests {
       assertThat(response).isNotNull();
       assertThat(response.getResponseType().equals(ResponseType.ZIP_ARCHIVE)).isTrue();
       assertThat(response).isInstanceOf(ZipArchiveConvertDocumentResponse.class);
-      assertThat(((ZipArchiveConvertDocumentResponse) response).getFileName()).isEqualTo("converted_docs.zip");
+      assertThat(((ZipArchiveConvertDocumentResponse) response).getFileName()).isEqualTo("2408.09869.zip");
       assertThat(((ZipArchiveConvertDocumentResponse) response).getInputStream()).isNotNull();
       assertZipArchiveEntries(((ZipArchiveConvertDocumentResponse) response).getInputStream(), Set.of("2408.09869.md"));
     }
@@ -1780,7 +1780,7 @@ abstract class AbstractDoclingServeClientTests {
       assertThat(response).isNotNull();
       assertThat(response.getResponseType().equals(ResponseType.ZIP_ARCHIVE)).isTrue();
       assertThat(response).isInstanceOf(ZipArchiveConvertDocumentResponse.class);
-      assertThat(((ZipArchiveConvertDocumentResponse) response).getFileName()).isEqualTo("converted_docs.zip");
+      assertThat(((ZipArchiveConvertDocumentResponse) response).getFileName()).isEqualTo("2408.09869.zip");
       assertThat(((ZipArchiveConvertDocumentResponse) response).getInputStream()).isNotNull();
       assertZipArchiveEntries(((ZipArchiveConvertDocumentResponse) response).getInputStream(), Set
           .of("2408.09869.md", "artifacts/", FIRST_IMAGE_ARTIFACT_ENTRY));

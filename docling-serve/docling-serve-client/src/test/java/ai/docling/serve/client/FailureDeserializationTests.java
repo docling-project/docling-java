@@ -2,11 +2,10 @@ package ai.docling.serve.client;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.net.URI;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
-
-import com.fasterxml.jackson.databind.DeserializationFeature;
 
 import ai.docling.serve.api.task.response.FailureCategory;
 import ai.docling.serve.api.task.response.FailurePhase;
@@ -15,10 +14,11 @@ import ai.docling.serve.api.task.response.TaskStatusPollResponse;
 
 /**
  * Verifies that {@link TaskStatusPollResponse#getFailure()}, {@link FailureCategory} and
- * {@link FailurePhase} deserialize correctly with both Jackson 2 and Jackson 3, including
- * unrecognized enum values falling back to {@code UNKNOWN} rather than failing deserialization
- * when the default mapper configuration used by {@link DoclingServeJackson2Client} and
- * {@link DoclingServeJackson3Client} is applied.
+ * {@link FailurePhase} deserialize correctly.
+ *
+ * <p>Every case runs through a default-built {@link DoclingServeJackson2Client} and
+ * {@link DoclingServeJackson3Client} rather than a mapper configured by the test, so that
+ * dropping the unknown-enum fallback from either client's default mapper fails these tests.
  */
 class FailureDeserializationTests {
   private static final String TASK_STATUS_WITH_FAILURE_JSON = """
@@ -36,52 +36,49 @@ class FailureDeserializationTests {
       }
       """;
 
-  private final com.fasterxml.jackson.databind.json.JsonMapper jackson2Mapper = com.fasterxml.jackson.databind.json.JsonMapper.builder()
-      .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-      .configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE, true)
+  private final DoclingServeJackson2Client jackson2Client = DoclingServeJackson2Client.builder()
+      .baseUrl(URI.create("http://localhost"))
       .build();
 
-  private final tools.jackson.databind.json.JsonMapper jackson3Mapper = tools.jackson.databind.json.JsonMapper.builder()
-      .enable(tools.jackson.databind.cfg.EnumFeature.READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE)
+  private final DoclingServeJackson3Client jackson3Client = DoclingServeJackson3Client.builder()
+      .baseUrl(URI.create("http://localhost"))
       .build();
 
   @Test
-  void jackson2DeserializesKnownFailureValues() throws Exception {
-    var json = TASK_STATUS_WITH_FAILURE_JSON.formatted("source_unavailable", "source_enumeration");
+  void jackson2DeserializesKnownFailureValues() {
+    var failure = readFailure(this.jackson2Client, "source_unavailable", "source_enumeration");
 
-    var response = this.jackson2Mapper.readValue(json, TaskStatusPollResponse.class);
-
-    assertFailure(response.getFailure(), FailureCategory.SOURCE_UNAVAILABLE, FailurePhase.SOURCE_ENUMERATION);
+    assertFailure(failure, FailureCategory.SOURCE_UNAVAILABLE, FailurePhase.SOURCE_ENUMERATION);
   }
 
   @Test
-  void jackson2DeserializesUnrecognizedFailureValuesAsUnknown() throws Exception {
-    var json = TASK_STATUS_WITH_FAILURE_JSON.formatted("a_future_category", "a_future_phase");
+  void jackson2DeserializesUnrecognizedFailureValuesAsUnknown() {
+    var failure = readFailure(this.jackson2Client, "a_future_category", "a_future_phase");
 
-    var response = this.jackson2Mapper.readValue(json, TaskStatusPollResponse.class);
-
-    assertFailure(response.getFailure(), FailureCategory.UNKNOWN, FailurePhase.UNKNOWN);
+    assertFailure(failure, FailureCategory.UNKNOWN, FailurePhase.UNKNOWN);
   }
 
   @Test
   void jackson3DeserializesKnownFailureValues() {
-    var json = TASK_STATUS_WITH_FAILURE_JSON.formatted("source_unavailable", "source_enumeration");
+    var failure = readFailure(this.jackson3Client, "source_unavailable", "source_enumeration");
 
-    var response = this.jackson3Mapper.readValue(json, TaskStatusPollResponse.class);
-
-    assertFailure(response.getFailure(), FailureCategory.SOURCE_UNAVAILABLE, FailurePhase.SOURCE_ENUMERATION);
+    assertFailure(failure, FailureCategory.SOURCE_UNAVAILABLE, FailurePhase.SOURCE_ENUMERATION);
   }
 
   @Test
   void jackson3DeserializesUnrecognizedFailureValuesAsUnknown() {
-    var json = TASK_STATUS_WITH_FAILURE_JSON.formatted("a_future_category", "a_future_phase");
+    var failure = readFailure(this.jackson3Client, "a_future_category", "a_future_phase");
 
-    var response = this.jackson3Mapper.readValue(json, TaskStatusPollResponse.class);
+    assertFailure(failure, FailureCategory.UNKNOWN, FailurePhase.UNKNOWN);
+  }
 
-    assertFailure(response.getFailure(), FailureCategory.UNKNOWN, FailurePhase.UNKNOWN);
+  private static TaskFailureInfo readFailure(DoclingServeClient client, String category, String phase) {
+    var json = TASK_STATUS_WITH_FAILURE_JSON.formatted(category, phase);
+    return client.readValue(json, TaskStatusPollResponse.class).getFailure();
   }
 
   private static void assertFailure(TaskFailureInfo failure, FailureCategory category, FailurePhase phase) {
+    assertThat(failure).isNotNull();
     assertThat(failure.getCategory()).isEqualTo(category);
     assertThat(failure.getPhase()).isEqualTo(phase);
     assertThat(failure.getMessage()).isEqualTo("Source document could not be reached.");

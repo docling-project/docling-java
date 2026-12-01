@@ -11,6 +11,9 @@ import org.junit.jupiter.api.Test;
 
 import ai.docling.core.DoclingDocument;
 import ai.docling.core.DoclingDocument.TitleItem;
+import ai.docling.serve.api.chunk.response.Chunk;
+import ai.docling.serve.api.chunk.response.Document;
+import ai.docling.serve.api.chunk.response.ExportDocumentResponse;
 
 /**
  * Unit tests for {@link ConvertDocumentResponse}.
@@ -32,15 +35,14 @@ class ConvertDocumentResponseTests {
         .build();
 
     List<ErrorItem> errors = List.of(
-        ErrorItem.builder().componentType("parser").errorMessage("Parse error").moduleName("pdf_module").build(),
-        ErrorItem.builder().componentType("converter").errorMessage("Conversion warning").moduleName("html_module").build()
+        ErrorItem.builder().componentType("parser").errorMessage("Parse error").moduleName("pdf_module").build(), ErrorItem.builder().componentType("converter")
+            .errorMessage("Conversion warning").moduleName("html_module").build()
     );
 
     Double processingTime = 1.5;
     String status = "success";
     Map<String, Object> timings = Map.of(
-        "parse_time", 0.8,
-        "convert_time", 0.7
+        "parse_time", 0.8, "convert_time", 0.7
     );
 
     InBodyConvertDocumentResponse response = InBodyConvertDocumentResponse.builder()
@@ -135,6 +137,46 @@ class ConvertDocumentResponseTests {
     assertThat(response.getDocuments().get(0).getArtifacts()).hasSize(1);
     assertThat(response.getDocuments().get(0).getArtifacts().get(0).getArtifactType()).isEqualTo(ArtifactType.JSON);
     assertThat(response.getResponseType()).isEqualTo(ResponseType.PRE_SIGNED_URL_RESPONSE);
+  }
+
+  @Test
+  void createChunkedConvertDocumentResponseWithNullFields() {
+    ChunkedConvertDocumentResponse response = ChunkedConvertDocumentResponse.builder().build();
+
+    assertThat(response.getChunks()).isNotNull().isEmpty();
+    assertThat(response.getDocuments()).isNotNull().isEmpty();
+    assertThat(response.getProcessingTime()).isNull();
+    assertThat(response.getResponseType()).isEqualTo(ResponseType.CHUNKED);
+  }
+
+  @Test
+  void createChunkedConvertDocumentResponseWithAllFields() {
+    ExportDocumentResponse content = ExportDocumentResponse.builder()
+        .filename("example.pdf")
+        .markdownContent("# Example")
+        .build();
+    Document document = Document.builder()
+        .kind("ExportResult")
+        .content(content)
+        .status("success")
+        .build();
+    Chunk chunk = Chunk.builder()
+        .filename("example.pdf")
+        .chunkIndex(0)
+        .text("Example chunk text")
+        .numTokens(42)
+        .build();
+
+    ChunkedConvertDocumentResponse response = ChunkedConvertDocumentResponse.builder()
+        .processingTime(1.23)
+        .document(document)
+        .chunk(chunk)
+        .build();
+
+    assertThat(response.getProcessingTime()).isEqualTo(1.23);
+    assertThat(response.getDocuments()).containsExactly(document);
+    assertThat(response.getChunks()).containsExactly(chunk);
+    assertThat(response.getResponseType()).isEqualTo(ResponseType.CHUNKED);
   }
 
   @Test

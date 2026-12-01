@@ -99,6 +99,7 @@ import ai.docling.serve.api.convert.request.target.PutTarget;
 import ai.docling.serve.api.convert.request.target.S3Target;
 import ai.docling.serve.api.convert.request.target.ZipTarget;
 import ai.docling.serve.api.convert.response.ArtifactType;
+import ai.docling.serve.api.convert.response.ChunkedConvertDocumentResponse;
 import ai.docling.serve.api.convert.response.ConversionStatus;
 import ai.docling.serve.api.convert.response.ConvertDocumentResponse;
 import ai.docling.serve.api.convert.response.InBodyConvertDocumentResponse;
@@ -1458,6 +1459,79 @@ abstract class AbstractDoclingServeClientTests {
                   matchingJsonPath("$.target.kind", equalTo("presigned_url"))
                       .and(matchingJsonPath("$.sources[0].kind", equalTo("http")))
                       .and(matchingJsonPath("$.sources[1].kind", equalTo("http")))
+              )
+      );
+    }
+
+    @Test
+    void shouldConvertSourceWithInBodyTargetAndChunkingSuccessfully() {
+      var request = ConvertDocumentRequest.builder()
+          .source(HttpSource.builder().url(URI.create("https://arxiv.org/pdf/2408.09869")).build())
+          .options(
+              ConvertDocumentOptions.builder()
+                  .toFormat(OutputFormat.CHUNKS)
+                  .chunkingPreset("hybrid")
+                  .build()
+          )
+          .build();
+
+      var wireMockServer = getWiremockServer();
+
+      wireMockServer.stubFor(
+          post("/v1/convert/source")
+              .withRequestBody(equalToJson(writeValueAsString(request)))
+              .withHeader("Content-Type", equalTo("application/json"))
+              .withHeader("Accept", equalTo("application/json"))
+              .willReturn(okJson("""
+                     {
+                       "processing_time": 2.31,
+                       "documents": [
+                         {
+                           "kind": "ExportResult",
+                           "status": "success",
+                           "content": {
+                             "filename": "2408.09869"
+                           }
+                         }
+                       ],
+                       "chunks": [
+                         {
+                           "filename": "2408.09869",
+                           "chunk_index": 0,
+                           "text": "Example chunk text",
+                           "num_tokens": 42
+                         }
+                       ]
+                     }
+                  """))
+      );
+
+      var response = getDoclingClient(false, true).convertSource(request);
+      assertThat(response).isNotNull();
+      assertThat(response.getResponseType()).isEqualTo(ResponseType.CHUNKED);
+      assertThat(response).isInstanceOf(ChunkedConvertDocumentResponse.class);
+
+      var chunkedResponse = (ChunkedConvertDocumentResponse) response;
+      assertThat(chunkedResponse.getProcessingTime()).isEqualTo(2.31);
+
+      assertThat(chunkedResponse.getDocuments()).hasSize(1);
+      var document = chunkedResponse.getDocuments().get(0);
+      assertThat(document.getKind()).isEqualTo("ExportResult");
+      assertThat(document.getStatus()).isEqualTo("success");
+      assertThat(document.getContent().getFilename()).isEqualTo("2408.09869");
+
+      assertThat(chunkedResponse.getChunks()).hasSize(1);
+      var chunk = chunkedResponse.getChunks().get(0);
+      assertThat(chunk.getFilename()).isEqualTo("2408.09869");
+      assertThat(chunk.getChunkIndex()).isZero();
+      assertThat(chunk.getText()).isEqualTo("Example chunk text");
+      assertThat(chunk.getNumTokens()).isEqualTo(42);
+
+      wireMockServer.verify(
+          postRequestedFor(urlPathEqualTo("/v1/convert/source"))
+              .withRequestBody(
+                  matchingJsonPath("$.options.to_formats[0]", equalTo("chunks"))
+                      .and(matchingJsonPath("$.options.chunking_preset", equalTo("hybrid")))
               )
       );
     }

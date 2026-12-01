@@ -10,6 +10,8 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import ai.docling.serve.api.chunk.request.options.HybridChunkerOptions;
+
 /**
  * Unit tests for {@link ConvertDocumentOptions}.
  */
@@ -182,6 +184,61 @@ class ConvertDocumentOptionsTests {
         .extracting(
             ConvertDocumentOptions::getOcrPreset, ConvertDocumentOptions::getLayoutCustomConfig, ConvertDocumentOptions::getDoChartExtraction, ConvertDocumentOptions::getIncludePageImages, ConvertDocumentOptions::getMdCompactTables)
         .containsExactly("easyocr", Map.of("kind", "docling_layout_default"), true, true, true);
+  }
+
+  @Test
+  void convertDocumentOptionsWithChunkingPreset() {
+    var options = ConvertDocumentOptions.builder()
+        .toFormat(OutputFormat.CHUNKS)
+        .chunkingPreset("hybrid")
+        .build();
+
+    assertThat(options)
+        .extracting(ConvertDocumentOptions::getChunkingPreset, ConvertDocumentOptions::getChunkingOptions)
+        .containsExactly("hybrid", null);
+    assertThat(options.getToFormats()).containsExactly(OutputFormat.CHUNKS);
+  }
+
+  @Test
+  void convertDocumentOptionsWithChunkingOptions() {
+    var chunkerOptions = HybridChunkerOptions.builder()
+        .useMarkdownTables(true)
+        .maxTokens(512)
+        .build();
+
+    var options = ConvertDocumentOptions.builder()
+        .toFormat(OutputFormat.CHUNKS)
+        .chunkingOptions(chunkerOptions)
+        .build();
+
+    assertThat(options)
+        .extracting(ConvertDocumentOptions::getChunkingPreset, ConvertDocumentOptions::getChunkingOptions)
+        .containsExactly(null, chunkerOptions);
+  }
+
+  @Test
+  void convertDocumentOptionsChunkingDefaultsToNull() {
+    var options = ConvertDocumentOptions.builder().build();
+
+    assertThat(options)
+        .extracting(ConvertDocumentOptions::getChunkingPreset, ConvertDocumentOptions::getChunkingOptions)
+        .containsOnlyNulls();
+  }
+
+  @Test
+  void convertDocumentOptionsToBuilderKeepsChunkingOptions() {
+    var chunkerOptions = HybridChunkerOptions.builder().maxTokens(256).build();
+
+    var original = ConvertDocumentOptions.builder()
+        .toFormat(OutputFormat.CHUNKS)
+        .chunkingOptions(chunkerOptions)
+        .build();
+
+    var rebuilt = original.toBuilder().build();
+
+    assertThat(rebuilt)
+        .extracting(ConvertDocumentOptions::getChunkingPreset, ConvertDocumentOptions::getChunkingOptions)
+        .containsExactly(null, chunkerOptions);
   }
 
   @Test

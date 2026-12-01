@@ -57,4 +57,10 @@ class ArtifactRefTests {
     ArtifactRef roundtripped = FULL_REF.toBuilder().build();
     assertThat(roundtripped).usingRecursiveComparison().isEqualTo(FULL_REF);
   }
+
+  @Test
+  void supportsChunksArtifactType() {
+    ArtifactRef ref = FULL_REF.toBuilder().artifactType(ArtifactType.CHUNKS).build();
+    assertThat(ref.getArtifactType()).isEqualTo(ArtifactType.CHUNKS);
+  }
 }

@@ -14,6 +14,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
+import ai.docling.serve.api.chunk.request.options.ChunkerOptions;
 import ai.docling.serve.api.serialization.DurationSerializationFormat;
 import ai.docling.serve.api.serialization.Jackson2DurationSerializer;
 import ai.docling.serve.api.serialization.Jackson3DurationSerializer;
@@ -428,6 +429,22 @@ public class ConvertDocumentOptions {
   @JsonSetter(nulls = Nulls.AS_EMPTY)
   @lombok.Singular("vlmPipelineCustomConfigEntry")
   private Map<String, Object> vlmPipelineCustomConfig;
+
+  /**
+   * Preset id for the chunker, for example {@code hybrid} or {@code hierarchical}. Mutually exclusive with {@link #getChunkingOptions()}. Only takes effect when
+   * {@link #getToFormats()} includes {@link OutputFormat#CHUNKS}.
+   */
+  @JsonProperty("chunking_preset")
+  @Nullable
+  private String chunkingPreset;
+
+  /**
+   * Chunker configuration for convert-side chunking, performed in the same pass as the conversion. Mutually exclusive with {@link #getChunkingPreset()}. Only takes effect when
+   * {@link #getToFormats()} includes {@link OutputFormat#CHUNKS}.
+   */
+  @JsonProperty("chunking_options")
+  @Nullable
+  private ChunkerOptions chunkingOptions;
 
   /**
    * Whether heading hierarchy inference is enabled. Derived from {@link #getHeadingHierarchyOptions()}

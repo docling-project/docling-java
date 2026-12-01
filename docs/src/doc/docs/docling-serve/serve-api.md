@@ -217,11 +217,15 @@ accepts engine ids such as `"easyocr"`.
     deployment registers before relying on any particular id.
 
 A custom configuration is a `Map<String, Object>` and is an alternative to the stage's preset, not a
-modifier applied on top of one. Its schema is stage-specific: the model-backed stages (layout, OCR,
-table structure, picture description, picture classification, code & formula, chart extraction)
-select an implementation through a `kind` entry and take that implementation's own settings
-alongside it, while `vlmPipelineCustomConfig` instead requires `model_spec` and `engine_options`
-entries. Builders accept either the whole map or one entry at a time:
+modifier applied on top of one. Its schema is stage-specific, and the eight stages split into two
+groups:
+
+| Group | Stages | Shape |
+|---|---|---|
+| Kind-selected | Layout, OCR, table structure, picture classification | A `kind` entry selects the implementation, and the remaining entries are that implementation's own settings |
+| VLM-backed | Picture description, code & formula, chart extraction, VLM pipeline | `model_spec` and `engine_options` entries, plus any stage-specific flags — no `kind` |
+
+Builders accept either the whole map or one entry at a time:
 
 ```java
 ConvertDocumentOptions options = ConvertDocumentOptions.builder()
@@ -229,6 +233,21 @@ ConvertDocumentOptions options = ConvertDocumentOptions.builder()
     .layoutCustomConfigEntry("kind", "docling_layout_default")
     .layoutCustomConfigEntry("keep_empty_clusters", false)
     .tableStructureCustomConfig(Map.of("kind", "docling_tableformer", "mode", "fast"))
+    .build();
+```
+
+A VLM-backed stage takes the model and the engine instead:
+
+```java
+ConvertDocumentOptions options = ConvertDocumentOptions.builder()
+    .doChartExtraction(true)
+    .chartExtractionCustomConfigEntry("model_spec", Map.of(
+        "name", "Granite-Vision-4.1-4B",
+        "default_repo_id", "ibm-granite/granite-vision-4.1-4b",
+        "prompt", "<chart2csv>",
+        "response_format", "plain text"))
+    .chartExtractionCustomConfigEntry("engine_options", Map.of("engine_type", "api_lmstudio"))
+    .chartExtractionCustomConfigEntry("chart2csv", true)
     .build();
 ```
 

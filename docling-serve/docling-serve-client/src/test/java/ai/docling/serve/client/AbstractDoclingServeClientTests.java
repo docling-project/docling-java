@@ -1463,6 +1463,59 @@ abstract class AbstractDoclingServeClientTests {
     }
 
     @Test
+    void shouldConvertSourceWithInBodyTargetAndChunkingIgnoringChunks() {
+      // Docling Serve silently omits chunk output when "chunks" is requested alongside a
+      // single-document in-body target, returning a plain in-body document response instead.
+      var request = ConvertDocumentRequest.builder()
+          .source(HttpSource.builder().url(URI.create("https://arxiv.org/pdf/2408.09869")).build())
+          .options(
+              ConvertDocumentOptions.builder()
+                  .toFormat(OutputFormat.CHUNKS)
+                  .chunkingPreset("granite_embedding_278m")
+                  .build()
+          )
+          .build();
+
+      var wireMockServer = getWiremockServer();
+
+      wireMockServer.stubFor(
+          post("/v1/convert/source")
+              .withRequestBody(equalToJson(writeValueAsString(request)))
+              .withHeader("Content-Type", equalTo("application/json"))
+              .withHeader("Accept", equalTo("application/json"))
+              .willReturn(okJson("""
+                     {
+                       "document": {
+                         "filename": "2408.09869",
+                         "md_content": "# Example"
+                       },
+                       "status": "success",
+                       "processing_time": 2.31
+                     }
+                  """))
+      );
+
+      var response = getDoclingClient(false, true).convertSource(request);
+      assertThat(response).isNotNull();
+      assertThat(response.getResponseType()).isEqualTo(ResponseType.IN_BODY);
+      assertThat(response).isInstanceOf(InBodyConvertDocumentResponse.class);
+
+      var inBodyResponse = (InBodyConvertDocumentResponse) response;
+      assertThat(inBodyResponse.getProcessingTime()).isEqualTo(2.31);
+      assertThat(inBodyResponse.getStatus()).isEqualTo("success");
+      assertThat(inBodyResponse.getDocument().getFilename()).isEqualTo("2408.09869");
+      assertThat(inBodyResponse.getDocument().getMarkdownContent()).isEqualTo("# Example");
+
+      wireMockServer.verify(
+          postRequestedFor(urlPathEqualTo("/v1/convert/source"))
+              .withRequestBody(
+                  matchingJsonPath("$.options.to_formats[0]", equalTo("chunks"))
+                      .and(matchingJsonPath("$.options.chunking_preset", equalTo("granite_embedding_278m")))
+              )
+      );
+    }
+
+    @Test
     void shouldConvertSingleHttpSourceWithDefaultTargetSuccessfully() {
       var request = ConvertDocumentRequest.builder()
           .source(HttpSource.builder().url(URI.create("https://docs.arconia.io/arconia-cli/latest/development/dev/")).build())

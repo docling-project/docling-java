@@ -14,6 +14,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
+import ai.docling.serve.api.chunk.request.options.ChunkerOptions;
 import ai.docling.serve.api.serialization.DurationSerializationFormat;
 import ai.docling.serve.api.serialization.Jackson2DurationSerializer;
 import ai.docling.serve.api.serialization.Jackson3DurationSerializer;
@@ -428,6 +429,28 @@ public class ConvertDocumentOptions {
   @JsonSetter(nulls = Nulls.AS_EMPTY)
   @lombok.Singular("vlmPipelineCustomConfigEntry")
   private Map<String, Object> vlmPipelineCustomConfig;
+
+  /**
+   * Preset id for the chunker, for example {@code granite_embedding_278m}, registered by the Docling Serve deployment's chunker manager. This is a deployment-specific identifier,
+   * not the {@code chunker} discriminator used by {@link ai.docling.serve.api.chunk.request.options.ChunkerOptions} (e.g. {@code hybrid}/{@code hierarchical}). Mutually exclusive
+   * with {@link #getChunkingOptions()}. Only takes effect when {@link #getToFormats()} includes {@link OutputFormat#CHUNKS}, and only with a presigned target or a target that
+   * produces a ZIP archive (a {@link ai.docling.serve.api.convert.request.target.ZipTarget}, or multiple source documents with an
+   * {@link ai.docling.serve.api.convert.request.target.InBodyTarget}) — Docling Serve silently omits chunk output when chunking is requested with a single-document in-body
+   * target.
+   */
+  @JsonProperty("chunking_preset")
+  @Nullable
+  private String chunkingPreset;
+
+  /**
+   * Chunker configuration for convert-side chunking, performed in the same pass as the conversion. Mutually exclusive with {@link #getChunkingPreset()}. Only takes effect when
+   * {@link #getToFormats()} includes {@link OutputFormat#CHUNKS}, and only with a presigned target or a target that produces a ZIP archive (a
+   * {@link ai.docling.serve.api.convert.request.target.ZipTarget}, or multiple source documents with an {@link ai.docling.serve.api.convert.request.target.InBodyTarget}) —
+   * Docling Serve silently omits chunk output when chunking is requested with a single-document in-body target.
+   */
+  @JsonProperty("chunking_options")
+  @Nullable
+  private ChunkerOptions chunkingOptions;
 
   /**
    * Whether heading hierarchy inference is enabled. Derived from {@link #getHeadingHierarchyOptions()}

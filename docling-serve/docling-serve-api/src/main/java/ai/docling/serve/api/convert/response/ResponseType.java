@@ -9,16 +9,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * the converted document content is delivered to the client:
  *
  * <ul>
- *   <li>{@link #IN_BODY} - Content is embedded directly in the response body
- *       ({@link InBodyConvertDocumentResponse})</li>
- *   <li>{@link #ZIP_ARCHIVE} - Content is packaged and returned as a ZIP archive
- *       ({@link ZipArchiveConvertDocumentResponse})</li>
- *   <li>{@link #PRE_SIGNED_URL} - Content is uploaded to a client-supplied remote target and
- *   only aggregate processing statistics are returned.
- *       ({@link PreSignedUrlConvertDocumentResponse})</li>
- *   <li>{@link #PRE_SIGNED_URL_RESPONSE} - Each output artifact is uploaded to the server's
- *   configured object storage and returned as a time-limited presigned URL grouped by source document.
- *       ({@link PreSignedUrlConvertResponse})</li>
+ * <li>{@link #IN_BODY} - Content is embedded directly in the response body
+ * ({@link InBodyConvertDocumentResponse})</li>
+ * <li>{@link #ZIP_ARCHIVE} - Content is packaged and returned as a ZIP archive
+ * ({@link ZipArchiveConvertDocumentResponse})</li>
+ * <li>{@link #PRE_SIGNED_URL} - Content is uploaded to a client-supplied remote target and
+ * only aggregate processing statistics are returned.
+ * ({@link PreSignedUrlConvertDocumentResponse})</li>
+ * <li>{@link #PRE_SIGNED_URL_RESPONSE} - Each output artifact is uploaded to the server's
+ * configured object storage and returned as a time-limited presigned URL grouped by source document.
+ * ({@link PreSignedUrlConvertResponse})</li>
  * </ul>
  *
  * @see ConvertDocumentResponse
@@ -28,7 +28,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @see PreSignedUrlConvertResponse
  */
 public enum ResponseType {
-  
+
   /**
    * Represents response type - {@link InBodyConvertDocumentResponse}
    *

@@ -22,28 +22,29 @@ public class Jackson2ConvertDocumentResponseDeserializer extends JsonDeserialize
   public ConvertDocumentResponse deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
     var codec = p.getCodec();
     if (!(codec instanceof ObjectMapper mapper)) {
-      throw JsonMappingException.from(p,
-          "Expected ObjectMapper codec for ConvertDocumentResponse deserialization");
+      throw JsonMappingException.from(p, "Expected ObjectMapper codec for ConvertDocumentResponse deserialization");
     }
 
     JsonNode tree = mapper.readTree(p);
 
     if (!(tree instanceof ObjectNode node)) {
-      throw JsonMappingException.from(p,
-          "Expected a JSON object for ConvertDocumentResponse but got " + tree.getNodeType());
+      throw JsonMappingException.from(p, "Expected a JSON object for ConvertDocumentResponse but got " + tree.getNodeType());
     }
 
     if (node.has("documents")) {
       return mapper.treeToValue(node, PreSignedUrlConvertResponse.class);
-    } else if (node.has("document")) {
+    }
+    else if (node.has("document")) {
       return mapper.treeToValue(node, InBodyConvertDocumentResponse.class);
-    } else if (node.has("file_name")) {
+    }
+    else if (node.has("file_name")) {
       return mapper.treeToValue(node, ZipArchiveConvertDocumentResponse.class);
-    } else if (node.has("num_converted")) {
+    }
+    else if (node.has("num_converted")) {
       return mapper.treeToValue(node, PreSignedUrlConvertDocumentResponse.class);
     }
 
-    throw JsonMappingException.from(p,
-        "Cannot determine ConvertDocumentResponse subtype: none of the expected fields (documents, document, file_name, num_converted) found in JSON");
+    throw JsonMappingException
+        .from(p, "Cannot determine ConvertDocumentResponse subtype: none of the expected fields (documents, document, file_name, num_converted) found in JSON");
   }
 }

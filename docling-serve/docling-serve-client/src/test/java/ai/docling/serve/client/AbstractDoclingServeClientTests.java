@@ -90,6 +90,8 @@ import ai.docling.serve.api.convert.request.options.HeadingHierarchyOptions;
 import ai.docling.serve.api.convert.request.options.ImageRefMode;
 import ai.docling.serve.api.convert.request.options.OutputFormat;
 import ai.docling.serve.api.convert.request.options.TableFormerMode;
+import ai.docling.serve.api.convert.request.options.VlmModelApi;
+import ai.docling.serve.api.convert.request.options.VlmModelLocal;
 import ai.docling.serve.api.convert.request.source.HttpSource;
 import ai.docling.serve.api.convert.request.source.S3Source;
 import ai.docling.serve.api.convert.request.target.PresignedUrlTarget;
@@ -1172,6 +1174,64 @@ abstract class AbstractDoclingServeClientTests {
                       .and(matchingJsonPath("$.sources[0].url", equalTo("https://docs.arconia.io/arconia-cli/latest/development/dev/")))
                       .and(matchingJsonPath("$.target.kind", equalTo("put")))
                       .and(matchingJsonPath("$.target.url", equalTo("https://github.com/docling-project/docling-java/save")))
+              )
+      );
+    }
+
+    // Regression test for https://github.com/docling-project/docling-java/issues/823: vlm_pipeline_model_local and
+    // vlm_pipeline_model_api used to be typed as String, which serialized to a JSON string where Docling Serve
+    // expects an object.
+    @Test
+    void shouldSendVlmPipelineModelLocalAndApiAsObjects() {
+      // A distinct source/target pair, not shared with another test, keeps this test's WireMock request count
+      // from colliding with another test's verify() when tests run in parallel.
+      var request = ConvertDocumentRequest.builder()
+          .source(
+              HttpSource.builder().url(URI.create("https://docs.arconia.io/arconia-cli/latest/development/dev/?vlm-pipeline-model-test")).build()
+          )
+          .target(
+              PutTarget.builder().url(URI.create("https://github.com/docling-project/docling-java/save?vlm-pipeline-model-test")).build()
+          )
+          .options(
+              ConvertDocumentOptions.builder()
+                  .vlmPipelineModelLocal(
+                      VlmModelLocal.builder()
+                          .repoId("ibm-granite/granite-docling-258M")
+                          .temperature(0.2)
+                          .build()
+                  )
+                  .vlmPipelineModelApi(
+                      VlmModelApi.builder()
+                          .url(URI.create("https://api.example.com/v1/chat/completions"))
+                          .temperature(0.5)
+                          .build()
+                  )
+                  .build()
+          ).build();
+
+      var wireMockServer = getWiremockServer();
+
+      wireMockServer.stubFor(
+          post("/v1/convert/source")
+              .willReturn(okJson("""
+                     {
+                       "processing_time": 7,
+                       "num_converted": 10,
+                       "num_succeeded": 5,
+                       "num_failed": 5
+                     }
+                  """))
+      );
+
+      getDoclingClient(false, true).convertSource(request);
+
+      wireMockServer.verify(
+          1, postRequestedFor(urlPathEqualTo("/v1/convert/source"))
+              .withRequestBody(
+                  matchingJsonPath("$.options.vlm_pipeline_model_local.repo_id", equalTo("ibm-granite/granite-docling-258M"))
+                      .and(matchingJsonPath("$.options.vlm_pipeline_model_local.temperature", equalTo("0.2")))
+                      .and(matchingJsonPath("$.options.vlm_pipeline_model_api.url", equalTo("https://api.example.com/v1/chat/completions")))
+                      .and(matchingJsonPath("$.options.vlm_pipeline_model_api.temperature", equalTo("0.5")))
               )
       );
     }

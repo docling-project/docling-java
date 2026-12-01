@@ -398,7 +398,7 @@ public class ConvertDocumentOptions {
   @JsonProperty("vlm_pipeline_model_local")
   @Deprecated(since = "0.7.3")
   @Nullable
-  private String vlmPipelineModelLocal;
+  private VlmModelLocal vlmPipelineModelLocal;
 
   /**
    * API details for using a vision-language model for the vlm pipeline. This parameter is mutually exclusive with vlm_pipeline_model_local and vlm_pipeline_model.
@@ -410,7 +410,7 @@ public class ConvertDocumentOptions {
   @JsonProperty("vlm_pipeline_model_api")
   @Deprecated(since = "0.7.3")
   @Nullable
-  private String vlmPipelineModelApi;
+  private VlmModelApi vlmPipelineModelApi;
 
   /**
    * Preset id for the VLM pipeline, for example {@code default} or {@code granite_docling}. Use {@code default} for the stable, deployment-controlled configuration. Mutually

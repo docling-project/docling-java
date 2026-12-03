@@ -1,6 +1,6 @@
 [versions]
 assertj = "3.27.7"
-awaitility = "4.3.0"
+awaitility = "4.4.0"
 graalvm-buildtools = "1.1.19"
 jackson2 = "2.23.0"
 jackson3 = "3.3.0"

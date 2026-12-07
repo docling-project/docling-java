@@ -1,0 +1,2741 @@
+{
+ "schema_name": "DoclingDocument",
+ "version": "1.12.0",
+ "name": "checkbox_pdf",
+ "origin": {
+  "mimetype": "application/pdf",
+  "binary_hash": 1759227294495903003,
+  "filename": "checkbox_pdf.pdf"
+ },
+ "furniture": {
+  "self_ref": "#/furniture",
+  "children": [],
+  "content_layer": "furniture",
+  "name": "_root_",
+  "label": "unspecified"
+ },
+ "body": {
+  "self_ref": "#/body",
+  "children": [
+   {
+    "$ref": "#/pictures/0"
+   },
+   {
+    "$ref": "#/pictures/1"
+   },
+   {
+    "$ref": "#/groups/0"
+   },
+   {
+    "$ref": "#/texts/6"
+   },
+   {
+    "$ref": "#/texts/7"
+   },
+   {
+    "$ref": "#/texts/8"
+   },
+   {
+    "$ref": "#/groups/1"
+   },
+   {
+    "$ref": "#/texts/81"
+   },
+   {
+    "$ref": "#/groups/18"
+   },
+   {
+    "$ref": "#/texts/83"
+   },
+   {
+    "$ref": "#/pictures/2"
+   },
+   {
+    "$ref": "#/groups/19"
+   },
+   {
+    "$ref": "#/groups/20"
+   },
+   {
+    "$ref": "#/texts/148"
+   },
+   {
+    "$ref": "#/texts/149"
+   },
+   {
+    "$ref": "#/texts/150"
+   }
+  ],
+  "content_layer": "body",
+  "name": "_root_",
+  "label": "unspecified"
+ },
+ "groups": [
+  {
+   "self_ref": "#/groups/0",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/3"
+    },
+    {
+     "$ref": "#/texts/4"
+    },
+    {
+     "$ref": "#/texts/5"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "form_area"
+  },
+  {
+   "self_ref": "#/groups/1",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [
+    {
+     "$ref": "#/groups/2"
+    },
+    {
+     "$ref": "#/groups/3"
+    },
+    {
+     "$ref": "#/texts/11"
+    },
+    {
+     "$ref": "#/texts/12"
+    },
+    {
+     "$ref": "#/groups/4"
+    },
+    {
+     "$ref": "#/groups/5"
+    },
+    {
+     "$ref": "#/texts/15"
+    },
+    {
+     "$ref": "#/texts/16"
+    },
+    {
+     "$ref": "#/groups/6"
+    },
+    {
+     "$ref": "#/groups/7"
+    },
+    {
+     "$ref": "#/texts/19"
+    },
+    {
+     "$ref": "#/groups/8"
+    },
+    {
+     "$ref": "#/groups/9"
+    },
+    {
+     "$ref": "#/groups/10"
+    },
+    {
+     "$ref": "#/groups/11"
+    },
+    {
+     "$ref": "#/texts/24"
+    },
+    {
+     "$ref": "#/texts/25"
+    },
+    {
+     "$ref": "#/groups/12"
+    },
+    {
+     "$ref": "#/texts/27"
+    },
+    {
+     "$ref": "#/groups/13"
+    },
+    {
+     "$ref": "#/texts/29"
+    },
+    {
+     "$ref": "#/texts/30"
+    },
+    {
+     "$ref": "#/texts/31"
+    },
+    {
+     "$ref": "#/texts/32"
+    },
+    {
+     "$ref": "#/texts/33"
+    },
+    {
+     "$ref": "#/texts/34"
+    },
+    {
+     "$ref": "#/texts/35"
+    },
+    {
+     "$ref": "#/texts/36"
+    },
+    {
+     "$ref": "#/texts/37"
+    },
+    {
+     "$ref": "#/texts/38"
+    },
+    {
+     "$ref": "#/texts/39"
+    },
+    {
+     "$ref": "#/texts/40"
+    },
+    {
+     "$ref": "#/texts/41"
+    },
+    {
+     "$ref": "#/groups/14"
+    },
+    {
+     "$ref": "#/texts/43"
+    },
+    {
+     "$ref": "#/texts/44"
+    },
+    {
+     "$ref": "#/texts/45"
+    },
+    {
+     "$ref": "#/texts/46"
+    },
+    {
+     "$ref": "#/texts/47"
+    },
+    {
+     "$ref": "#/texts/48"
+    },
+    {
+     "$ref": "#/texts/49"
+    },
+    {
+     "$ref": "#/texts/50"
+    },
+    {
+     "$ref": "#/texts/51"
+    },
+    {
+     "$ref": "#/texts/52"
+    },
+    {
+     "$ref": "#/texts/53"
+    },
+    {
+     "$ref": "#/texts/54"
+    },
+    {
+     "$ref": "#/texts/55"
+    },
+    {
+     "$ref": "#/texts/56"
+    },
+    {
+     "$ref": "#/texts/57"
+    },
+    {
+     "$ref": "#/texts/58"
+    },
+    {
+     "$ref": "#/texts/59"
+    },
+    {
+     "$ref": "#/texts/60"
+    },
+    {
+     "$ref": "#/texts/61"
+    },
+    {
+     "$ref": "#/texts/62"
+    },
+    {
+     "$ref": "#/texts/63"
+    },
+    {
+     "$ref": "#/texts/64"
+    },
+    {
+     "$ref": "#/texts/65"
+    },
+    {
+     "$ref": "#/texts/66"
+    },
+    {
+     "$ref": "#/texts/67"
+    },
+    {
+     "$ref": "#/texts/68"
+    },
+    {
+     "$ref": "#/texts/69"
+    },
+    {
+     "$ref": "#/texts/70"
+    },
+    {
+     "$ref": "#/texts/71"
+    },
+    {
+     "$ref": "#/groups/15"
+    },
+    {
+     "$ref": "#/groups/16"
+    },
+    {
+     "$ref": "#/texts/74"
+    },
+    {
+     "$ref": "#/texts/75"
+    },
+    {
+     "$ref": "#/groups/17"
+    },
+    {
+     "$ref": "#/texts/77"
+    },
+    {
+     "$ref": "#/texts/78"
+    },
+    {
+     "$ref": "#/texts/79"
+    },
+    {
+     "$ref": "#/texts/80"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "form_area"
+  },
+  {
+   "self_ref": "#/groups/2",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/9"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/3",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/10"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/4",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/13"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/5",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/14"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/6",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/17"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/7",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/18"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/8",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/20"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/9",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/21"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/10",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/22"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/11",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/23"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/12",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/26"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/13",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/28"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/14",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/42"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/15",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/72"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/16",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/73"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/17",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/76"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/18",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/82"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "key_value_area"
+  },
+  {
+   "self_ref": "#/groups/19",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/87"
+    },
+    {
+     "$ref": "#/texts/88"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "form_area"
+  },
+  {
+   "self_ref": "#/groups/20",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/89"
+    },
+    {
+     "$ref": "#/groups/21"
+    },
+    {
+     "$ref": "#/texts/91"
+    },
+    {
+     "$ref": "#/texts/92"
+    },
+    {
+     "$ref": "#/texts/93"
+    },
+    {
+     "$ref": "#/groups/22"
+    },
+    {
+     "$ref": "#/groups/23"
+    },
+    {
+     "$ref": "#/groups/24"
+    },
+    {
+     "$ref": "#/texts/97"
+    },
+    {
+     "$ref": "#/texts/98"
+    },
+    {
+     "$ref": "#/texts/99"
+    },
+    {
+     "$ref": "#/texts/100"
+    },
+    {
+     "$ref": "#/texts/101"
+    },
+    {
+     "$ref": "#/groups/25"
+    },
+    {
+     "$ref": "#/groups/26"
+    },
+    {
+     "$ref": "#/texts/104"
+    },
+    {
+     "$ref": "#/texts/105"
+    },
+    {
+     "$ref": "#/texts/106"
+    },
+    {
+     "$ref": "#/texts/107"
+    },
+    {
+     "$ref": "#/texts/108"
+    },
+    {
+     "$ref": "#/groups/27"
+    },
+    {
+     "$ref": "#/groups/28"
+    },
+    {
+     "$ref": "#/groups/29"
+    },
+    {
+     "$ref": "#/texts/112"
+    },
+    {
+     "$ref": "#/texts/113"
+    },
+    {
+     "$ref": "#/texts/114"
+    },
+    {
+     "$ref": "#/texts/115"
+    },
+    {
+     "$ref": "#/texts/116"
+    },
+    {
+     "$ref": "#/texts/117"
+    },
+    {
+     "$ref": "#/groups/30"
+    },
+    {
+     "$ref": "#/texts/119"
+    },
+    {
+     "$ref": "#/texts/120"
+    },
+    {
+     "$ref": "#/texts/121"
+    },
+    {
+     "$ref": "#/texts/122"
+    },
+    {
+     "$ref": "#/texts/123"
+    },
+    {
+     "$ref": "#/texts/124"
+    },
+    {
+     "$ref": "#/texts/125"
+    },
+    {
+     "$ref": "#/texts/126"
+    },
+    {
+     "$ref": "#/groups/31"
+    },
+    {
+     "$ref": "#/texts/128"
+    },
+    {
+     "$ref": "#/texts/129"
+    },
+    {
+     "$ref": "#/texts/130"
+    },
+    {
+     "$ref": "#/texts/131"
+    },
+    {
+     "$ref": "#/texts/132"
+    },
+    {
+     "$ref": "#/texts/133"
+    },
+    {
+     "$ref": "#/texts/134"
+    },
+    {
+     "$ref": "#/texts/135"
+    },
+    {
+     "$ref": "#/texts/136"
+    },
+    {
+     "$ref": "#/groups/32"
+    },
+    {
+     "$ref": "#/groups/33"
+    },
+    {
+     "$ref": "#/texts/139"
+    },
+    {
+     "$ref": "#/texts/140"
+    },
+    {
+     "$ref": "#/texts/141"
+    },
+    {
+     "$ref": "#/texts/142"
+    },
+    {
+     "$ref": "#/texts/143"
+    },
+    {
+     "$ref": "#/texts/144"
+    },
+    {
+     "$ref": "#/texts/145"
+    },
+    {
+     "$ref": "#/texts/146"
+    },
+    {
+     "$ref": "#/texts/147"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "form_area"
+  },
+  {
+   "self_ref": "#/groups/21",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/90"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/22",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/94"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/23",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/95"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/24",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/96"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/25",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/102"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/26",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/103"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/27",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/109"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/28",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/110"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/29",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/111"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/30",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/118"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/31",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/127"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/32",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/137"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/33",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/138"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group",
+   "label": "list"
+  }
+ ],
+ "texts": [
+  {
+   "self_ref": "#/texts/0",
+   "parent": {
+    "$ref": "#/pictures/0"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "section_header",
+   "orig": "MANDATORY",
+   "text": "MANDATORY",
+   "level": 1
+  },
+  {
+   "self_ref": "#/texts/1",
+   "parent": {
+    "$ref": "#/pictures/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Government",
+   "text": "Government"
+  },
+  {
+   "self_ref": "#/texts/2",
+   "parent": {
+    "$ref": "#/pictures/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "of Canada",
+   "text": "of Canada"
+  },
+  {
+   "self_ref": "#/texts/3",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Security Classification / Classification de sécurité",
+   "text": "Security Classification / Classification de sécurité"
+  },
+  {
+   "self_ref": "#/texts/4",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Contract Number / Numéro du contrat",
+   "text": "Contract Number / Numéro du contrat"
+  },
+  {
+   "self_ref": "#/texts/5",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "UNCLASSIFIED",
+   "text": "UNCLASSIFIED"
+  },
+  {
+   "self_ref": "#/texts/6",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Gouvernement du Canada",
+   "text": "Gouvernement du Canada"
+  },
+  {
+   "self_ref": "#/texts/7",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "SECURITY REQUIREMENTS CHECK LIST (SRCL)",
+   "text": "SECURITY REQUIREMENTS CHECK LIST (SRCL)"
+  },
+  {
+   "self_ref": "#/texts/8",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "LISTE DE VÉRIFICATION DES EXIGENCES RELATIVES À LA SÉCURITÉ (LVERS)",
+   "text": "LISTE DE VÉRIFICATION DES EXIGENCES RELATIVES À LA SÉCURITÉ (LVERS)"
+  },
+  {
+   "self_ref": "#/texts/9",
+   "parent": {
+    "$ref": "#/groups/2"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "4. Brief Description of Work - Brève description du travail",
+   "text": "Brief Description of Work - Brève description du travail",
+   "enumerated": true,
+   "marker": "4."
+  },
+  {
+   "self_ref": "#/texts/10",
+   "parent": {
+    "$ref": "#/groups/3"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "5. a) Will the supplier require access to Controlled Goods? Le fournisseur aura-t-il accès à des marchandises contrôlées?",
+   "text": "a) Will the supplier require access to Controlled Goods? Le fournisseur aura-t-il accès à des marchandises contrôlées?",
+   "enumerated": true,
+   "marker": "5."
+  },
+  {
+   "self_ref": "#/texts/11",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/12",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/13",
+   "parent": {
+    "$ref": "#/groups/4"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "5. b) Will the supplier require access to unclassified military technical data subject to the provisions of the Technical Data Control Regulations?",
+   "text": "b) Will the supplier require access to unclassified military technical data subject to the provisions of the Technical Data Control Regulations?",
+   "enumerated": true,
+   "marker": "5."
+  },
+  {
+   "self_ref": "#/texts/14",
+   "parent": {
+    "$ref": "#/groups/5"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "Le fournisseur aura-t-il accès à des données techniques militaires non classifiées qui sont assujetties aux dispositions du Règlement sur le contrôle des données techniques?",
+   "text": "Le fournisseur aura-t-il accès à des données techniques militaires non classifiées qui sont assujetties aux dispositions du Règlement sur le contrôle des données techniques?",
+   "enumerated": false,
+   "marker": ""
+  },
+  {
+   "self_ref": "#/texts/15",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/16",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/17",
+   "parent": {
+    "$ref": "#/groups/6"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "6. Indicate the type of access required - Indiquer le type d'accès requis",
+   "text": "Indicate the type of access required - Indiquer le type d'accès requis",
+   "enumerated": true,
+   "marker": "6."
+  },
+  {
+   "self_ref": "#/texts/18",
+   "parent": {
+    "$ref": "#/groups/7"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "1. Originating Government Department or Organization Ministère ou organisme gouvernemental d'origine",
+   "text": "Originating Government Department or Organization Ministère ou organisme gouvernemental d'origine",
+   "enumerated": true,
+   "marker": "1."
+  },
+  {
+   "self_ref": "#/texts/19",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "section_header",
+   "orig": "PART A - CONTRACT INFORMATION / PARTIE A - INFORMATION CONTRACTUELLE",
+   "text": "PART A - CONTRACT INFORMATION / PARTIE A - INFORMATION CONTRACTUELLE",
+   "level": 1
+  },
+  {
+   "self_ref": "#/texts/20",
+   "parent": {
+    "$ref": "#/groups/8"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "2. Branch or Directorate / Direction générale ou Direction",
+   "text": "Branch or Directorate / Direction générale ou Direction",
+   "enumerated": true,
+   "marker": "2."
+  },
+  {
+   "self_ref": "#/texts/21",
+   "parent": {
+    "$ref": "#/groups/9"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "3. a) Subcontract Number / Numéro du contrat de sous-traitance",
+   "text": "a) Subcontract Number / Numéro du contrat de sous-traitance",
+   "enumerated": true,
+   "marker": "3."
+  },
+  {
+   "self_ref": "#/texts/22",
+   "parent": {
+    "$ref": "#/groups/10"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "3. b) Name and Address of Subcontractor / Nom et adresse du sous-traitant",
+   "text": "b) Name and Address of Subcontractor / Nom et adresse du sous-traitant",
+   "enumerated": true,
+   "marker": "3."
+  },
+  {
+   "self_ref": "#/texts/23",
+   "parent": {
+    "$ref": "#/groups/11"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "6. c) Is this a commercial courier or delivery requirement with no overnight storage? S'agit-il d'un contrat de messagerie ou de livraison commerciales sans entreposage de nuit?",
+   "text": "c) Is this a commercial courier or delivery requirement with no overnight storage? S'agit-il d'un contrat de messagerie ou de livraison commerciales sans entreposage de nuit?",
+   "enumerated": true,
+   "marker": "6."
+  },
+  {
+   "self_ref": "#/texts/24",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/25",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/26",
+   "parent": {
+    "$ref": "#/groups/12"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "7. a) Indicate the type of information that the supplier will be required to access / Indiquer le type d'information auquel le fournisseur devra avoir accès",
+   "text": "a) Indicate the type of information that the supplier will be required to access / Indiquer le type d'information auquel le fournisseur devra avoir accès",
+   "enumerated": true,
+   "marker": "7."
+  },
+  {
+   "self_ref": "#/texts/27",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Canada",
+   "text": "Canada"
+  },
+  {
+   "self_ref": "#/texts/28",
+   "parent": {
+    "$ref": "#/groups/13"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "7. b) Release restrictions / Restrictions relatives à la diffusion",
+   "text": "b) Release restrictions / Restrictions relatives à la diffusion",
+   "enumerated": true,
+   "marker": "7."
+  },
+  {
+   "self_ref": "#/texts/29",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Foreign / Étranger",
+   "text": "Foreign / Étranger"
+  },
+  {
+   "self_ref": "#/texts/30",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "NATO / OTAN",
+   "text": "NATO / OTAN"
+  },
+  {
+   "self_ref": "#/texts/31",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "No release restrictions",
+   "text": "No release restrictions"
+  },
+  {
+   "self_ref": "#/texts/32",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Aucune restriction relative à la diffusion",
+   "text": "Aucune restriction relative à la diffusion"
+  },
+  {
+   "self_ref": "#/texts/33",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Not releasable À ne pas diffuser",
+   "text": "Not releasable À ne pas diffuser"
+  },
+  {
+   "self_ref": "#/texts/34",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Restricted to: / Limité à :",
+   "text": "Restricted to: / Limité à :"
+  },
+  {
+   "self_ref": "#/texts/35",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Specify country(ies): / Préciser le(s) pays :",
+   "text": "Specify country(ies): / Préciser le(s) pays :"
+  },
+  {
+   "self_ref": "#/texts/36",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "All NATO countries Tous les pays de l'OTAN",
+   "text": "All NATO countries Tous les pays de l'OTAN"
+  },
+  {
+   "self_ref": "#/texts/37",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Specify country(ies): / Préciser le(s) pays :",
+   "text": "Specify country(ies): / Préciser le(s) pays :"
+  },
+  {
+   "self_ref": "#/texts/38",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "No release restrictions Aucune restriction relative à la diffusion",
+   "text": "No release restrictions Aucune restriction relative à la diffusion"
+  },
+  {
+   "self_ref": "#/texts/39",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Restricted to: / Limité à :",
+   "text": "Restricted to: / Limité à :"
+  },
+  {
+   "self_ref": "#/texts/40",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Specify country(ies): / Préciser le(s) pays :",
+   "text": "Specify country(ies): / Préciser le(s) pays :"
+  },
+  {
+   "self_ref": "#/texts/41",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Restricted to: / Limité à :",
+   "text": "Restricted to: / Limité à :"
+  },
+  {
+   "self_ref": "#/texts/42",
+   "parent": {
+    "$ref": "#/groups/14"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "7. c) Level of information / Niveau d'information",
+   "text": "c) Level of information / Niveau d'information",
+   "enumerated": true,
+   "marker": "7."
+  },
+  {
+   "self_ref": "#/texts/43",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "PROTECTED A PROTÉGÉ A",
+   "text": "PROTECTED A PROTÉGÉ A"
+  },
+  {
+   "self_ref": "#/texts/44",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "PROTECTED B PROTÉGÉ B",
+   "text": "PROTECTED B PROTÉGÉ B"
+  },
+  {
+   "self_ref": "#/texts/45",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "PROTECTED C PROTÉGÉ C",
+   "text": "PROTECTED C PROTÉGÉ C"
+  },
+  {
+   "self_ref": "#/texts/46",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "CONFIDENTIAL",
+   "text": "CONFIDENTIAL"
+  },
+  {
+   "self_ref": "#/texts/47",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "CONFIDENTIEL",
+   "text": "CONFIDENTIEL"
+  },
+  {
+   "self_ref": "#/texts/48",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "SECRET SECRET",
+   "text": "SECRET SECRET"
+  },
+  {
+   "self_ref": "#/texts/49",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "TOP SECRET TRÈS SECRET",
+   "text": "TOP SECRET TRÈS SECRET"
+  },
+  {
+   "self_ref": "#/texts/50",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "TOP SECRET (SIGINT) TRÈS SECRET (SIGINT)",
+   "text": "TOP SECRET (SIGINT) TRÈS SECRET (SIGINT)"
+  },
+  {
+   "self_ref": "#/texts/51",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "NATO UNCLASSIFIED",
+   "text": "NATO UNCLASSIFIED"
+  },
+  {
+   "self_ref": "#/texts/52",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "NATO NON CLASSIFIÉ",
+   "text": "NATO NON CLASSIFIÉ"
+  },
+  {
+   "self_ref": "#/texts/53",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "NATO RESTRICTED NATO DIFFUSION RESTREINTE",
+   "text": "NATO RESTRICTED NATO DIFFUSION RESTREINTE"
+  },
+  {
+   "self_ref": "#/texts/54",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "NATO CONFIDENTIAL",
+   "text": "NATO CONFIDENTIAL"
+  },
+  {
+   "self_ref": "#/texts/55",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "NATO CONFIDENTIEL",
+   "text": "NATO CONFIDENTIEL"
+  },
+  {
+   "self_ref": "#/texts/56",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "PROTECTED A",
+   "text": "PROTECTED A"
+  },
+  {
+   "self_ref": "#/texts/57",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "PROTÉGÉ A",
+   "text": "PROTÉGÉ A"
+  },
+  {
+   "self_ref": "#/texts/58",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "PROTECTED B",
+   "text": "PROTECTED B"
+  },
+  {
+   "self_ref": "#/texts/59",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "PROTÉGÉ B",
+   "text": "PROTÉGÉ B"
+  },
+  {
+   "self_ref": "#/texts/60",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "PROTECTED C",
+   "text": "PROTECTED C"
+  },
+  {
+   "self_ref": "#/texts/61",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "PROTÉGÉ C",
+   "text": "PROTÉGÉ C"
+  },
+  {
+   "self_ref": "#/texts/62",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "CONFIDENTIAL CONFIDENTIEL",
+   "text": "CONFIDENTIAL CONFIDENTIEL"
+  },
+  {
+   "self_ref": "#/texts/63",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "SECRET SECRET",
+   "text": "SECRET SECRET"
+  },
+  {
+   "self_ref": "#/texts/64",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "TOP SECRET",
+   "text": "TOP SECRET"
+  },
+  {
+   "self_ref": "#/texts/65",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "TRÈS SECRET",
+   "text": "TRÈS SECRET"
+  },
+  {
+   "self_ref": "#/texts/66",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "TOP SECRET (SIGINT)",
+   "text": "TOP SECRET (SIGINT)"
+  },
+  {
+   "self_ref": "#/texts/67",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "TRÈS SECRET (SIGINT)",
+   "text": "TRÈS SECRET (SIGINT)"
+  },
+  {
+   "self_ref": "#/texts/68",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "NATO SECRET",
+   "text": "NATO SECRET"
+  },
+  {
+   "self_ref": "#/texts/69",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "NATO SECRET",
+   "text": "NATO SECRET"
+  },
+  {
+   "self_ref": "#/texts/70",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "COSMIC TOP SECRET",
+   "text": "COSMIC TOP SECRET"
+  },
+  {
+   "self_ref": "#/texts/71",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "COSMIC TRÈS SECRET",
+   "text": "COSMIC TRÈS SECRET"
+  },
+  {
+   "self_ref": "#/texts/72",
+   "parent": {
+    "$ref": "#/groups/15"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "6. a) Will the supplier and its employees require access to PROTECTED and/or CLASSIFIED information or assets? Le fournisseur ainsi que les employés auront-ils accès à des renseignements ou à des biens PROTÉGÉS et/ou CLASSIFIÉS? (Specify the level of access using the chart in Question 7. c)",
+   "text": "a) Will the supplier and its employees require access to PROTECTED and/or CLASSIFIED information or assets? Le fournisseur ainsi que les employés auront-ils accès à des renseignements ou à des biens PROTÉGÉS et/ou CLASSIFIÉS? (Specify the level of access using the chart in Question 7. c)",
+   "enumerated": true,
+   "marker": "6."
+  },
+  {
+   "self_ref": "#/texts/73",
+   "parent": {
+    "$ref": "#/groups/16"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "(Préciser le niveau d'accès en utilisant le tableau qui se trouve à la question 7. c)",
+   "text": "(Préciser le niveau d'accès en utilisant le tableau qui se trouve à la question 7. c)",
+   "enumerated": false,
+   "marker": ""
+  },
+  {
+   "self_ref": "#/texts/74",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/75",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/76",
+   "parent": {
+    "$ref": "#/groups/17"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "6. b) Will the supplier and its employees (e.g. cleaners, maintenance personnel) require access to restricted access areas? No access to PROTECTED and/or CLASSIFIED information or assets is permitted. Le fournisseur et ses employés (p.ex. nettoyeurs, personnel d'entretien) auront-ils accès à des zones d'accès restreintes? L'accès à des renseignements ou à des biens PROTÉGÉS et/ou CLASSIFIÉS n'est pas autorisé.",
+   "text": "b) Will the supplier and its employees (e.g. cleaners, maintenance personnel) require access to restricted access areas? No access to PROTECTED and/or CLASSIFIED information or assets is permitted. Le fournisseur et ses employés (p.ex. nettoyeurs, personnel d'entretien) auront-ils accès à des zones d'accès restreintes? L'accès à des renseignements ou à des biens PROTÉGÉS et/ou CLASSIFIÉS n'est pas autorisé.",
+   "enumerated": true,
+   "marker": "6."
+  },
+  {
+   "self_ref": "#/texts/77",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/78",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/79",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "not applicable",
+   "text": "not applicable"
+  },
+  {
+   "self_ref": "#/texts/80",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "The Contractor will perform tasks applicable to the Land Intelligence, Surveillance, Reconnaissance Modernization (LISRM) Project.",
+   "text": "The Contractor will perform tasks applicable to the Land Intelligence, Surveillance, Reconnaissance Modernization (LISRM) Project."
+  },
+  {
+   "self_ref": "#/texts/81",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Security Classification / Classification de sécurité",
+   "text": "Security Classification / Classification de sécurité"
+  },
+  {
+   "self_ref": "#/texts/82",
+   "parent": {
+    "$ref": "#/groups/18"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "page_footer",
+   "orig": "TBS/SCT 350-103 (2004/12)",
+   "text": "TBS/SCT 350-103 (2004/12)"
+  },
+  {
+   "self_ref": "#/texts/83",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "UNCLASSIFIED",
+   "text": "UNCLASSIFIED"
+  },
+  {
+   "self_ref": "#/texts/84",
+   "parent": {
+    "$ref": "#/pictures/2"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Government",
+   "text": "Government"
+  },
+  {
+   "self_ref": "#/texts/85",
+   "parent": {
+    "$ref": "#/pictures/2"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "of Canada",
+   "text": "of Canada"
+  },
+  {
+   "self_ref": "#/texts/86",
+   "parent": {
+    "$ref": "#/pictures/2"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Gouvernement du Canada",
+   "text": "Gouvernement du Canada"
+  },
+  {
+   "self_ref": "#/texts/87",
+   "parent": {
+    "$ref": "#/groups/19"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Security Classification / Classification de sécurité",
+   "text": "Security Classification / Classification de sécurité"
+  },
+  {
+   "self_ref": "#/texts/88",
+   "parent": {
+    "$ref": "#/groups/19"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Contract Number / Numéro du contrat",
+   "text": "Contract Number / Numéro du contrat"
+  },
+  {
+   "self_ref": "#/texts/89",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "section_header",
+   "orig": "PART A (continued) / PARTIE A (suite)",
+   "text": "PART A (continued) / PARTIE A (suite)",
+   "level": 1
+  },
+  {
+   "self_ref": "#/texts/90",
+   "parent": {
+    "$ref": "#/groups/21"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "8. Will the supplier require access to PROTECTED and/or CLASSIFIED COMSEC information or assets? Le fournisseur aura-t-il accès à des renseignements ou à des biens COMSEC désignés PROTÉGÉS et/ou CLASSIFIÉS? If Yes, indicate the level of sensitivity:",
+   "text": "Will the supplier require access to PROTECTED and/or CLASSIFIED COMSEC information or assets? Le fournisseur aura-t-il accès à des renseignements ou à des biens COMSEC désignés PROTÉGÉS et/ou CLASSIFIÉS? If Yes, indicate the level of sensitivity:",
+   "enumerated": true,
+   "marker": "8."
+  },
+  {
+   "self_ref": "#/texts/91",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Dans l'affirmative, indiquer le niveau de sensibilité :",
+   "text": "Dans l'affirmative, indiquer le niveau de sensibilité :"
+  },
+  {
+   "self_ref": "#/texts/92",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/93",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/94",
+   "parent": {
+    "$ref": "#/groups/22"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "11. d) Will the supplier be required to use its IT systems to electronically process, produce or store PROTECTED and/or CLASSIFIED information or data?",
+   "text": "d) Will the supplier be required to use its IT systems to electronically process, produce or store PROTECTED and/or CLASSIFIED information or data?",
+   "enumerated": true,
+   "marker": "11."
+  },
+  {
+   "self_ref": "#/texts/95",
+   "parent": {
+    "$ref": "#/groups/23"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "Le fournisseur sera-t-il tenu d'utiliser ses propres systèmes informatiques pour traiter, produire ou stocker électroniquement des renseignements ou des données PROTÉGÉS et/ou CLASSIFIÉS?",
+   "text": "Le fournisseur sera-t-il tenu d'utiliser ses propres systèmes informatiques pour traiter, produire ou stocker électroniquement des renseignements ou des données PROTÉGÉS et/ou CLASSIFIÉS?",
+   "enumerated": false,
+   "marker": ""
+  },
+  {
+   "self_ref": "#/texts/96",
+   "parent": {
+    "$ref": "#/groups/24"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "11. e) Will there be an electronic link between the supplier's IT systems and the government department or agency? Disposera-t-on d'un lien électronique entre le système informatique du fournisseur et celui du ministère ou de l'agence gouvernementale?",
+   "text": "e) Will there be an electronic link between the supplier's IT systems and the government department or agency? Disposera-t-on d'un lien électronique entre le système informatique du fournisseur et celui du ministère ou de l'agence gouvernementale?",
+   "enumerated": true,
+   "marker": "11."
+  },
+  {
+   "self_ref": "#/texts/97",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "section_header",
+   "orig": "INFORMATION TECHNOLOGY (IT) MEDIA / SUPPORT RELATIF À LA TECHNOLOGIE DE L'INFORMATION (TI)",
+   "text": "INFORMATION TECHNOLOGY (IT) MEDIA / SUPPORT RELATIF À LA TECHNOLOGIE DE L'INFORMATION (TI)",
+   "level": 1
+  },
+  {
+   "self_ref": "#/texts/98",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/99",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/100",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/101",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/102",
+   "parent": {
+    "$ref": "#/groups/25"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "11. c) Will the production (manufacture, and/or repair and/or modification) of PROTECTED and/or CLASSIFIED material or equipment occur at the supplier's site or premises?",
+   "text": "c) Will the production (manufacture, and/or repair and/or modification) of PROTECTED and/or CLASSIFIED material or equipment occur at the supplier's site or premises?",
+   "enumerated": true,
+   "marker": "11."
+  },
+  {
+   "self_ref": "#/texts/103",
+   "parent": {
+    "$ref": "#/groups/26"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "Les installations du fournisseur serviront-elles à la production (fabrication et/ou réparation et/ou modification) de matérial",
+   "text": "Les installations du fournisseur serviront-elles à la production (fabrication et/ou réparation et/ou modification) de matérial",
+   "enumerated": false,
+   "marker": ""
+  },
+  {
+   "self_ref": "#/texts/104",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "PROTÉGÉ et/ou CLASSIFIÉ?",
+   "text": "PROTÉGÉ et/ou CLASSIFIÉ?"
+  },
+  {
+   "self_ref": "#/texts/105",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "section_header",
+   "orig": "PRODUCTION",
+   "text": "PRODUCTION",
+   "level": 1
+  },
+  {
+   "self_ref": "#/texts/106",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/107",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/108",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "section_header",
+   "orig": "PART C - SAFEGUARDS (SUPPLIER) / PARTIE C - MESURES DE PROTECTION (FOURNISSEUR)",
+   "text": "PART C - SAFEGUARDS (SUPPLIER) / PARTIE C - MESURES DE PROTECTION (FOURNISSEUR)",
+   "level": 1
+  },
+  {
+   "self_ref": "#/texts/109",
+   "parent": {
+    "$ref": "#/groups/27"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "11. a) Will the supplier be required to receive and store PROTECTED and/or CLASSIFIED information or assets on its site or premises?",
+   "text": "a) Will the supplier be required to receive and store PROTECTED and/or CLASSIFIED information or assets on its site or premises?",
+   "enumerated": true,
+   "marker": "11."
+  },
+  {
+   "self_ref": "#/texts/110",
+   "parent": {
+    "$ref": "#/groups/28"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "Le fournisseur sera-t-il tenu de recevoir et d'entreposer sur place des renseignements ou des biens PROTÉGÉS et/ou CLASSIFIÉS?",
+   "text": "Le fournisseur sera-t-il tenu de recevoir et d'entreposer sur place des renseignements ou des biens PROTÉGÉS et/ou CLASSIFIÉS?",
+   "enumerated": false,
+   "marker": ""
+  },
+  {
+   "self_ref": "#/texts/111",
+   "parent": {
+    "$ref": "#/groups/29"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "11. b) Will the supplier be required to safeguard COMSEC information or assets?",
+   "text": "b) Will the supplier be required to safeguard COMSEC information or assets?",
+   "enumerated": true,
+   "marker": "11."
+  },
+  {
+   "self_ref": "#/texts/112",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Le fournisseur sera-t-il tenu de protéger des renseignements ou des biens COMSEC?",
+   "text": "Le fournisseur sera-t-il tenu de protéger des renseignements ou des biens COMSEC?"
+  },
+  {
+   "self_ref": "#/texts/113",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "INFORMATION / ASSETS / RENSEIGNEMENTS / BIENS",
+   "text": "INFORMATION / ASSETS / RENSEIGNEMENTS / BIENS"
+  },
+  {
+   "self_ref": "#/texts/114",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/115",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/116",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/117",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/118",
+   "parent": {
+    "$ref": "#/groups/30"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "10. b) May unscreened personnel be used for portions of the work?",
+   "text": "b) May unscreened personnel be used for portions of the work?",
+   "enumerated": true,
+   "marker": "10."
+  },
+  {
+   "self_ref": "#/texts/119",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Du personnel sans autorisation sécuritaire peut-il se voir confier des parties du travail?",
+   "text": "Du personnel sans autorisation sécuritaire peut-il se voir confier des parties du travail?"
+  },
+  {
+   "self_ref": "#/texts/120",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "If Yes, will unscreened personnel be escorted:",
+   "text": "If Yes, will unscreened personnel be escorted:"
+  },
+  {
+   "self_ref": "#/texts/121",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Dans l'affirmative, le personnel en question sera-t-il escorté?",
+   "text": "Dans l'affirmative, le personnel en question sera-t-il escorté?"
+  },
+  {
+   "self_ref": "#/texts/122",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/123",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/124",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/125",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/126",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "section_header",
+   "orig": "PART B - PERSONNEL (SUPPLIER) / PARTIE B - PERSONNEL (FOURNISSEUR)",
+   "text": "PART B - PERSONNEL (SUPPLIER) / PARTIE B - PERSONNEL (FOURNISSEUR)",
+   "level": 1
+  },
+  {
+   "self_ref": "#/texts/127",
+   "parent": {
+    "$ref": "#/groups/31"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "10. a) Personnel security screening level required / Niveau de contrôle de la sécurité du personnel requis",
+   "text": "a) Personnel security screening level required / Niveau de contrôle de la sécurité du personnel requis",
+   "enumerated": true,
+   "marker": "10."
+  },
+  {
+   "self_ref": "#/texts/128",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "RELIABILITY STATUS COTE DE FIABILITÉ",
+   "text": "RELIABILITY STATUS COTE DE FIABILITÉ"
+  },
+  {
+   "self_ref": "#/texts/129",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "CONFIDENTIAL CONFIDENTIEL",
+   "text": "CONFIDENTIAL CONFIDENTIEL"
+  },
+  {
+   "self_ref": "#/texts/130",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "SECRET SECRET",
+   "text": "SECRET SECRET"
+  },
+  {
+   "self_ref": "#/texts/131",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "TOP SECRET TRÈS SECRET",
+   "text": "TOP SECRET TRÈS SECRET"
+  },
+  {
+   "self_ref": "#/texts/132",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "NATO CONFIDENTIAL NATO CONFIDENTIEL",
+   "text": "NATO CONFIDENTIAL NATO CONFIDENTIEL"
+  },
+  {
+   "self_ref": "#/texts/133",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "NATO SECRET NATO SECRET",
+   "text": "NATO SECRET NATO SECRET"
+  },
+  {
+   "self_ref": "#/texts/134",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "COSMIC TOP SECRET COSMIC TRÈS SECRET",
+   "text": "COSMIC TOP SECRET COSMIC TRÈS SECRET"
+  },
+  {
+   "self_ref": "#/texts/135",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "SITE ACCESS ACCÈS AUX EMPLACEMENTS",
+   "text": "SITE ACCESS ACCÈS AUX EMPLACEMENTS"
+  },
+  {
+   "self_ref": "#/texts/136",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "TOP SECRET - SIGINT TRÈS SECRET - SIGINT",
+   "text": "TOP SECRET - SIGINT TRÈS SECRET - SIGINT"
+  },
+  {
+   "self_ref": "#/texts/137",
+   "parent": {
+    "$ref": "#/groups/32"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "9.",
+   "text": "9.",
+   "enumerated": false,
+   "marker": ""
+  },
+  {
+   "self_ref": "#/texts/138",
+   "parent": {
+    "$ref": "#/groups/33"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "Will the supplier require access to extremely sensitive INFOSEC information or assets: Le fournisseur aura-t-il accès à des renseignements ou à des biens INFOSEC de nature extrêmement délicate?",
+   "text": "Will the supplier require access to extremely sensitive INFOSEC information or assets: Le fournisseur aura-t-il accès à des renseignements ou à des biens INFOSEC de nature extrêmement délicate?",
+   "enumerated": false,
+   "marker": ""
+  },
+  {
+   "self_ref": "#/texts/139",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Short Title(s) of material / Titre(s) abrégé(s) du matériel :",
+   "text": "Short Title(s) of material / Titre(s) abrégé(s) du matériel :"
+  },
+  {
+   "self_ref": "#/texts/140",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Document Number / Numéro du document :",
+   "text": "Document Number / Numéro du document :"
+  },
+  {
+   "self_ref": "#/texts/141",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Yes Oui",
+   "text": "Yes Oui"
+  },
+  {
+   "self_ref": "#/texts/142",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_selected",
+   "orig": "No Non",
+   "text": "No Non"
+  },
+  {
+   "self_ref": "#/texts/143",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Special comments:",
+   "text": "Special comments:"
+  },
+  {
+   "self_ref": "#/texts/144",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Commentaires spéciaux :",
+   "text": "Commentaires spéciaux :"
+  },
+  {
+   "self_ref": "#/texts/145",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "NOTE: If multiple levels of screening are identified, a Security Classification Guide must be provided.",
+   "text": "NOTE: If multiple levels of screening are identified, a Security Classification Guide must be provided."
+  },
+  {
+   "self_ref": "#/texts/146",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "REMARQUE : Si plusieurs niveaux de contrôle de sécurité sont requis, un guide de classification de la sécurité doit être fourni.",
+   "text": "REMARQUE : Si plusieurs niveaux de contrôle de sécurité sont requis, un guide de classification de la sécurité doit être fourni."
+  },
+  {
+   "self_ref": "#/texts/147",
+   "parent": {
+    "$ref": "#/groups/20"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "checkbox_unselected",
+   "orig": "Not applicable",
+   "text": "Not applicable"
+  },
+  {
+   "self_ref": "#/texts/148",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Security Classification / Classification de sécurité",
+   "text": "Security Classification / Classification de sécurité"
+  },
+  {
+   "self_ref": "#/texts/149",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "UNCLASSIFIED",
+   "text": "UNCLASSIFIED"
+  },
+  {
+   "self_ref": "#/texts/150",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "furniture",
+   "label": "page_footer",
+   "orig": "TBS/SCT 350-103 (2004/12)",
+   "text": "TBS/SCT 350-103 (2004/12)"
+  }
+ ],
+ "pictures": [
+  {
+   "self_ref": "#/pictures/0",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/0"
+    }
+   ],
+   "content_layer": "body",
+   "label": "picture",
+   "captions": [],
+   "references": [],
+   "footnotes": [],
+   "annotations": []
+  },
+  {
+   "self_ref": "#/pictures/1",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/1"
+    },
+    {
+     "$ref": "#/texts/2"
+    }
+   ],
+   "content_layer": "body",
+   "label": "picture",
+   "captions": [],
+   "references": [],
+   "footnotes": [],
+   "annotations": []
+  },
+  {
+   "self_ref": "#/pictures/2",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/84"
+    },
+    {
+     "$ref": "#/texts/85"
+    },
+    {
+     "$ref": "#/texts/86"
+    }
+   ],
+   "content_layer": "body",
+   "label": "picture",
+   "captions": [],
+   "references": [],
+   "footnotes": [],
+   "annotations": []
+  }
+ ],
+ "tables": [],
+ "key_value_items": [],
+ "form_items": [],
+ "pages": {}
+}

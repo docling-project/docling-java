@@ -1,0 +1,191 @@
+package ai.docling.core;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import tools.jackson.databind.json.JsonMapper;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+/**
+ * Tests {@link DoclingDocument#toMarkdown()} and {@link DoclingDocument#toText()} against golden
+ * files written by Python docling-core (see {@code docling-core/src/test/python/generate_golden_files.py}
+ * and {@code export/DOCLING_CORE_VERSION} in the test resources).
+ */
+class DoclingDocumentExportTests {
+  private static final ObjectMapper MAPPER = new ObjectMapper();
+  private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
+
+  static Stream<String> goldenFiles() {
+    return Stream
+        .of("2206.01062", "2408.09869v3_enriched", "activities", "barchart", "checkboxes", "constructed_doc", "cross_page_lists", "dummy_doc", "inline_and_formatting", "multi_captions_footnotes", "polymers", "rich_table", "table_footnotes_496");
+  }
+
+  @ParameterizedTest
+  @MethodSource("goldenFiles")
+  void toMarkdownMatchesPython(String name) throws IOException {
+    DoclingDocument doc = MAPPER.readValue(resource(name + ".json"), DoclingDocument.class);
+    assertThat(doc.toMarkdown()).isEqualTo(resource(name + ".md"));
+  }
+
+  @ParameterizedTest
+  @MethodSource("goldenFiles")
+  void toTextMatchesPython(String name) throws IOException {
+    DoclingDocument doc = MAPPER.readValue(resource(name + ".json"), DoclingDocument.class);
+    assertThat(doc.toText()).isEqualTo(resource(name + ".txt"));
+  }
+
+  @ParameterizedTest
+  @MethodSource("goldenFiles")
+  void goldenFilesReadWithJackson3(String name) {
+    DoclingDocument doc = JSON_MAPPER.readValue(resource(name + ".json"), DoclingDocument.class);
+    assertThat(doc.toMarkdown()).isEqualTo(resource(name + ".md"));
+  }
+
+  @Test
+  void legacyAnnotationsRenderLikeTheMetaPythonMigratesThemTo() throws IOException {
+    String json = """
+        {
+          "schema_name": "DoclingDocument",
+          "version": "1.12.0",
+          "name": "legacy",
+          "body": {"self_ref": "#/body", "children": [{"$ref": "#/pictures/0"}], "content_layer": "body",
+                   "name": "_root_", "label": "unspecified"},
+          "pictures": [{
+            "self_ref": "#/pictures/0", "parent": {"$ref": "#/body"}, "children": [], "content_layer": "body",
+            "label": "picture", "prov": [], "captions": [], "references": [], "footnotes": [],
+            "annotations": [
+              {"kind": "description", "text": "A bar chart", "provenance": "model"},
+              {"kind": "classification", "provenance": "model",
+               "predicted_classes": [{"class_name": "pie_chart", "confidence": 0.2},
+                                     {"class_name": "bar_chart", "confidence": 0.7}]}
+            ]
+          }]
+        }
+        """;
+    DoclingDocument doc = MAPPER.readValue(json, DoclingDocument.class);
+    assertThat(doc.toMarkdown()).isEqualTo("<!-- image -->\n\nA bar chart\n\nBar chart");
+    assertThat(doc.toText()).isEqualTo("A bar chart\n\nBar chart");
+  }
+
+  @Test
+  void toMarkdownAndToTextCacheTheResultOfTheFirstCall() throws IOException {
+    DoclingDocument doc = MAPPER.readValue(resource("dummy_doc.json"), DoclingDocument.class);
+    String jackson2Before = MAPPER.writeValueAsString(doc);
+    String jackson3Before = JSON_MAPPER.writeValueAsString(doc);
+
+    String markdown = doc.toMarkdown();
+    String text = doc.toText();
+
+    assertThat(doc.toMarkdown()).isSameAs(markdown);
+    assertThat(doc.toText()).isSameAs(text);
+
+    String jackson2Json = MAPPER.writeValueAsString(doc);
+    String jackson3Json = JSON_MAPPER.writeValueAsString(doc);
+    assertThat(jackson2Json).doesNotContain("cachedMarkdown", "cachedText");
+    assertThat(jackson3Json).doesNotContain("cachedMarkdown", "cachedText");
+    assertThat(MAPPER.readTree(jackson2Json)).isEqualTo(MAPPER.readTree(jackson2Before));
+    assertThat(JSON_MAPPER.readTree(jackson3Json)).isEqualTo(JSON_MAPPER.readTree(jackson3Before));
+
+    DoclingDocument fromJackson2 = MAPPER.readValue(jackson2Json, DoclingDocument.class);
+    DoclingDocument fromJackson3 = JSON_MAPPER.readValue(jackson3Json, DoclingDocument.class);
+    assertThat(fromJackson2.toMarkdown()).isEqualTo(markdown);
+    assertThat(fromJackson2.toText()).isEqualTo(text);
+    assertThat(fromJackson3.toMarkdown()).isEqualTo(markdown);
+    assertThat(fromJackson3.toText()).isEqualTo(text);
+
+    DoclingDocument copy = doc.toBuilder().build();
+    assertThat(copy.toMarkdown()).isEqualTo(markdown).isNotSameAs(markdown);
+    assertThat(copy.toText()).isEqualTo(text).isNotSameAs(text);
+
+    assertThat(doc.toString()).doesNotContain("cachedMarkdown", "cachedText");
+    assertThat(Arrays.stream(DoclingDocument.Builder.class.getDeclaredMethods()).map(Method::getName))
+        .doesNotContain("cachedMarkdown", "cachedText");
+  }
+
+  /**
+   * Expected values were produced by Python 3.13 ({@code str.capitalize()}).
+   */
+  @ParameterizedTest
+  @CsvSource({
+      "'\u039F\u03A3', '\u039F\u03C2'", // Greek final sigma after a cased letter
+      "'\u03BF\u03C3', '\u039F\u03C3'",
+      "'\u0391\u03A3 \u0399\u03A3', '\u0391\u03C2 \u03B9\u03C2'",
+      "'\u00DF_shape', 'Ss_shape'", // sharp s titlecases to Ss
+      "'\uFB01x', 'Fix'", // fi ligature
+      "'\u0149', '\u02BCN'",
+      "'\u01C4x', '\u01C5x'",
+      "'\u0130', '\u0130'", // dotted capital I lowercases to two code points
+      "'bar_chart', 'Bar_chart'",
+      "'', ''"
+  })
+  void capitalizeMatchesPython(String input, String expected) {
+    assertThat(PyStrings.capitalize(input)).isEqualTo(expected);
+  }
+
+  /**
+   * Classification labels are rendered with {@code _humanize_text()} (underscores to spaces, then
+   * {@code str.capitalize()}) in Python docling-core. Expected values were produced by
+   * docling-core 2.108.0 {@code export_to_markdown()} and {@code export_to_text()}.
+   */
+  @ParameterizedTest
+  @CsvSource({
+      "'\u039F\u03A3', '\u039F\u03C2'",
+      "'\u00DF_shape', 'Ss shape'",
+      "'\uFB01x', 'Fix'",
+      "'bar_chart', 'Bar chart'"
+  })
+  void classificationLabelsAreCapitalizedLikePython(String className, String expected) throws IOException {
+    String json = """
+        {
+          "schema_name": "DoclingDocument",
+          "version": "1.12.0",
+          "name": "classification",
+          "body": {"self_ref": "#/body", "children": [{"$ref": "#/pictures/0"}], "content_layer": "body",
+                   "name": "_root_", "label": "unspecified"},
+          "pictures": [{
+            "self_ref": "#/pictures/0", "parent": {"$ref": "#/body"}, "children": [], "content_layer": "body",
+            "label": "picture",
+            "meta": {"classification": {"predictions": [{"confidence": 0.9, "created_by": "classifier", "class_name": "%s"}]}}
+          }]
+        }
+        """.formatted(className);
+    DoclingDocument doc = MAPPER.readValue(json, DoclingDocument.class);
+    assertThat(doc.toMarkdown()).isEqualTo("<!-- image -->\n\n" + expected);
+    assertThat(doc.toText()).isEqualTo(expected);
+  }
+
+  @Test
+  void hyperlinksWithUnsafeSchemesKeepOnlyTheirText() {
+    assertThat(MarkdownSerializer.isSafeHyperlink("https://example.com")).isTrue();
+    assertThat(MarkdownSerializer.isSafeHyperlink("#section")).isTrue();
+    assertThat(MarkdownSerializer.isSafeHyperlink(" javascript:alert(1)")).isFalse();
+    assertThat(MarkdownSerializer.isSafeHyperlink("data:text/html,x")).isFalse();
+    assertThat(MarkdownSerializer.markdownLinkDestination("https://example.com/a b(c)?x=1&amp;"))
+        .isEqualTo("https://example.com/a%20b%28c%29?x=1&amp;amp;");
+  }
+
+  private static String resource(String name) {
+    try (InputStream in = DoclingDocumentExportTests.class.getResourceAsStream("/export/golden/" + name)) {
+      if (in == null) {
+        throw new IllegalArgumentException("Missing test resource: " + name);
+      }
+      return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    }
+    catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+}

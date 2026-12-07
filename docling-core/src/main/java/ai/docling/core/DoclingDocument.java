@@ -6,6 +6,7 @@ import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
@@ -90,6 +91,47 @@ public class DoclingDocument {
   @JsonProperty("pages")
   @lombok.Singular
   private Map<String, PageItem> pages;
+
+  @JsonIgnore
+  @lombok.ToString.Exclude
+  @lombok.Getter(value = lombok.AccessLevel.PRIVATE, lazy = true)
+  private final String cachedMarkdown = MarkdownSerializer.toMarkdown(this);
+
+  @JsonIgnore
+  @lombok.ToString.Exclude
+  @lombok.Getter(value = lombok.AccessLevel.PRIVATE, lazy = true)
+  private final String cachedText = MarkdownSerializer.toText(this);
+
+  /**
+   * Exports the document to Markdown, like {@code DoclingDocument.export_to_markdown()} with its
+   * default arguments in Python docling-core 2.108.0.
+   * <p>
+   * Only the default export is supported: all body content, pictures as {@code <!-- image -->}
+   * placeholders, no page breaks and no text wrapping. Custom meta fields (for example
+   * {@code docling_legacy__misc}) and the language, entities and code meta fields are not rendered.
+   * <p>
+   * The document is treated as Docling's immutable result; the export is computed on the first call
+   * and cached.
+   *
+   * @return the document as Markdown
+   */
+  public String toMarkdown() {
+    return getCachedMarkdown();
+  }
+
+  /**
+   * Exports the document to plain text, like {@code DoclingDocument.export_to_text()} with its
+   * default arguments in Python docling-core 2.108.0: the Markdown export without escaping, heading
+   * markers, text formatting, hyperlinks, code fences or picture placeholders.
+   * <p>
+   * The document is treated as Docling's immutable result; the export is computed on the first call
+   * and cached.
+   *
+   * @return the document as plain text
+   */
+  public String toText() {
+    return getCachedText();
+  }
 
   // Inner classes for nested types
 
@@ -1217,14 +1259,17 @@ public class DoclingDocument {
 
     @JsonProperty("captions")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular
     private List<RefItem> captions;
 
     @JsonProperty("references")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular
     private List<RefItem> references;
 
     @JsonProperty("footnotes")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular
     private List<RefItem> footnotes;
 
     @JsonProperty("image")

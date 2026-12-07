@@ -1,0 +1,222 @@
+{
+ "schema_name": "DoclingDocument",
+ "version": "1.12.0",
+ "name": "dummy_doc",
+ "origin": {
+  "mimetype": "application/pdf",
+  "binary_hash": 7954723514066505909,
+  "filename": "dummy_doc.pdf"
+ },
+ "furniture": {
+  "self_ref": "#/furniture",
+  "children": [
+   {
+    "$ref": "#/texts/0"
+   }
+  ],
+  "content_layer": "body",
+  "name": "_root_",
+  "label": "unspecified"
+ },
+ "body": {
+  "self_ref": "#/body",
+  "children": [
+   {
+    "$ref": "#/texts/1"
+   },
+   {
+    "$ref": "#/pictures/0"
+   },
+   {
+    "$ref": "#/texts/3"
+   },
+   {
+    "$ref": "#/tables/0"
+   }
+  ],
+  "content_layer": "body",
+  "name": "_root_",
+  "label": "unspecified"
+ },
+ "groups": [],
+ "texts": [
+  {
+   "self_ref": "#/texts/0",
+   "parent": {
+    "$ref": "#/furniture"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "page_header",
+   "orig": "arXiv:2206.01062v1 [cs.CV] 2 Jun 2022",
+   "text": "arXiv:2206.01062v1 [cs.CV] 2 Jun 2022"
+  },
+  {
+   "self_ref": "#/texts/1",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "title",
+   "orig": "DocLayNet: A Large Human-Annotated Dataset for\nDocument-Layout Analysis",
+   "text": "DocLayNet: A Large Human-Annotated Dataset for Document-Layout Analysis"
+  },
+  {
+   "self_ref": "#/texts/2",
+   "parent": {
+    "$ref": "#/pictures/0"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "section_header",
+   "orig": "OPERATION (cont.)",
+   "text": "OPERATION (cont.)",
+   "level": 1
+  },
+  {
+   "self_ref": "#/texts/3",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "caption",
+   "orig": "Figure 1: Four examples of complex page layouts across dif-\nferent document categories",
+   "text": "Figure 1: Four examples of complex page layouts across different document categories"
+  }
+ ],
+ "pictures": [
+  {
+   "self_ref": "#/pictures/0",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/2"
+    }
+   ],
+   "content_layer": "body",
+   "meta": {
+    "description": {
+     "created_by": "model2",
+     "text": "..."
+    },
+    "classification": {
+     "predictions": [
+      {
+       "confidence": 0.78,
+       "created_by": "model1",
+       "class_name": "bar_chart"
+      }
+     ]
+    },
+    "molecule": {
+     "confidence": 0.98,
+     "created_by": "model3-1.0.0",
+     "smi": "CC1=NNC(C2=CN3C=CN=C3C(CC3=CC(F)=CC(F)=C3)=N2)=N1"
+    }
+   },
+   "label": "picture",
+   "captions": [
+    {
+     "$ref": "#/texts/3"
+    }
+   ],
+   "references": [],
+   "footnotes": [],
+   "annotations": [
+    {
+     "kind": "classification",
+     "provenance": "model1",
+     "predicted_classes": [
+      {
+       "class_name": "bar_chart",
+       "confidence": 0.78
+      }
+     ]
+    },
+    {
+     "kind": "description",
+     "text": "...",
+     "provenance": "model2"
+    },
+    {
+     "kind": "molecule_data",
+     "smi": "CC1=NNC(C2=CN3C=CN=C3C(CC3=CC(F)=CC(F)=C3)=N2)=N1",
+     "confidence": 0.98,
+     "class_name": "chemistry_molecular_structure",
+     "segmentation": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0
+      ],
+      [
+       1.0,
+       1.0
+      ]
+     ],
+     "provenance": "model3-1.0.0"
+    }
+   ]
+  },
+  {
+   "self_ref": "#/pictures/1",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "picture",
+   "captions": [],
+   "references": [],
+   "footnotes": [],
+   "annotations": []
+  }
+ ],
+ "tables": [
+  {
+   "self_ref": "#/tables/0",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "meta": {
+    "description": {
+     "created_by": "model3",
+     "text": "A description annotation for this table."
+    }
+   },
+   "label": "table",
+   "captions": [],
+   "references": [],
+   "footnotes": [],
+   "data": {
+    "table_cells": [],
+    "num_rows": 0,
+    "num_cols": 0,
+    "orientation": "rot_0"
+   },
+   "annotations": [
+    {
+     "kind": "description",
+     "text": "A description annotation for this table.",
+     "provenance": "model3"
+    }
+   ]
+  }
+ ],
+ "key_value_items": [],
+ "form_items": [],
+ "pages": {}
+}

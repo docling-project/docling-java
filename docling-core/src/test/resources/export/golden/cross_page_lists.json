@@ -1,0 +1,590 @@
+{
+ "schema_name": "DoclingDocument",
+ "version": "1.12.0",
+ "name": "6b18af59b633f89b96a64aa435e0f7616eb1813d884c4c3da5e4cea9a8f9316b",
+ "furniture": {
+  "self_ref": "#/furniture",
+  "children": [],
+  "content_layer": "furniture",
+  "name": "_root_",
+  "label": "unspecified"
+ },
+ "body": {
+  "self_ref": "#/body",
+  "children": [
+   {
+    "$ref": "#/texts/0"
+   },
+   {
+    "$ref": "#/texts/1"
+   },
+   {
+    "$ref": "#/texts/2"
+   },
+   {
+    "$ref": "#/pictures/0"
+   },
+   {
+    "$ref": "#/texts/3"
+   },
+   {
+    "$ref": "#/groups/0"
+   },
+   {
+    "$ref": "#/texts/12"
+   },
+   {
+    "$ref": "#/texts/13"
+   },
+   {
+    "$ref": "#/texts/14"
+   },
+   {
+    "$ref": "#/texts/25"
+   },
+   {
+    "$ref": "#/texts/26"
+   },
+   {
+    "$ref": "#/texts/27"
+   },
+   {
+    "$ref": "#/pictures/1"
+   },
+   {
+    "$ref": "#/texts/28"
+   },
+   {
+    "$ref": "#/texts/29"
+   },
+   {
+    "$ref": "#/texts/30"
+   }
+  ],
+  "content_layer": "body",
+  "name": "_root_",
+  "label": "unspecified"
+ },
+ "groups": [
+  {
+   "self_ref": "#/groups/0",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/4"
+    },
+    {
+     "$ref": "#/texts/5"
+    },
+    {
+     "$ref": "#/texts/6"
+    },
+    {
+     "$ref": "#/texts/7"
+    },
+    {
+     "$ref": "#/groups/1"
+    },
+    {
+     "$ref": "#/texts/15"
+    },
+    {
+     "$ref": "#/groups/2"
+    },
+    {
+     "$ref": "#/texts/17"
+    },
+    {
+     "$ref": "#/texts/18"
+    },
+    {
+     "$ref": "#/groups/3"
+    }
+   ],
+   "content_layer": "body",
+   "name": "group_0",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/1",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/8"
+    },
+    {
+     "$ref": "#/texts/9"
+    },
+    {
+     "$ref": "#/texts/10"
+    },
+    {
+     "$ref": "#/texts/11"
+    }
+   ],
+   "content_layer": "body",
+   "name": "sublist_level_2_of_7",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/2",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/16"
+    }
+   ],
+   "content_layer": "body",
+   "name": "sublist_level_2_of_15",
+   "label": "list"
+  },
+  {
+   "self_ref": "#/groups/3",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [
+    {
+     "$ref": "#/texts/19"
+    },
+    {
+     "$ref": "#/texts/20"
+    },
+    {
+     "$ref": "#/texts/21"
+    },
+    {
+     "$ref": "#/texts/22"
+    },
+    {
+     "$ref": "#/texts/23"
+    },
+    {
+     "$ref": "#/texts/24"
+    }
+   ],
+   "content_layer": "body",
+   "name": "sublist_level_2_of_18",
+   "label": "list"
+  }
+ ],
+ "texts": [
+  {
+   "self_ref": "#/texts/0",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "section_header",
+   "orig": "DIVERSITY, EQUITY AND INCLUSION",
+   "text": "DIVERSITY, EQUITY AND INCLUSION",
+   "level": 1
+  },
+  {
+   "self_ref": "#/texts/1",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "We are committed to accelerate our efforts  around Diversity, Equity, and Inclusion (DE&I) within  Neurocrine and in the life sciences community.  Our Compensation Committee provides Board  oversight of our DE&I program, and our Chief  Human Resources Officer has managerial  responsibility for our diversity initiatives.",
+   "text": "We are committed to accelerate our efforts  around Diversity, Equity, and Inclusion (DE&I) within  Neurocrine and in the life sciences community.  Our Compensation Committee provides Board  oversight of our DE&I program, and our Chief  Human Resources Officer has managerial  responsibility for our diversity initiatives."
+  },
+  {
+   "self_ref": "#/texts/2",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "To help provide advice and guidance on DE&I  priorities and initiatives, we have in place a DE&I  Council of 11 full-time employees, including our  Chief Corporate Affairs Officer as Chair and  Executive Sponsor. The DE&I Council oversees  priorities and initiatives that support Neurocrine's  DE&I strategic framework and goals. Representing  different backgrounds and roles from across the  company, the DE&I Council meets monthly to  discuss what is being actioned on DE&I, examine  how it's working, and provide input on what  else we should prioritize. As a Biocom California  member organization, we are a signatory to their  DE&I Member Pledge. Our action supports our  commitments under this pledge.",
+   "text": "To help provide advice and guidance on DE&I  priorities and initiatives, we have in place a DE&I  Council of 11 full-time employees, including our  Chief Corporate Affairs Officer as Chair and  Executive Sponsor. The DE&I Council oversees  priorities and initiatives that support Neurocrine's  DE&I strategic framework and goals. Representing  different backgrounds and roles from across the  company, the DE&I Council meets monthly to  discuss what is being actioned on DE&I, examine  how it's working, and provide input on what  else we should prioritize. As a Biocom California  member organization, we are a signatory to their  DE&I Member Pledge. Our action supports our  commitments under this pledge."
+  },
+  {
+   "self_ref": "#/texts/3",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Our multi-faceted DE&I program includes the  following initiatives:",
+   "text": "Our multi-faceted DE&I program includes the  following initiatives:"
+  },
+  {
+   "self_ref": "#/texts/4",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "•  Mentorships and internship programs featuring  diverse employees and students",
+   "text": "•  Mentorships and internship programs featuring  diverse employees and students",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/5",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "•  Wylie Vale Neurocrine Biosciences SD2  Scholarship , which focuses on supporting the  growth and development of underrepresented  collegiate students pursuing a STEM- related degree",
+   "text": "•  Wylie Vale Neurocrine Biosciences SD2  Scholarship , which focuses on supporting the  growth and development of underrepresented  collegiate students pursuing a STEM- related degree",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/6",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "•  Career watch for high-potential diverse talent",
+   "text": "•  Career watch for high-potential diverse talent",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/7",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "•  Build Science, Technology, Engineering and  Mathematics (STEM) employee candidate  pipeline via involvement with:",
+   "text": "•  Build Science, Technology, Engineering and  Mathematics (STEM) employee candidate  pipeline via involvement with:",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/8",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "» Historically Black Colleges and Universities  (HBCUs) site visits and career fairs",
+   "text": "» Historically Black Colleges and Universities  (HBCUs) site visits and career fairs",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/9",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "» The National Sales Network (NSN), the premier  conference for Black sales professionals.  Neurocrine has been a gold sponsor of the  event and represented at the NSN career fair.",
+   "text": "» The National Sales Network (NSN), the premier  conference for Black sales professionals.  Neurocrine has been a gold sponsor of the  event and represented at the NSN career fair.",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/10",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "» The Ocean Discovery Institute  (nonprofit  organization using science to empower  young people from underserved urban  communities to transform their lives, their  community, and our world as scientific and  conservation leaders)",
+   "text": "» The Ocean Discovery Institute  (nonprofit  organization using science to empower  young people from underserved urban  communities to transform their lives, their  community, and our world as scientific and  conservation leaders)",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/11",
+   "parent": {
+    "$ref": "#/groups/1"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "» San Diego Squared  (STEM-focused nonprofit  organization connecting underrepresented  student to the power of STEM by providing  access to education, mentorship and  resources to develop STEM careers)",
+   "text": "» San Diego Squared  (STEM-focused nonprofit  organization connecting underrepresented  student to the power of STEM by providing  access to education, mentorship and  resources to develop STEM careers)",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/12",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "page_footer",
+   "orig": "16    Neurocrine Biosciences",
+   "text": "16    Neurocrine Biosciences"
+  },
+  {
+   "self_ref": "#/texts/13",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "page_footer",
+   "orig": "2024 Corporate Sustainability Report",
+   "text": "2024 Corporate Sustainability Report"
+  },
+  {
+   "self_ref": "#/texts/14",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "page_footer",
+   "orig": "< Return to ToC >",
+   "text": "< Return to ToC >"
+  },
+  {
+   "self_ref": "#/texts/15",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "•  Build upon DE&I employee education  initiatives including:",
+   "text": "•  Build upon DE&I employee education  initiatives including:",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/16",
+   "parent": {
+    "$ref": "#/groups/2"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "» Engaging all employees, including the  CEO and Management Committee, in our  Unconscious Bias Learning Program, Trust  Workshop, and anti-harassment and anti- discrimination training. Our anti-harassment  and anti-discrimination trainings are  reviewed annually.",
+   "text": "» Engaging all employees, including the  CEO and Management Committee, in our  Unconscious Bias Learning Program, Trust  Workshop, and anti-harassment and anti- discrimination training. Our anti-harassment  and anti-discrimination trainings are  reviewed annually.",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/17",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "•  Onsite mothers' room for nursing moms",
+   "text": "•  Onsite mothers' room for nursing moms",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/18",
+   "parent": {
+    "$ref": "#/groups/0"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "•  Celebration and promotion of widely recognized  diversity and inclusion awareness months and  days including but not limited to:",
+   "text": "•  Celebration and promotion of widely recognized  diversity and inclusion awareness months and  days including but not limited to:",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/19",
+   "parent": {
+    "$ref": "#/groups/3"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "» Asian American and Pacific Islander  Heritage Month",
+   "text": "» Asian American and Pacific Islander  Heritage Month",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/20",
+   "parent": {
+    "$ref": "#/groups/3"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "» Black History Month",
+   "text": "» Black History Month",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/21",
+   "parent": {
+    "$ref": "#/groups/3"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "» Hispanic Heritage Month",
+   "text": "» Hispanic Heritage Month",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/22",
+   "parent": {
+    "$ref": "#/groups/3"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "» Juneteenth",
+   "text": "» Juneteenth",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/23",
+   "parent": {
+    "$ref": "#/groups/3"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "» Pride Month",
+   "text": "» Pride Month",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/24",
+   "parent": {
+    "$ref": "#/groups/3"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "list_item",
+   "orig": "» Women's History Month",
+   "text": "» Women's History Month",
+   "enumerated": false,
+   "marker": "-"
+  },
+  {
+   "self_ref": "#/texts/25",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "section_header",
+   "orig": "Employee resource networks",
+   "text": "Employee resource networks",
+   "level": 1
+  },
+  {
+   "self_ref": "#/texts/26",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "Valuing the broad range of diversity at Neurocrine  Biosciences, we recognize the important role  that Employee Resource Networks (ERNs) play  in creating an inclusive culture where all huge  employees can thrive. ERNs are open to all  employees to join for support and connection  based on common interests, backgrounds,  or demographics, promoting a more diverse,  equitable, and inclusive workplace. Aimed at being  educational and supportive, ERNs align with our  overall DE&I strategy.",
+   "text": "Valuing the broad range of diversity at Neurocrine  Biosciences, we recognize the important role  that Employee Resource Networks (ERNs) play  in creating an inclusive culture where all huge  employees can thrive. ERNs are open to all  employees to join for support and connection  based on common interests, backgrounds,  or demographics, promoting a more diverse,  equitable, and inclusive workplace. Aimed at being  educational and supportive, ERNs align with our  overall DE&I strategy."
+  },
+  {
+   "self_ref": "#/texts/27",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "text",
+   "orig": "ERNs are supported by an Executive Sponsor  and the Director of DE&I and governed by a  core leadership team group of 5-6 volunteers,  representing the field and corporate office. We  currently have an Asian ERN, Black ERN, Christian  ERN, disAbility ERN, Hispanic ERN, Young Professionals  ERN, and a Women ERN, and we welcome the  formation of ERNs for LGBTQIA+ people, veterans,  people of all faiths, and other underrepresented  groups.",
+   "text": "ERNs are supported by an Executive Sponsor  and the Director of DE&I and governed by a  core leadership team group of 5-6 volunteers,  representing the field and corporate office. We  currently have an Asian ERN, Black ERN, Christian  ERN, disAbility ERN, Hispanic ERN, Young Professionals  ERN, and a Women ERN, and we welcome the  formation of ERNs for LGBTQIA+ people, veterans,  people of all faiths, and other underrepresented  groups."
+  },
+  {
+   "self_ref": "#/texts/28",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "page_footer",
+   "orig": "17    Neurocrine Biosciences",
+   "text": "17    Neurocrine Biosciences"
+  },
+  {
+   "self_ref": "#/texts/29",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "page_footer",
+   "orig": "2024 Corporate Sustainability Report",
+   "text": "2024 Corporate Sustainability Report"
+  },
+  {
+   "self_ref": "#/texts/30",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "page_footer",
+   "orig": "< Return to ToC >",
+   "text": "< Return to ToC >"
+  }
+ ],
+ "pictures": [
+  {
+   "self_ref": "#/pictures/0",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "picture",
+   "captions": [],
+   "references": [],
+   "footnotes": [],
+   "annotations": []
+  },
+  {
+   "self_ref": "#/pictures/1",
+   "parent": {
+    "$ref": "#/body"
+   },
+   "children": [],
+   "content_layer": "body",
+   "label": "picture",
+   "captions": [],
+   "references": [],
+   "footnotes": [],
+   "annotations": []
+  }
+ ],
+ "tables": [],
+ "key_value_items": [],
+ "form_items": [],
+ "pages": {}
+}

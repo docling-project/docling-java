@@ -91,6 +91,31 @@ public class DoclingDocument {
   @lombok.Singular
   private Map<String, PageItem> pages;
 
+  /**
+   * Exports the document to Markdown, like {@code DoclingDocument.export_to_markdown()} with its
+   * default arguments in Python docling-core (the version is in the test resources, under
+   * {@code export/DOCLING_CORE_VERSION}).
+   * <p>
+   * Only the default export is supported: all body content, pictures as {@code <!-- image -->}
+   * placeholders, no page breaks and no text wrapping. Custom meta fields are not rendered.
+   *
+   * @return the document as Markdown
+   */
+  public String toMarkdown() {
+    return MarkdownSerializer.toMarkdown(this);
+  }
+
+  /**
+   * Exports the document to plain text, like {@code DoclingDocument.export_to_text()} with its
+   * default arguments in Python docling-core: the Markdown export without escaping, heading
+   * markers, text formatting, hyperlinks, code fences or picture placeholders.
+   *
+   * @return the document as plain text
+   */
+  public String toText() {
+    return MarkdownSerializer.toText(this);
+  }
+
   // Inner classes for nested types
 
   @JsonInclude(JsonInclude.Include.NON_EMPTY)

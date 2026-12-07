@@ -38,105 +38,204 @@ final class WcWidth {
    * Width of a string, or -1 if it contains a control character.
    */
   static int width(String text) {
-    int[] cps = text.codePoints().toArray();
-    int end = cps.length;
-    int totalWidth = 0;
-    int idx = 0;
-    int lastMeasuredIdx = -2;
-    int lastMeasuredUcs = -1;
-    int lastMeasuredWidth = 0;
-    boolean prevWasVirama = false;
-    boolean riUnpaired = false;
-    int clusterWidth = 0;
-
-    while (idx < end) {
-      int ucs = cps[idx];
-      boolean riUnpairedBefore = riUnpaired;
-      riUnpaired = false;
-
-      if (ucs == ZWJ) {
-        if (prevWasVirama) {
-          idx += 1;
-        }
-        else if (idx + 1 < end) {
-          lastMeasuredWidth = 0;
-          prevWasVirama = false;
-          idx += 2;
-        }
-        else {
-          prevWasVirama = false;
-          idx += 1;
-        }
-        continue;
+    StringWidthScanner scanner = new StringWidthScanner(text.codePoints().toArray());
+    while (scanner.hasNext()) {
+      scanner.beginCodePoint();
+      if (scanner.isZeroWidthJoiner()) {
+        scanner.consumeZeroWidthJoiner();
       }
+      else if (scanner.isVariationSelectorAfterBase()) {
+        scanner.applyVariationSelector();
+      }
+      else if (scanner.isPairedRegionalIndicator()) {
+        scanner.consumePairedRegionalIndicator();
+      }
+      else if (scanner.isSkinToneModifierAfterEmoji()) {
+        scanner.consumeSkinToneModifier();
+      }
+      else if (!scanner.measureCodePoint()) {
+        return -1;
+      }
+    }
+    return scanner.result();
+  }
 
-      if (ucs == VS16 && lastMeasuredIdx >= 0) {
+  /**
+   * State of one pass over the code points of a string, mirroring the pure-Python
+   * {@code wcswidth()} of wcwidth 0.9.5. Widths accumulate per grapheme cluster in
+   * {@code clusterWidth}; a finished cluster is moved to {@code totalWidth} when the next one
+   * starts. Each {@code consume...} or {@code measure...} method handles one kind of code point and
+   * advances past what it consumed.
+   */
+  private static final class StringWidthScanner {
+
+    private static final int NO_BASE = -2;
+
+    private final int[] codePoints;
+    @lombok.experimental.NonFinal
+    private int idx = 0;
+    @lombok.experimental.NonFinal
+    private int totalWidth = 0;
+    @lombok.experimental.NonFinal
+    private int clusterWidth = 0;
+    @lombok.experimental.NonFinal
+    private int lastMeasuredIdx = NO_BASE;
+    @lombok.experimental.NonFinal
+    private int lastMeasuredUcs = -1;
+    @lombok.experimental.NonFinal
+    private int lastMeasuredWidth = 0;
+    @lombok.experimental.NonFinal
+    private boolean prevWasVirama = false;
+    @lombok.experimental.NonFinal
+    private boolean regionalIndicatorUnpaired = false;
+    @lombok.experimental.NonFinal
+    private boolean regionalIndicatorUnpairedBefore = false;
+
+    StringWidthScanner(int[] codePoints) {
+      this.codePoints = codePoints;
+    }
+
+    boolean hasNext() {
+      return idx < codePoints.length;
+    }
+
+    /**
+     * Starts a code point. A regional indicator only pairs with the one immediately before it, so
+     * any other code point in between ends the pair.
+     */
+    void beginCodePoint() {
+      regionalIndicatorUnpairedBefore = regionalIndicatorUnpaired;
+      regionalIndicatorUnpaired = false;
+    }
+
+    int result() {
+      return totalWidth + clusterWidth;
+    }
+
+    private int current() {
+      return codePoints[idx];
+    }
+
+    boolean isZeroWidthJoiner() {
+      return current() == ZWJ;
+    }
+
+    /**
+     * A ZWJ joins the next code point to the current cluster without adding width, except right
+     * after a virama, where it is just skipped.
+     */
+    void consumeZeroWidthJoiner() {
+      if (prevWasVirama) {
+        idx += 1;
+      }
+      else if (idx + 1 < codePoints.length) {
+        lastMeasuredWidth = 0;
+        prevWasVirama = false;
+        idx += 2;
+      }
+      else {
+        prevWasVirama = false;
+        idx += 1;
+      }
+    }
+
+    boolean isVariationSelectorAfterBase() {
+      int ucs = current();
+      return (ucs == VS16 || ucs == VS15) && lastMeasuredIdx >= 0;
+    }
+
+    /**
+     * VS16 (emoji presentation) widens a narrow base to 2 cells; VS15 (text presentation) narrows a
+     * wide base to 1 cell. Either selector ends the base, so a second selector has no effect.
+     */
+    void applyVariationSelector() {
+      if (current() == VS16) {
         if (inRanges(lastMeasuredUcs, VS16_NARROW_TO_WIDE)) {
           clusterWidth = 2;
         }
-        lastMeasuredIdx = -2;
-        idx += 1;
-        continue;
       }
-
-      if (ucs == VS15 && lastMeasuredIdx >= 0) {
-        if (inRanges(lastMeasuredUcs, VS15_WIDE_TO_NARROW) && lastMeasuredWidth == 2) {
-          totalWidth -= 1;
-        }
-        lastMeasuredIdx = -2;
-        idx += 1;
-        continue;
+      else if (inRanges(lastMeasuredUcs, VS15_WIDE_TO_NARROW) && lastMeasuredWidth == 2) {
+        totalWidth -= 1;
       }
+      lastMeasuredIdx = NO_BASE;
+      idx += 1;
+    }
 
-      if (ucs > 0xFFFF) {
-        if (ucs >= REGIONAL_INDICATOR_FIRST && ucs <= REGIONAL_INDICATOR_LAST) {
-          riUnpaired = !riUnpairedBefore;
-          if (riUnpairedBefore) {
-            lastMeasuredUcs = ucs;
-            idx += 1;
-            continue;
-          }
-        }
-        else if (ucs >= FITZPATRICK_FIRST && ucs <= FITZPATRICK_LAST && inRanges(lastMeasuredUcs, EMOJI_ZWJ)) {
-          idx += 1;
-          continue;
-        }
-      }
+    /**
+     * The second regional indicator of a flag pair; the first one is measured like any other
+     * character.
+     */
+    boolean isPairedRegionalIndicator() {
+      return regionalIndicatorUnpairedBefore && isRegionalIndicator(current());
+    }
 
+    void consumePairedRegionalIndicator() {
+      lastMeasuredUcs = current();
+      idx += 1;
+    }
+
+    boolean isSkinToneModifierAfterEmoji() {
+      int ucs = current();
+      return ucs >= FITZPATRICK_FIRST && ucs <= FITZPATRICK_LAST && inRanges(lastMeasuredUcs, EMOJI_ZWJ);
+    }
+
+    void consumeSkinToneModifier() {
+      idx += 1;
+    }
+
+    /**
+     * Measures any other code point. Returns false for control characters, which make the whole
+     * string unmeasurable.
+     */
+    boolean measureCodePoint() {
+      int ucs = current();
+      regionalIndicatorUnpaired = isRegionalIndicator(ucs) && !regionalIndicatorUnpairedBefore;
       int w = width(ucs);
       if (w < 0) {
-        return -1;
+        return false;
       }
       if (w > 0) {
-        if (prevWasVirama) {
-          clusterWidth = 2;
-        }
-        else if (clusterWidth != 0) {
-          totalWidth += clusterWidth;
-          clusterWidth = w;
-        }
-        else {
-          clusterWidth = w;
-        }
-        lastMeasuredIdx = idx;
-        lastMeasuredUcs = ucs;
-        lastMeasuredWidth = w;
-        prevWasVirama = false;
+        startOrExtendCluster(ucs, w);
       }
-      else if (inRanges(ucs, VIRAMA)) {
+      else {
+        applyZeroWidthMark(ucs);
+      }
+      idx += 1;
+      return true;
+    }
+
+    private void startOrExtendCluster(int ucs, int w) {
+      if (prevWasVirama) {
+        // A consonant after a virama forms a conjunct with the previous one, capped at 2 cells.
+        clusterWidth = 2;
+      }
+      else {
+        totalWidth += clusterWidth;
+        clusterWidth = w;
+      }
+      lastMeasuredIdx = idx;
+      lastMeasuredUcs = ucs;
+      lastMeasuredWidth = w;
+      prevWasVirama = false;
+    }
+
+    private void applyZeroWidthMark(int ucs) {
+      if (inRanges(ucs, VIRAMA)) {
         prevWasVirama = true;
       }
       else if (lastMeasuredIdx >= 0 && inRanges(ucs, SPACING_MARK)) {
         clusterWidth = 2;
-        lastMeasuredIdx = -2;
+        lastMeasuredIdx = NO_BASE;
         prevWasVirama = false;
       }
       else {
         prevWasVirama = false;
       }
-      idx += 1;
     }
-    return totalWidth + clusterWidth;
+
+    private static boolean isRegionalIndicator(int ucs) {
+      return ucs >= REGIONAL_INDICATOR_FIRST && ucs <= REGIONAL_INDICATOR_LAST;
+    }
   }
 
   private static boolean inRanges(int codePoint, int[] ranges) {

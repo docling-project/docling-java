@@ -7,7 +7,9 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
@@ -75,6 +77,41 @@ class DoclingDocumentExportTests {
     DoclingDocument doc = MAPPER.readValue(json, DoclingDocument.class);
     assertThat(doc.toMarkdown()).isEqualTo("<!-- image -->\n\nA bar chart\n\nBar chart");
     assertThat(doc.toText()).isEqualTo("A bar chart\n\nBar chart");
+  }
+
+  @Test
+  void toMarkdownAndToTextCacheTheResultOfTheFirstCall() throws IOException {
+    DoclingDocument doc = MAPPER.readValue(resource("dummy_doc.json"), DoclingDocument.class);
+    String jackson2Before = MAPPER.writeValueAsString(doc);
+    String jackson3Before = JSON_MAPPER.writeValueAsString(doc);
+
+    String markdown = doc.toMarkdown();
+    String text = doc.toText();
+
+    assertThat(doc.toMarkdown()).isSameAs(markdown);
+    assertThat(doc.toText()).isSameAs(text);
+
+    String jackson2Json = MAPPER.writeValueAsString(doc);
+    String jackson3Json = JSON_MAPPER.writeValueAsString(doc);
+    assertThat(jackson2Json).doesNotContain("cachedMarkdown", "cachedText");
+    assertThat(jackson3Json).doesNotContain("cachedMarkdown", "cachedText");
+    assertThat(MAPPER.readTree(jackson2Json)).isEqualTo(MAPPER.readTree(jackson2Before));
+    assertThat(JSON_MAPPER.readTree(jackson3Json)).isEqualTo(JSON_MAPPER.readTree(jackson3Before));
+
+    DoclingDocument fromJackson2 = MAPPER.readValue(jackson2Json, DoclingDocument.class);
+    DoclingDocument fromJackson3 = JSON_MAPPER.readValue(jackson3Json, DoclingDocument.class);
+    assertThat(fromJackson2.toMarkdown()).isEqualTo(markdown);
+    assertThat(fromJackson2.toText()).isEqualTo(text);
+    assertThat(fromJackson3.toMarkdown()).isEqualTo(markdown);
+    assertThat(fromJackson3.toText()).isEqualTo(text);
+
+    DoclingDocument copy = doc.toBuilder().build();
+    assertThat(copy.toMarkdown()).isEqualTo(markdown).isNotSameAs(markdown);
+    assertThat(copy.toText()).isEqualTo(text).isNotSameAs(text);
+
+    assertThat(doc.toString()).doesNotContain("cachedMarkdown", "cachedText");
+    assertThat(Arrays.stream(DoclingDocument.Builder.class.getDeclaredMethods()).map(Method::getName))
+        .doesNotContain("cachedMarkdown", "cachedText");
   }
 
   @Test

@@ -1,12 +1,27 @@
 """Regenerate the Markdown and plain-text export golden files with Python docling-core.
 
-Usage (with the docling-core version in DOCLING_CORE_VERSION installed):
+The golden files are pinned to docling-core v2.108.0 (the version recorded in
+``docling-core/src/test/resources/export/DOCLING_CORE_VERSION``). To regenerate them,
+from the root of this repository:
 
-    python generate_golden_files.py <docling-core checkout>/tests/data/doc golden
+1. Create a virtual environment and install that exact version::
 
-For each source document this writes <name>.json, <name>.md (export_to_markdown())
-and <name>.txt (export_to_text()). The JSON is trimmed to what the default exports
-read, and the exports are taken from the trimmed document after it is reloaded:
+       python -m venv .venv
+       .venv/bin/pip install docling-core==2.108.0
+
+2. Clone docling-core at the same tag, for its test data::
+
+       git clone --branch v2.108.0 --depth 1 https://github.com/docling-project/docling-core.git ../docling-core-py
+
+3. Run this script, which writes into the golden directory of the test resources::
+
+       .venv/bin/python docling-core/src/test/python/generate_golden_files.py \
+           ../docling-core-py/tests/data/doc docling-core/src/test/resources/export/golden
+
+For each source document this writes <name>.json (pretty-printed with indent=1),
+<name>.md (export_to_markdown()) and <name>.txt (export_to_text()). The JSON is
+trimmed to what the default exports read, and the exports are taken from the
+trimmed document after it is reloaded:
 
 - page images, provenance, pages and table grids are dropped (the grid is rebuilt
   from the table cells), as the default exports do not use them;
@@ -90,7 +105,7 @@ for name, src in SOURCES.items():
     doc = DoclingDocument.load_from_yaml(path) if src.endswith(".yaml") else DoclingDocument.load_from_json(path)
     data = trim(doc.export_to_dict())
     trimmed = trim(DoclingDocument.model_validate(data).export_to_dict())
-    text = json.dumps(trimmed, ensure_ascii=False, separators=(",", ":")) + "\n"
+    text = json.dumps(trimmed, ensure_ascii=False, indent=1) + "\n"
     reloaded = DoclingDocument.model_validate_json(text)
     markdown, plain = reloaded.export_to_markdown(), reloaded.export_to_text()
     # the written JSON must reproduce the exports by itself, and carry no custom meta fields

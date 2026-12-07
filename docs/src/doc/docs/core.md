@@ -46,3 +46,24 @@ reflection hints for these models are unnecessary.
 The `DoclingDocument` class is the primary representation of a document in Docling. It can be retrieved as the result of a document conversion process against a Docling Serve backend via the [`docling-serve-api`](docling-serve/serve-api.md) or [`docling-serve-client`](docling-serve/serve-client.md) modules.
 
 To learn more about the `DoclingDocument` model and related types, refer to the Docling documentation: [Docling Document](https://docling-project.github.io/docling/concepts/docling_document/).
+
+## Exporting to Markdown and plain text
+
+`DoclingDocument` can export itself to Markdown and to plain text, like the `export_to_markdown()` and `export_to_text()` methods of Python docling-core:
+
+```java
+DoclingDocument doc = ...; // for example, the result of a conversion with Docling Serve
+
+String markdown = doc.toMarkdown();
+String text = doc.toText();
+```
+
+The output matches `export_to_markdown()` and `export_to_text()` of Python docling-core 2.108.0 with their default options: all body content, picture placeholders (`<!-- image -->`), no page breaks and no text wrapping. `toText()` is the Markdown export without Markdown syntax. Both results are computed on the first call and cached; the document is treated as Docling's immutable result.
+
+Not covered:
+
+- Non-default export options (page breaks, page/label/range filters, embedded or referenced images, text wrapping, compact tables, layout caption placement)
+- Custom meta fields (e.g. `docling_legacy__misc`) and the language, entities and code meta fields, which Python prints as raw object text such as `{'foo': 'bar'}`
+- tabulate's multi-line mode, which a cell containing `\r` switches on
+- Python's load-time repairs: inline-group spacing for documents older than schema 1.11.0, misplaced list items, table children from rich cells (documents exported by docling-core/docling-serve already include these)
+- Complex emoji sequences may not be measured exactly like wcwidth

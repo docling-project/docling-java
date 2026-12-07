@@ -6,7 +6,8 @@ package ai.docling.core;
  * uses to pad Markdown table cells.
  * <p>
  * The algorithm follows the pure-Python {@code wcswidth()} of wcwidth 0.9.5 and the tables below
- * are generated from that version by {@code generate_wcwidth_tables.py} (in the test resources).
+ * are generated from that version by {@code generate_wcwidth_tables.py} (in
+ * {@code docling-core/src/test/python}).
  */
 final class WcWidth {
 

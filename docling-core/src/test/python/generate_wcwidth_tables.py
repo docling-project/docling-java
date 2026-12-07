@@ -5,7 +5,9 @@ cells with wcwidth.wcswidth(). This script dumps the per-character widths and th
 code point sets that wcswidth() consults, so that WcWidth.java can be regenerated
 when the pinned wcwidth version changes.
 
-Usage: python generate_wcwidth_tables.py > tables.txt
+Usage (from the root of this repository):
+
+    python docling-core/src/test/python/generate_wcwidth_tables.py > tables.txt
 """
 from importlib.metadata import version
 

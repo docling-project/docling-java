@@ -104,13 +104,14 @@ public class DoclingDocument {
 
   /**
    * Exports the document to Markdown, like {@code DoclingDocument.export_to_markdown()} with its
-   * default arguments in Python docling-core (the version is in the test resources, under
-   * {@code export/DOCLING_CORE_VERSION}).
+   * default arguments in Python docling-core 2.108.0.
    * <p>
    * Only the default export is supported: all body content, pictures as {@code <!-- image -->}
-   * placeholders, no page breaks and no text wrapping. Custom meta fields are not rendered.
+   * placeholders, no page breaks and no text wrapping. Custom meta fields (for example
+   * {@code docling_legacy__misc}) and the language, entities and code meta fields are not rendered.
    * <p>
-   * The result is computed on the first call and cached for later calls.
+   * The document is treated as Docling's immutable result; the export is computed on the first call
+   * and cached.
    *
    * @return the document as Markdown
    */
@@ -120,10 +121,11 @@ public class DoclingDocument {
 
   /**
    * Exports the document to plain text, like {@code DoclingDocument.export_to_text()} with its
-   * default arguments in Python docling-core: the Markdown export without escaping, heading
+   * default arguments in Python docling-core 2.108.0: the Markdown export without escaping, heading
    * markers, text formatting, hyperlinks, code fences or picture placeholders.
    * <p>
-   * The result is computed on the first call and cached for later calls.
+   * The document is treated as Docling's immutable result; the export is computed on the first call
+   * and cached.
    *
    * @return the document as plain text
    */
@@ -1257,14 +1259,17 @@ public class DoclingDocument {
 
     @JsonProperty("captions")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular
     private List<RefItem> captions;
 
     @JsonProperty("references")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular
     private List<RefItem> references;
 
     @JsonProperty("footnotes")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular
     private List<RefItem> footnotes;
 
     @JsonProperty("image")

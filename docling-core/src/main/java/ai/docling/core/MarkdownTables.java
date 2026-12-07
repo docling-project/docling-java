@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -31,10 +32,10 @@ final class MarkdownTables {
   private static final Pattern THOUSANDS_NUMBER = Pattern
       .compile("(?:[+-]?[0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]*)?|(?:\\.[0-9]+)?)\\n?");
 
-  private static final Pattern PY_INT = Pattern.compile("[+-]?\\p{Nd}(?:_?\\p{Nd})*");
+  private static final Pattern PY_INT = Pattern.compile("[+-]?\\p{Nd}(?:_?\\p{Nd})*+");
 
   private static final Pattern PY_FLOAT = Pattern
-      .compile("[+-]?(?:(?:\\p{Nd}(?:_?\\p{Nd})*)(?:\\.(?:\\p{Nd}(?:_?\\p{Nd})*)?)?" + "|\\.\\p{Nd}(?:_?\\p{Nd})*)(?:[eE][+-]?\\p{Nd}(?:_?\\p{Nd})*)?");
+      .compile("[+-]?(?:(?:\\p{Nd}(?:_?\\p{Nd})*+)(?:\\.(?:\\p{Nd}(?:_?\\p{Nd})*+)?)?" + "|\\.\\p{Nd}(?:_?\\p{Nd})*+)(?:[eE][+-]?\\p{Nd}(?:_?\\p{Nd})*+)?");
 
   private static final Pattern PY_FLOAT_SPECIAL = Pattern.compile("(?i)[+-]?(?:inf|infinity|nan)");
 
@@ -379,9 +380,19 @@ final class MarkdownTables {
     return ColumnType.STR;
   }
 
-  /** Whether Python's {@code int(s)} accepts the string. */
+  /**
+   * Python's default {@code sys.get_int_max_str_digits()}: converting a string with more decimal
+   * digits to an {@code int} raises {@code ValueError}.
+   */
+  private static final int PY_INT_MAX_STR_DIGITS = 4300;
+
+  /**
+   * Whether Python's {@code int(s)} accepts the string. Python 3.11+ rejects strings with more than
+   * 4300 decimal digits, so tabulate does not treat such cells as integers.
+   */
   private static boolean isInt(String s) {
-    return PY_INT.matcher(PyStrings.strip(s)).matches();
+    String stripped = PyStrings.strip(s);
+    return PY_INT.matcher(stripped).matches() && stripped.codePoints().filter(Character::isDigit).count() <= PY_INT_MAX_STR_DIGITS;
   }
 
   /**
@@ -391,7 +402,7 @@ final class MarkdownTables {
   private static boolean isNumber(String s) {
     String stripped = PyStrings.strip(s);
     if (PY_FLOAT_SPECIAL.matcher(stripped).matches()) {
-      String lower = s.toLowerCase(java.util.Locale.ROOT);
+      String lower = s.toLowerCase(Locale.ROOT);
       return lower.equals("inf") || lower.equals("-inf") || lower.equals("nan");
     }
     if (!PY_FLOAT.matcher(stripped).matches()) {

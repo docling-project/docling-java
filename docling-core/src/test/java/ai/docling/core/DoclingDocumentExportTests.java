@@ -21,8 +21,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Tests {@link DoclingDocument#toMarkdown()} and {@link DoclingDocument#toText()} against golden
- * files written by Python docling-core (see {@code export/generate_golden_files.py} and
- * {@code export/DOCLING_CORE_VERSION} in the test resources).
+ * files written by Python docling-core (see {@code docling-core/src/test/python/generate_golden_files.py}
+ * and {@code export/DOCLING_CORE_VERSION} in the test resources).
  */
 class DoclingDocumentExportTests {
   private static final ObjectMapper MAPPER = new ObjectMapper();

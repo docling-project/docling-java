@@ -16,7 +16,23 @@ final class PyStrings {
    * whitespace, unlike {@link Character#isWhitespace(int)}).
    */
   static boolean isSpace(int cp) {
-    return (cp >= 0x09 && cp <= 0x0D) || (cp >= 0x1C && cp <= 0x20) || cp == 0x85 || cp == 0xA0 || cp == 0x1680 || (cp >= 0x2000 && cp <= 0x200A) || cp == 0x2028 || cp == 0x2029 || cp == 0x202F || cp == 0x205F || cp == 0x3000;
+    return switch (cp) {
+      case 0x09, 0x0A, 0x0B, 0x0C, 0x0D, // CHARACTER TABULATION .. CARRIAGE RETURN
+          0x1C, 0x1D, 0x1E, 0x1F, // INFORMATION SEPARATOR FOUR .. ONE
+          0x20, // SPACE
+          0x85, // NEXT LINE
+          0xA0, // NO-BREAK SPACE
+          0x1680, // OGHAM SPACE MARK
+          0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006, 0x2007, 0x2008, 0x2009, 0x200A, // EN QUAD .. HAIR SPACE
+          0x2028, // LINE SEPARATOR
+          0x2029, // PARAGRAPH SEPARATOR
+          0x202F, // NARROW NO-BREAK SPACE
+          0x205F, // MEDIUM MATHEMATICAL SPACE
+          0x3000 -> // IDEOGRAPHIC SPACE
+          true;
+      default ->
+          false;
+    };
   }
 
   /**
@@ -99,7 +115,7 @@ final class PyStrings {
   /**
    * The full Unicode titlecase mapping of a single code point, like the first character of Python
    * {@code str.capitalize()}. {@link Character#toTitleCase(int)} only returns one code point, so the
-   * unconditional multi-code-point titlecase mappings of Unicode {@code SpecialCasing.txt} are
+   * unconditional multi-code-point titlecase mappings of Unicode 15.1 {@code SpecialCasing.txt} are
    * listed here (e.g. {@code ß} to {@code Ss}, {@code ŉ} to {@code ʼN}, {@code ﬁ} to {@code Fi}).
    */
   private static String titleCase(int cp) {

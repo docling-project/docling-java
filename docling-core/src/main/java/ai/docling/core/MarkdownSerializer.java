@@ -3,6 +3,7 @@ package ai.docling.core;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -59,6 +60,10 @@ import ai.docling.core.DoclingDocument.TopicsMetaField;
  * nesting level, whether the node sits in an inline group and whether it sits in a table cell.
  * Only the default export options are supported (all body content, no page breaks, picture
  * placeholders and no text wrapping).
+ * <p>
+ * A single {@code markdown} flag switches between the two formats, where Python uses a separate
+ * {@code PlainTextDocSerializer} subclass. Any Markdown-only decoration must check this flag, so
+ * that it does not leak into {@link DoclingDocument#toText()}.
  */
 final class MarkdownSerializer {
 
@@ -90,7 +95,11 @@ final class MarkdownSerializer {
 
   private static final Pattern SPECIAL_URL = Pattern.compile("(?i)((?:https?|wss?|ftp)://[^/?#]*)([?#].*)?");
 
-  /** A serialized part, with the document items it was made from, like {@code SerializationResult}. */
+  /**
+   * A serialized part, with the document items it was made from, like {@code SerializationResult}.
+   * {@code spans} is only read in {@link #serializeList}, to find the parent inline group of the
+   * first span.
+   */
   private record Result(
       String text,
       List<Object> spans) {
@@ -110,6 +119,9 @@ final class MarkdownSerializer {
 
   private final Set<String> excludedRefs;
 
+  /** For each list group, the position of each child in its children list, by the resolved child. */
+  private final Map<GroupItem, Map<Object, Integer>> listChildPositions = new IdentityHashMap<>();
+
   private MarkdownSerializer(DoclingDocument doc, boolean markdown) {
     this.doc = doc;
     this.markdown = markdown;
@@ -121,12 +133,12 @@ final class MarkdownSerializer {
 
   /** Like {@code DoclingDocument.export_to_markdown()} with its default arguments. */
   static String toMarkdown(DoclingDocument doc) {
-    return new MarkdownSerializer(doc, true).serialize(null, 0, false, new HashSet<>(), false, false).text();
+    return new MarkdownSerializer(doc, true).serialize(null, Params.DEFAULT, new HashSet<>()).text();
   }
 
   /** Like {@code DoclingDocument.export_to_text()} with its default arguments. */
   static String toText(DoclingDocument doc) {
-    return new MarkdownSerializer(doc, false).serialize(null, 0, false, new HashSet<>(), false, false).text();
+    return new MarkdownSerializer(doc, false).serialize(null, Params.DEFAULT, new HashSet<>()).text();
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -134,11 +146,38 @@ final class MarkdownSerializer {
   // ---------------------------------------------------------------------------------------------
 
   /**
-   * Serializes a node, like {@code DocSerializer.serialize}. {@code inTableCell} and
-   * {@code nestedInTable} are the {@code in_table_cell} and {@code _nested_in_table} keyword
-   * arguments that Python passes down with the other ones.
+   * The keyword arguments Python passes down its recursive serializer calls.
    */
-  private Result serialize(@Nullable Object item, int listLevel, boolean inlineScope, Set<String> visited, boolean inTableCell, boolean nestedInTable) {
+  private record Params(
+      int listLevel,
+      boolean inlineScope,
+      boolean inTableCell,
+      boolean nestedInTable) {
+    static final Params DEFAULT = new Params(0, false, false, false);
+
+    Params withListLevel(int listLevel) {
+      return new Params(listLevel, inlineScope, inTableCell, nestedInTable);
+    }
+
+    Params withInlineScope(boolean inlineScope) {
+      return new Params(listLevel, inlineScope, inTableCell, nestedInTable);
+    }
+
+    Params withInTableCell(boolean inTableCell) {
+      return new Params(listLevel, inlineScope, inTableCell, nestedInTable);
+    }
+
+    Params withNestedInTable(boolean nestedInTable) {
+      return new Params(listLevel, inlineScope, inTableCell, nestedInTable);
+    }
+  }
+
+  /**
+   * Serializes a node, like {@code DocSerializer.serialize}. {@code params} carries the list
+   * nesting level, the inline scope and the {@code in_table_cell} and {@code _nested_in_table}
+   * keyword arguments that Python passes down.
+   */
+  private Result serialize(@Nullable Object item, Params params, Set<String> visited) {
     Object myItem = item != null ? item : doc.getBody();
     List<Result> parts = new ArrayList<>();
 
@@ -151,7 +190,7 @@ final class MarkdownSerializer {
         }
       }
       if (visited.add(selfRef(myItem))) {
-        Result part = join(getParts(null, 0, false, new HashSet<>(), false, false), "\n\n", true);
+        Result part = join(getParts(null, Params.DEFAULT, new HashSet<>()), "\n\n", true);
         if (!part.text().isEmpty()) {
           parts.add(part);
         }
@@ -175,10 +214,10 @@ final class MarkdownSerializer {
 
     Result part;
     if (myItem instanceof GroupItem group && group.getLabel() == GroupLabel.LIST) {
-      part = serializeList(group, listLevel, inlineScope, visited, inTableCell, nestedInTable);
+      part = serializeList(group, params, visited);
     }
     else if (myItem instanceof GroupItem group && group.getLabel() == GroupLabel.INLINE) {
-      List<Result> inlineParts = getParts(group, listLevel, true, visited, inTableCell, nestedInTable);
+      List<Result> inlineParts = getParts(group, params.withInlineScope(true), visited);
       part = join(inlineParts, "", true);
     }
     else if (myItem instanceof BaseTextItem textItem) {
@@ -187,13 +226,13 @@ final class MarkdownSerializer {
         // those are serialized by the floating item holding them
         return Result.EMPTY;
       }
-      part = excludedRefs.contains(ref) ? Result.EMPTY : serializeText(textItem, inlineScope, inTableCell, visited, nestedInTable);
+      part = excludedRefs.contains(ref) ? Result.EMPTY : serializeText(textItem, params, visited);
     }
     else if (myItem instanceof TableItem table) {
-      part = serializeTable(table, visited, inTableCell, nestedInTable);
+      part = serializeTable(table, params, visited);
     }
     else if (myItem instanceof PictureItem picture) {
-      part = serializePicture(picture, visited, inTableCell, nestedInTable);
+      part = serializePicture(picture, params, visited);
     }
     else if (myItem instanceof KeyValueItem) {
       part = excludedRefs.contains(selfRef(myItem)) ? Result.EMPTY : of("<!-- missing-key-value-item -->", myItem);
@@ -202,7 +241,7 @@ final class MarkdownSerializer {
       part = excludedRefs.contains(selfRef(myItem)) ? Result.EMPTY : of("<!-- missing-form-item -->", myItem);
     }
     else if (myItem instanceof GroupItem group) {
-      part = join(getParts(group, 0, false, visited, inTableCell, nestedInTable), "\n\n", true);
+      part = join(getParts(group, params.withListLevel(0).withInlineScope(false), visited), "\n\n", true);
     }
     else if (myItem instanceof FieldRegionItem || myItem instanceof FieldItem) {
       part = Result.EMPTY;
@@ -218,7 +257,7 @@ final class MarkdownSerializer {
   }
 
   /** The serialized descendants of a node, like {@code DocSerializer.get_parts}. */
-  private List<Result> getParts(@Nullable Object item, int listLevel, boolean inlineScope, Set<String> visited, boolean inTableCell, boolean nestedInTable) {
+  private List<Result> getParts(@Nullable Object item, Params params, Set<String> visited) {
     List<Result> parts = new ArrayList<>();
     walk(item, true, false, node -> {
       String ref = selfRef(node);
@@ -226,7 +265,7 @@ final class MarkdownSerializer {
         return;
       }
       visited.add(ref);
-      Result part = serialize(node, listLevel, inlineScope, visited, inTableCell, nestedInTable);
+      Result part = serialize(node, params, visited);
       if (!part.text().isEmpty()) {
         parts.add(part);
       }
@@ -241,7 +280,19 @@ final class MarkdownSerializer {
    * captions excepted.
    */
   private void walk(@Nullable Object root, boolean bodyOnly, boolean traversePictures, Consumer<Object> visitor) {
+    walk(root, bodyOnly, traversePictures, visitor, new HashSet<>());
+  }
+
+  /**
+   * {@code path} holds the refs of the nodes from the root of this walk down to {@code root}, so a
+   * child that references one of its ancestors is reported instead of recursing forever.
+   */
+  private void walk(@Nullable Object root, boolean bodyOnly, boolean traversePictures, Consumer<Object> visitor, Set<String> path) {
     Object node = root != null ? root : doc.getBody();
+    String nodeRef = selfRef(node);
+    if (!path.add(nodeRef)) {
+      throw new IllegalArgumentException("Cyclic child reference in document: " + nodeRef);
+    }
     if (!bodyOnly || layer(node) == ContentLayer.BODY) {
       visitor.accept(node);
     }
@@ -260,8 +311,9 @@ final class MarkdownSerializer {
       if (allowedPictureRefs != null && !traversePictures && !allowedPictureRefs.contains(selfRef(child))) {
         continue;
       }
-      walk(child, bodyOnly, traversePictures, visitor);
+      walk(child, bodyOnly, traversePictures, visitor, path);
     }
+    path.remove(nodeRef);
   }
 
   /** Skips the content of captions, which their floating item serializes, like {@code _skip_in_walk}. */
@@ -328,8 +380,8 @@ final class MarkdownSerializer {
   // groups
   // ---------------------------------------------------------------------------------------------
 
-  private Result serializeList(GroupItem item, int listLevel, boolean inlineScope, Set<String> visited, boolean inTableCell, boolean nestedInTable) {
-    List<Result> parts = getParts(item, listLevel + 1, inlineScope, visited, inTableCell, nestedInTable);
+  private Result serializeList(GroupItem item, Params params, Set<String> visited) {
+    List<Result> parts = getParts(item, params.withListLevel(params.listLevel() + 1), visited);
     List<Result> myParts = new ArrayList<>();
     for (Result p : parts) {
       Object group = null;
@@ -354,7 +406,7 @@ final class MarkdownSerializer {
         myParts.add(p);
       }
     }
-    String indent = " ".repeat(listLevel * INDENT);
+    String indent = " ".repeat(params.listLevel() * INDENT);
     StringBuilder text = new StringBuilder();
     for (int i = 0; i < myParts.size(); i++) {
       String partText = myParts.get(i).text();
@@ -371,7 +423,7 @@ final class MarkdownSerializer {
   // text items
   // ---------------------------------------------------------------------------------------------
 
-  private Result serializeText(BaseTextItem item, boolean inlineScope, boolean inTableCell, Set<String> visited, boolean nestedInTable) {
+  private Result serializeText(BaseTextItem item, Params params, Set<String> visited) {
     List<Result> resParts = new ArrayList<>();
     boolean escape = true;
 
@@ -381,7 +433,7 @@ final class MarkdownSerializer {
     boolean hasInlineRepr = text(item).isEmpty() && isGroup(inlineChild, GroupLabel.INLINE);
     if (hasInlineRepr) {
       // Python passes nothing but the visited set here
-      text = serialize(inlineChild, 0, false, visited, false, false).text();
+      text = serialize(inlineChild, Params.DEFAULT, visited).text();
       processingPending = false;
     }
     else {
@@ -412,13 +464,13 @@ final class MarkdownSerializer {
         textPart = listItemText(listItem, text);
       }
       else {
-        textPart = formatHeading(text, item, inTableCell);
+        textPart = formatHeading(text, item, params.inTableCell());
       }
     }
     else if (item instanceof CodeItem) {
       if (markdown) {
         // inline items and all hyperlinks: format as code span
-        boolean span = inlineScope || item.getHyperlink() != null;
+        boolean span = params.inlineScope() || item.getHyperlink() != null;
         textPart = span ? codeSpan(text) : codeBlock(text);
       }
       else {
@@ -428,7 +480,7 @@ final class MarkdownSerializer {
     }
     else if (item instanceof FormulaItem formula) {
       if (!text.isEmpty()) {
-        textPart = inlineScope ? "$" + text + "$" : "$$" + text + "$$";
+        textPart = params.inlineScope() ? "$" + text + "$" : "$$" + text + "$$";
       }
       else if (formula.getOrig() != null && !formula.getOrig().isEmpty()) {
         textPart = "<!-- formula-not-decoded -->";
@@ -452,13 +504,13 @@ final class MarkdownSerializer {
       if (!footnotes.text().isEmpty()) {
         resParts.add(footnotes);
       }
-      Result captions = serializeCaptions(code, new HashSet<>(), false, nestedInTable, true);
+      Result captions = serializeCaptions(code, Params.DEFAULT.withNestedInTable(params.nestedInTable()), new HashSet<>(), true);
       if (!captions.text().isEmpty()) {
         resParts.add(captions);
       }
     }
 
-    String result = join(resParts, inlineScope ? " " : "\n\n", false).text();
+    String result = join(resParts, params.inlineScope() ? " " : "\n\n", false).text();
     if (processingPending) {
       result = postProcess(result, escape, escape, item.getFormatting(), item.getHyperlink());
     }
@@ -476,14 +528,9 @@ final class MarkdownSerializer {
       String mdMarker = "-";
       Object listGroup = item.getParent() != null ? resolve(item.getParent()) : null;
       if (isGroup(listGroup, GroupLabel.LIST) && firstItemIsEnumerated((GroupItem) listGroup) && marker.isEmpty()) {
-        int pos = -1;
-        List<RefItem> siblings = ((GroupItem) listGroup).getChildren();
-        for (int i = 0; i < siblings.size(); i++) {
-          if (resolve(siblings.get(i)) == item) {
-            pos = i;
-            break;
-          }
-        }
+        // the position is a map lookup on the resolved children instead of a scan that resolves
+        // every sibling; comparing the resolved children matches Python's child.resolve(doc) == item
+        int pos = childPositions((GroupItem) listGroup).getOrDefault(item, -1);
         mdMarker = (pos + 1) + ".";
       }
       pieces.add(mdMarker);
@@ -493,6 +540,20 @@ final class MarkdownSerializer {
     }
     pieces.add(text);
     return String.join(" ", pieces);
+  }
+
+  private Map<Object, Integer> childPositions(GroupItem group) {
+    return listChildPositions.computeIfAbsent(group, g -> {
+      Map<Object, Integer> positions = new IdentityHashMap<>();
+      List<RefItem> children = g.getChildren();
+      for (int i = 0; children != null && i < children.size(); i++) {
+        Object child = resolve(children.get(i));
+        if (child != null) {
+          positions.putIfAbsent(child, i);
+        }
+      }
+      return positions;
+    });
   }
 
   private boolean firstItemIsEnumerated(GroupItem group) {
@@ -554,14 +615,14 @@ final class MarkdownSerializer {
   // floating items
   // ---------------------------------------------------------------------------------------------
 
-  private Result serializeTable(TableItem item, Set<String> visited, boolean inTableCell, boolean nestedInTable) {
-    if (nestedInTable) {
+  private Result serializeTable(TableItem item, Params params, Set<String> visited) {
+    if (params.nestedInTable()) {
       // a table inside a table cell is flattened into the text of its cells
       markSubtreeVisited(item, visited);
       return of(collectSubtreeText(item), item);
     }
     List<Result> resParts = new ArrayList<>();
-    Result captions = serializeCaptions(item, visited, inTableCell, false, false);
+    Result captions = serializeCaptions(item, params.withNestedInTable(false), visited, false);
     if (!captions.text().isEmpty()) {
       resParts.add(captions);
     }
@@ -578,7 +639,7 @@ final class MarkdownSerializer {
             cellText = richTexts.get(key);
             if (cellText == null) {
               Object refItem = resolve(cell.getRef());
-              cellText = refItem != null ? serialize(refItem, 0, false, visited, true, true).text() : "";
+              cellText = refItem != null ? serialize(refItem, Params.DEFAULT.withInTableCell(true).withNestedInTable(true), visited).text() : "";
               richTexts.put(key, cellText);
             }
           }
@@ -602,9 +663,9 @@ final class MarkdownSerializer {
     return join(resParts, "\n\n", false);
   }
 
-  private Result serializePicture(PictureItem item, Set<String> visited, boolean inTableCell, boolean nestedInTable) {
+  private Result serializePicture(PictureItem item, Params params, Set<String> visited) {
     List<Result> resParts = new ArrayList<>();
-    Result captions = serializeCaptions(item, visited, inTableCell, nestedInTable, false);
+    Result captions = serializeCaptions(item, params, visited, false);
     if (!captions.text().isEmpty()) {
       resParts.add(captions);
     }
@@ -625,7 +686,7 @@ final class MarkdownSerializer {
    * The captions of a floating item, like {@code DocSerializer.serialize_captions}; each caption
    * is followed by its own children, serialized inline.
    */
-  private Result serializeCaptions(Object item, Set<String> visited, boolean inTableCell, boolean nestedInTable, boolean freshVisitedPerCaption) {
+  private Result serializeCaptions(Object item, Params params, Set<String> visited, boolean freshVisitedPerCaption) {
     List<Result> results = new ArrayList<>();
     for (RefItem ref : captions(item)) {
       Object caption = resolve(ref);
@@ -634,7 +695,7 @@ final class MarkdownSerializer {
       }
       List<Result> parts = new ArrayList<>();
       parts.add(of(postProcess(text(captionItem), true, true, null, null), caption));
-      parts.addAll(getParts(caption, 0, true, freshVisitedPerCaption ? new HashSet<>() : visited, inTableCell, nestedInTable));
+      parts.addAll(getParts(caption, params.withListLevel(0).withInlineScope(true), freshVisitedPerCaption ? new HashSet<>() : visited));
       results.add(join(parts, " ", true));
     }
     return join(results, " ", false);

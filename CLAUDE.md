@@ -31,7 +31,7 @@ This is a multi-module Gradle project (Kotlin DSL) with group `ai.docling`. Vers
 - **`docling-serve-api`** (`docling-serve/docling-serve-api`): Framework-agnostic API interfaces for interacting with a [Docling Serve](https://github.com/docling-project/docling-serve) backend. Defines `DoclingServeApi` (extends `DoclingServeHealthApi`, `DoclingServeConvertApi`, `DoclingServeChunkApi`, `DoclingServeClearApi`, `DoclingServeTaskApi`) and the SPI interface `DoclingServeApiProvider` used for discovery via `java.util.ServiceLoader` (the older `DoclingServeApiBuilderFactory` is deprecated and only used as a fallback).
 - **`docling-serve-client`** (`docling-serve/docling-serve-client`): Reference implementation using Java's `HttpClient`. Provides `DoclingServeJackson2Client` and `DoclingServeJackson3Client` — concrete implementations for Jackson 2.x and 3.x respectively. `DoclingServeClient` (abstract) contains all HTTP logic.
 - **`docling-testcontainers`**: Testcontainers module exposing `DoclingServeContainer` for spinning up a Docling Serve Docker container in tests.
-- **`docling-testing/docling-version-tests`**: Internal tooling for running compatibility tests across Docling Serve container versions.
+- **`docling-testing/docling-version-tests`**: Internal tooling for running compatibility tests across Docling Serve container versions. Gradle includes this module when it runs on JDK 21 or later.
 
 ### Key Design Patterns
 

@@ -26,6 +26,14 @@ dependencies {
   testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
 }
 
+java {
+  toolchain {
+    languageVersion = JavaLanguageVersion.of(
+      providers.gradleProperty("java.version").get().toInt().coerceAtLeast(21)
+    )
+  }
+}
+
 tasks.withType<Test> {
   systemProperty("java.util.logging.manager", "org.jboss.logmanager.LogManager")
   jvmArgs("--add-opens", "java.base/java.lang=ALL-UNNAMED")

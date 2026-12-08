@@ -59,6 +59,9 @@ jobs:
           - docling-serve-client
           - docling-testcontainers
           - docling-version-tests
+        exclude:
+          - module: docling-version-tests
+            java: 17
     name: jvm-build-test-${{ matrix.module }}-java${{ matrix.java }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

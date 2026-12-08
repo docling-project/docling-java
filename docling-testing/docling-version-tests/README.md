@@ -178,6 +178,8 @@ Tests use:
 
 ## Usage
 
+Run Gradle with JDK 21 or later to include this module in the build.
+
 ### Development Mode (with live reload)
 
 Run the CLI with specific arguments:
@@ -221,7 +223,7 @@ that updates the constant. Tags that failed are listed in the PR description.
 
 ## Requirements
 
-- **Java 17+** (tested on 17, 21, 25)
+- **Java 21+** for Gradle and the CLI
 - **Docker** or **Podman** (for Testcontainers)
 - **Gradle 8.5+**
 - **Optional**: GraalVM for native compilation

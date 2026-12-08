@@ -1,43 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-         <loc>https://docling-project.github.io/docling-java/0.7.4/</loc>
+         <loc>https://docling-project.github.io/docling-java/0.7.5/</loc>
          <lastmod>2026-12-08</lastmod>
     </url>
     <url>
-         <loc>https://docling-project.github.io/docling-java/0.7.4/core/</loc>
+         <loc>https://docling-project.github.io/docling-java/0.7.5/core/</loc>
          <lastmod>2026-12-08</lastmod>
     </url>
     <url>
-         <loc>https://docling-project.github.io/docling-java/0.7.4/getting-started/</loc>
+         <loc>https://docling-project.github.io/docling-java/0.7.5/getting-started/</loc>
          <lastmod>2026-12-08</lastmod>
     </url>
     <url>
-         <loc>https://docling-project.github.io/docling-java/0.7.4/testcontainers/</loc>
+         <loc>https://docling-project.github.io/docling-java/0.7.5/testcontainers/</loc>
          <lastmod>2026-12-08</lastmod>
     </url>
     <url>
-         <loc>https://docling-project.github.io/docling-java/0.7.4/testing/</loc>
+         <loc>https://docling-project.github.io/docling-java/0.7.5/testing/</loc>
          <lastmod>2026-12-08</lastmod>
     </url>
     <url>
-         <loc>https://docling-project.github.io/docling-java/0.7.4/whats-new/</loc>
+         <loc>https://docling-project.github.io/docling-java/0.7.5/whats-new/</loc>
          <lastmod>2026-12-08</lastmod>
     </url>
     <url>
-         <loc>https://docling-project.github.io/docling-java/0.7.4/docling-serve/serve-api-provider-migration/</loc>
+         <loc>https://docling-project.github.io/docling-java/0.7.5/docling-serve/serve-api-provider-migration/</loc>
          <lastmod>2026-12-08</lastmod>
     </url>
     <url>
-         <loc>https://docling-project.github.io/docling-java/0.7.4/docling-serve/serve-api/</loc>
+         <loc>https://docling-project.github.io/docling-java/0.7.5/docling-serve/serve-api/</loc>
          <lastmod>2026-12-08</lastmod>
     </url>
     <url>
-         <loc>https://docling-project.github.io/docling-java/0.7.4/docling-serve/serve-client/</loc>
+         <loc>https://docling-project.github.io/docling-java/0.7.5/docling-serve/serve-client/</loc>
          <lastmod>2026-12-08</lastmod>
     </url>
     <url>
-         <loc>https://docling-project.github.io/docling-java/0.7.4/includes/docling-serve/serve-compatibility/</loc>
+         <loc>https://docling-project.github.io/docling-java/0.7.5/includes/docling-serve/serve-compatibility/</loc>
          <lastmod>2026-12-08</lastmod>
     </url>
 </urlset>

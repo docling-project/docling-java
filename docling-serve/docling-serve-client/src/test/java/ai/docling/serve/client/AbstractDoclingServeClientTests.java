@@ -65,12 +65,25 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 
 import ai.docling.core.DoclingDocument;
+import ai.docling.core.DoclingDocument.BaseMeta;
 import ai.docling.core.DoclingDocument.BaseTextItem;
+import ai.docling.core.DoclingDocument.DocItem;
 import ai.docling.core.DoclingDocument.DocItemLabel;
+import ai.docling.core.DoclingDocument.FloatingMeta;
+import ai.docling.core.DoclingDocument.FormItem;
 import ai.docling.core.DoclingDocument.FormulaItem;
+import ai.docling.core.DoclingDocument.GroupItem;
+import ai.docling.core.DoclingDocument.GroupLabel;
+import ai.docling.core.DoclingDocument.InlineGroup;
+import ai.docling.core.DoclingDocument.KeyValueItem;
+import ai.docling.core.DoclingDocument.ListGroup;
 import ai.docling.core.DoclingDocument.ListItem;
+import ai.docling.core.DoclingDocument.PictureClassificationPrediction;
+import ai.docling.core.DoclingDocument.PictureItem;
+import ai.docling.core.DoclingDocument.PictureMeta;
 import ai.docling.core.DoclingDocument.SectionHeaderItem;
 import ai.docling.core.DoclingDocument.TableCell;
+import ai.docling.core.DoclingDocument.TableItem;
 import ai.docling.serve.api.DoclingServeApi;
 import ai.docling.serve.api.DoclingServeApiConfig;
 import ai.docling.serve.api.chunk.request.HierarchicalChunkDocumentRequest;
@@ -2421,6 +2434,234 @@ abstract class AbstractDoclingServeClientTests {
       assertThatExceptionOfType(IllegalArgumentException.class)
           .isThrownBy(() -> getDoclingClient().convertSourceBatch(null))
           .withMessage("request cannot be null");
+    }
+
+    // #864 types the labels of pictures, tables, key-value items and forms as DocItemLabel, adds the group
+    // subclasses ListGroup and InlineGroup, and makes PictureMeta extend FloatingMeta, which extends BaseMeta.
+    // These tests read a stubbed conversion response through json_content, so both Jackson clients exercise them.
+    @Nested
+    class TypedLabelAndModelInheritanceTests {
+      @Test
+      void convertSourceReadsTypedLabelsAndTheirDefaults() {
+        var document = convertWithJsonContent("""
+            {
+              "schema_name": "DoclingDocument",
+              "version": "1.8.0",
+              "name": "typed labels",
+              "pictures": [
+                {"self_ref": "#/pictures/0", "label": "picture"},
+                {"self_ref": "#/pictures/1", "label": "chart"},
+                {"self_ref": "#/pictures/2"},
+                {"self_ref": "#/pictures/3", "label": null}
+              ],
+              "tables": [
+                {"self_ref": "#/tables/0", "label": "table"},
+                {"self_ref": "#/tables/1", "label": "document_index"},
+                {"self_ref": "#/tables/2"},
+                {"self_ref": "#/tables/3", "label": null}
+              ],
+              "key_value_items": [
+                {"self_ref": "#/key_value_items/0", "label": "key_value_region"},
+                {"self_ref": "#/key_value_items/1"}
+              ],
+              "form_items": [
+                {"self_ref": "#/form_items/0", "label": "form"},
+                {"self_ref": "#/form_items/1", "label": null}
+              ]
+            }
+            """);
+
+        // a missing or null label takes the default label of the item type, like in Python
+        assertThat(document.getPictures())
+            .extracting(PictureItem::getLabel)
+            .containsExactly(DocItemLabel.PICTURE, DocItemLabel.CHART, DocItemLabel.PICTURE, DocItemLabel.PICTURE);
+
+        assertThat(document.getTables())
+            .extracting(TableItem::getLabel)
+            .containsExactly(DocItemLabel.TABLE, DocItemLabel.DOCUMENT_INDEX, DocItemLabel.TABLE, DocItemLabel.TABLE);
+
+        assertThat(document.getKeyValueItems())
+            .extracting(KeyValueItem::getLabel)
+            .containsExactly(DocItemLabel.KEY_VALUE_REGION, DocItemLabel.KEY_VALUE_REGION);
+
+        assertThat(document.getFormItems())
+            .extracting(FormItem::getLabel)
+            .containsExactly(DocItemLabel.FORM, DocItemLabel.FORM);
+
+        // DocItem.getLabel() is the same typed label on every document item
+        assertThat(document.getPictures())
+            .extracting(DocItem::getLabel)
+            .containsExactly(DocItemLabel.PICTURE, DocItemLabel.CHART, DocItemLabel.PICTURE, DocItemLabel.PICTURE);
+      }
+
+      @Test
+      void convertSourceReadsGroupsAsTheSubclassOfTheirLabel() {
+        var document = convertWithJsonContent("""
+            {
+              "schema_name": "DoclingDocument",
+              "version": "1.8.0",
+              "name": "groups",
+              "groups": [
+                {"self_ref": "#/groups/0", "name": "list", "label": "list"},
+                {"self_ref": "#/groups/1", "name": "inline", "label": "inline"},
+                {"self_ref": "#/groups/2", "name": "ordered", "label": "ordered_list"},
+                {"self_ref": "#/groups/3", "name": "section", "label": "section"},
+                {"self_ref": "#/groups/4", "name": "unlabelled"}
+              ]
+            }
+            """);
+
+        assertThat(document.getGroups())
+            .hasExactlyElementsOfTypes(ListGroup.class, InlineGroup.class, GroupItem.class, GroupItem.class, GroupItem.class)
+            .extracting(GroupItem::getLabel)
+            .containsExactly(GroupLabel.LIST, GroupLabel.INLINE, GroupLabel.ORDERED_LIST, GroupLabel.SECTION, null);
+      }
+
+      @Test
+      void convertSourceReadsInheritedMetaFields() {
+        var document = convertWithJsonContent("""
+            {
+              "schema_name": "DoclingDocument",
+              "version": "1.8.0",
+              "name": "meta",
+              "texts": [
+                {
+                  "self_ref": "#/texts/0",
+                  "label": "text",
+                  "orig": "text",
+                  "text": "text",
+                  "meta": {"summary": {"text": "text summary"}, "keywords": {"values": ["one", "two"]}}
+                }
+              ],
+              "tables": [
+                {
+                  "self_ref": "#/tables/0",
+                  "label": "table",
+                  "meta": {"summary": {"text": "table summary"}, "description": {"text": "table description"}}
+                }
+              ],
+              "pictures": [
+                {
+                  "self_ref": "#/pictures/0",
+                  "label": "picture",
+                  "meta": {
+                    "summary": {"text": "picture summary"},
+                    "description": {"text": "picture description"},
+                    "classification": {"predictions": [{"class_name": "bar_chart", "confidence": 0.9}]}
+                  }
+                }
+              ]
+            }
+            """);
+
+        var textMeta = document.getTexts().get(0).getMeta();
+        assertThat(textMeta).isExactlyInstanceOf(BaseMeta.class);
+        assertThat(textMeta.getSummary().getText()).isEqualTo("text summary");
+        assertThat(textMeta.getKeywords().getValues()).containsExactly("one", "two");
+
+        // FloatingMeta extends BaseMeta, so a table meta has the BaseMeta fields and a description
+        var tableMeta = document.getTables().get(0).getMeta();
+        assertThat(tableMeta).isExactlyInstanceOf(FloatingMeta.class);
+        assertThat(tableMeta.getSummary().getText()).isEqualTo("table summary");
+        assertThat(tableMeta.getDescription().getText()).isEqualTo("table description");
+
+        // PictureMeta extends FloatingMeta, so a picture meta also has the classification
+        var pictureMeta = document.getPictures().get(0).getMeta();
+        assertThat(pictureMeta).isExactlyInstanceOf(PictureMeta.class);
+        assertThat(pictureMeta.getSummary().getText()).isEqualTo("picture summary");
+        assertThat(pictureMeta.getDescription().getText()).isEqualTo("picture description");
+        assertThat(pictureMeta.getClassification().getPredictions())
+            .extracting(PictureClassificationPrediction::getClassName)
+            .containsExactly("bar_chart");
+      }
+
+      @ParameterizedTest
+      @ValueSource(strings = {
+          "pictures",
+          "tables",
+          "key_value_items",
+          "form_items"
+      })
+      void convertSourceRejectsAnUnknownLabel(String collection) {
+        var response = convertResponse("""
+            {
+              "schema_name": "DoclingDocument",
+              "version": "1.8.0",
+              "name": "unknown label",
+              "%s": [{"self_ref": "#/%s/0", "label": "not_a_label"}]
+            }
+            """.formatted(collection, collection));
+
+        getWiremockServer().stubFor(
+            post(urlPathEqualTo("/v1/convert/source"))
+                .willReturn(okJson(response))
+        );
+
+        assertThatThrownBy(() -> getDoclingClient(false, true).convertSource(jsonConvertRequest()))
+            .isInstanceOf(JsonReadException.class);
+      }
+
+      @Test
+      void convertSourceRejectsAnUnknownGroupLabel() {
+        var response = convertResponse("""
+            {
+              "schema_name": "DoclingDocument",
+              "version": "1.8.0",
+              "name": "unknown group label",
+              "groups": [{"self_ref": "#/groups/0", "label": "not_a_label"}]
+            }
+            """);
+
+        getWiremockServer().stubFor(
+            post(urlPathEqualTo("/v1/convert/source"))
+                .willReturn(okJson(response))
+        );
+
+        assertThatThrownBy(() -> getDoclingClient(false, true).convertSource(jsonConvertRequest()))
+            .isInstanceOf(JsonReadException.class);
+      }
+
+      private DoclingDocument convertWithJsonContent(String jsonContent) {
+        getWiremockServer().stubFor(
+            post(urlPathEqualTo("/v1/convert/source"))
+                .willReturn(okJson(convertResponse(jsonContent)))
+        );
+
+        var response = getDoclingClient(false, true)
+            .convertSource(jsonConvertRequest());
+
+        return assertThat(response)
+            .asInstanceOf(InstanceOfAssertFactories.type(InBodyConvertDocumentResponse.class))
+            .extracting(inBodyResponse -> inBodyResponse.getDocument().getJsonContent())
+            .isNotNull()
+            .actual();
+      }
+
+      private String convertResponse(String jsonContent) {
+        return """
+            {
+              "document": {
+                "filename": "typed-labels.pdf",
+                "json_content": %s
+              },
+              "status": "success",
+              "errors": [],
+              "processing_time": 0.5,
+              "timings": {}
+            }
+            """.formatted(jsonContent);
+      }
+
+      private ConvertDocumentRequest jsonConvertRequest() {
+        return ConvertDocumentRequest.builder()
+            .source(HttpSource.builder()
+                .url(URI.create("https://github.com/user-attachments/files/29854351/typed-labels.pdf"))
+                .build())
+            .options(ConvertDocumentOptions.builder()
+                .toFormat(OutputFormat.JSON)
+                .build())
+            .build();
+      }
     }
   }
 

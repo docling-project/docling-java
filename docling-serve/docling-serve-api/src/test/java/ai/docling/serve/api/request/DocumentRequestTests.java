@@ -126,13 +126,18 @@ class DocumentRequestTests {
   }
 
   @Test
-  void batchConvertGetTargetThrowsWhenTargetIsNull() {
-    BatchConvertDocumentRequest request = BatchConvertDocumentRequest.builder()
-        .source(HTTP_SOURCE)
-        .build();
+  void batchConvertRequiresTargetAtBuildTime() {
+    var builder = BatchConvertDocumentRequest.builder()
+        .source(HTTP_SOURCE);
 
-    assertThatThrownBy(request::getTarget)
-        .isInstanceOf(NullPointerException.class);
+    assertThatThrownBy(builder::build)
+        .isInstanceOf(NullPointerException.class)
+        .hasMessageContaining("target");
+
+    var target = ZipTarget.builder().build();
+    var request = builder.target(target)
+        .build();
+    assertThat(request.toBuilder().build().getTarget()).isSameAs(target);
   }
 
   @Test

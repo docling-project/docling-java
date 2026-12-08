@@ -7,7 +7,6 @@ import ai.docling.serve.api.convert.request.options.ConvertDocumentOptions;
 import ai.docling.serve.api.request.DocumentRequest;
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@tools.jackson.databind.annotation.JsonDeserialize(builder = ChunkDocumentRequest.ChunkDocumentRequestBuilder.class)
 @lombok.experimental.SuperBuilder(toBuilder = true)
 @lombok.Getter
 @lombok.ToString(callSuper = true)
@@ -35,8 +34,4 @@ public sealed abstract class ChunkDocumentRequest extends DocumentRequest
 
   @Override
   public abstract ChunkDocumentRequest.Builder<?, ?> toBuilder();
-
-  @tools.jackson.databind.annotation.JsonPOJOBuilder(withPrefix = "")
-  public abstract static class ChunkDocumentRequestBuilder<C extends ChunkDocumentRequest, B extends ChunkDocumentRequestBuilder<C, B>> extends DocumentRequest.DocumentRequestBuilder<C, B> {
-  }
 }

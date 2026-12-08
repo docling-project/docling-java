@@ -23,7 +23,7 @@ import ai.docling.core.DoclingDocument.DocItemLabel;
 import ai.docling.core.DoclingDocument.FieldItem;
 import ai.docling.core.DoclingDocument.FieldRegionItem;
 import ai.docling.core.DoclingDocument.FloatingItem;
-import ai.docling.core.DoclingDocument.FloatingMeta;
+import ai.docling.core.DoclingDocument.FloatingNodeMeta;
 import ai.docling.core.DoclingDocument.FormItem;
 import ai.docling.core.DoclingDocument.Formatting;
 import ai.docling.core.DoclingDocument.FormulaItem;
@@ -102,7 +102,7 @@ final class MarkdownSerializer {
    */
   private record Result(
       String text,
-      List<NodeItem> spans) {
+      List<DocItem> spans) {
     static final Result EMPTY = new Result("", List.of());
   }
 
@@ -144,6 +144,9 @@ final class MarkdownSerializer {
   /**
    * Like {@code DocSerializer.serialize(item=...)}: serializes one node and its subtree as Markdown.
    * Throws for a node type the serializer does not handle.
+   * <p>
+   * Only {@code NodeItemTests} calls this, to check that every node type is exported. It is not part
+   * of the API.
    */
   static String serializeNode(DoclingDocument doc, NodeItem node) {
     return new MarkdownSerializer(doc, true).serialize(node, Params.DEFAULT, new HashSet<>()).text();
@@ -248,21 +251,32 @@ final class MarkdownSerializer {
     else if (myItem instanceof FormItem) {
       part = excludedRefs.contains(selfRef(myItem)) ? Result.EMPTY : of("<!-- missing-form-item -->", myItem);
     }
-    else if (myItem instanceof GroupItem group) {
-      part = join(getParts(group, params.withListLevel(0).withInlineScope(false), visited), "\n\n", true);
-    }
-    else if (myItem instanceof FieldRegionItem || myItem instanceof FieldItem) {
-      part = Result.EMPTY;
-    }
     else {
-      // the node types are sealed: an unhandled one must not silently drop its content
-      throw new IllegalStateException("Unsupported node type in export: " + myItem.getClass().getName());
+      part = serializeFallback(myItem, params, visited);
     }
     parts.add(part);
     if (metaPart != null) {
       parts.add(metaPart);
     }
     return join(parts, "\n\n", true);
+  }
+
+  /**
+   * Serializes the nodes no other serializer handles, like {@code MarkdownFallbackSerializer.serialize}
+   * in Python: generic groups, and the field regions and field items, which have no text of their own.
+   * <p>
+   * Python writes {@code <!-- missing-text -->} for any other document item. This method throws
+   * instead: the node types are sealed, so a node type reaching this point is a bug that a test must
+   * catch, not content to drop silently.
+   */
+  private Result serializeFallback(NodeItem item, Params params, Set<String> visited) {
+    if (item instanceof GroupItem group) {
+      return join(getParts(group, params.withListLevel(0).withInlineScope(false), visited), "\n\n", true);
+    }
+    if (item instanceof FieldRegionItem || item instanceof FieldItem) {
+      return Result.EMPTY;
+    }
+    throw new IllegalStateException("Unsupported node type in export: " + item.getClass().getName());
   }
 
   /** The serialized descendants of a node, like {@code DocSerializer.get_parts}. */
@@ -366,7 +380,7 @@ final class MarkdownSerializer {
   private Set<String> excludedRefs() {
     Set<String> refs = new HashSet<>();
     walk(null, true, true, node -> {
-      if (node instanceof DocItem docItem && (!EXPORT_LABELS.contains(label(docItem)) || layer(node) != ContentLayer.BODY)) {
+      if (node instanceof DocItem docItem && (!EXPORT_LABELS.contains(docItem.labelName()) || layer(node) != ContentLayer.BODY)) {
         refs.add(selfRef(node));
       }
     });
@@ -407,7 +421,7 @@ final class MarkdownSerializer {
         NodeItem host = hostRef != null ? resolve(hostRef) : null;
         String sepHost = host instanceof BaseTextItem hostText && !text(hostText).isEmpty() ? " " : "";
         Result last = myParts.remove(myParts.size() - 1);
-        List<NodeItem> spans = new ArrayList<>(last.spans());
+        List<DocItem> spans = new ArrayList<>(last.spans());
         spans.addAll(p.spans());
         myParts.add(new Result(last.text() + sepHost + p.text(), spans));
       }
@@ -695,9 +709,9 @@ final class MarkdownSerializer {
    * The captions of a floating item, like {@code DocSerializer.serialize_captions}; each caption
    * is followed by its own children, serialized inline.
    */
-  private Result serializeCaptions(NodeItem item, Params params, Set<String> visited, boolean freshVisitedPerCaption) {
+  private Result serializeCaptions(FloatingItem item, Params params, Set<String> visited, boolean freshVisitedPerCaption) {
     List<Result> results = new ArrayList<>();
-    for (RefItem ref : captions(item)) {
+    for (RefItem ref : nonNull(item.getCaptions())) {
       NodeItem caption = resolve(ref);
       if (!(caption instanceof BaseTextItem captionItem) || layer(caption) != ContentLayer.BODY || excludedRefs.contains(selfRef(caption))) {
         continue;
@@ -711,9 +725,9 @@ final class MarkdownSerializer {
   }
 
   /** The footnotes of a floating item, one paragraph each. */
-  private Result serializeFootnotes(NodeItem item) {
+  private Result serializeFootnotes(FloatingItem item) {
     List<Result> results = new ArrayList<>();
-    for (RefItem ref : footnotes(item)) {
+    for (RefItem ref : nonNull(item.getFootnotes())) {
       NodeItem footnote = resolve(ref);
       if (footnote instanceof BaseTextItem footnoteItem && !excludedRefs.contains(selfRef(footnote))) {
         results.add(of(text(footnoteItem), footnote));
@@ -792,7 +806,7 @@ final class MarkdownSerializer {
    * Custom fields and the language, entities and code fields are not rendered.
    */
   private Result serializeMeta(NodeItem item) {
-    boolean isDocItem = !(item instanceof GroupItem);
+    boolean isDocItem = item instanceof DocItem;
     if (excludedRefs.contains(selfRef(item))) {
       return isDocItem ? of("", item) : Result.EMPTY;
     }
@@ -804,11 +818,10 @@ final class MarkdownSerializer {
       addMetaText(texts, summary(meta.getSummary()));
       addMetaText(texts, values(meta.getKeywords()));
       addMetaText(texts, values(meta.getTopics()));
-      if (meta instanceof FloatingMeta floating) {
+      if (meta instanceof FloatingNodeMeta floating) {
         addMetaText(texts, description(floating.getDescription(), annotations));
       }
-      else if (meta instanceof PictureMeta picture) {
-        addMetaText(texts, description(picture.getDescription(), annotations));
+      if (meta instanceof PictureMeta picture) {
         addMetaText(texts, classification(picture.getClassification(), annotations));
         addMetaText(texts, molecule(picture.getMolecule(), annotations));
         addMetaText(texts, tabularChart(picture.getTabularChart(), annotations));
@@ -1055,16 +1068,16 @@ final class MarkdownSerializer {
   // results and model access
   // ---------------------------------------------------------------------------------------------
 
-  private static Result of(String text, NodeItem docItem) {
-    return new Result(text, docItem instanceof GroupItem ? List.of() : List.of(docItem));
+  private static Result of(String text, NodeItem item) {
+    return new Result(text, (item instanceof DocItem docItem) ? List.of(docItem) : List.of());
   }
 
   /** A result made of parts, with their spans merged, like {@code create_ser_result}. */
   private Result of(String text, List<Result> parts) {
     Set<String> ids = new HashSet<>();
-    List<NodeItem> spans = new ArrayList<>();
+    List<DocItem> spans = new ArrayList<>();
     for (Result part : parts) {
-      for (NodeItem span : part.spans()) {
+      for (DocItem span : part.spans()) {
         if (ids.add(selfRef(span))) {
           spans.add(span);
         }
@@ -1157,11 +1170,6 @@ final class MarkdownSerializer {
   private static ContentLayer layer(NodeItem item) {
     ContentLayer layer = item.getContentLayer();
     return layer != null ? layer : ContentLayer.BODY;
-  }
-
-  /** The label of a document item, as in the JSON. */
-  private static String label(DocItem item) {
-    return item.labelName();
   }
 
   private static List<RefItem> captions(NodeItem item) {

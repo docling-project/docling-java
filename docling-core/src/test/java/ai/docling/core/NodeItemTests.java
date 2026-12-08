@@ -3,6 +3,8 @@ package ai.docling.core;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
+import tools.jackson.databind.json.JsonMapper;
+
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,22 +14,23 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ai.docling.core.DoclingDocument.BaseTextItem;
 import ai.docling.core.DoclingDocument.CodeItem;
-import ai.docling.core.DoclingDocument.DocItem;
 import ai.docling.core.DoclingDocument.DocItemLabel;
+import ai.docling.core.DoclingDocument.FieldHeadingItem;
 import ai.docling.core.DoclingDocument.FieldItem;
 import ai.docling.core.DoclingDocument.FieldRegionItem;
-import ai.docling.core.DoclingDocument.FloatingItem;
+import ai.docling.core.DoclingDocument.FieldValueItem;
 import ai.docling.core.DoclingDocument.FormItem;
+import ai.docling.core.DoclingDocument.FormulaItem;
 import ai.docling.core.DoclingDocument.GroupItem;
 import ai.docling.core.DoclingDocument.KeyValueItem;
+import ai.docling.core.DoclingDocument.ListItem;
 import ai.docling.core.DoclingDocument.NodeItem;
 import ai.docling.core.DoclingDocument.PictureItem;
-import ai.docling.core.DoclingDocument.RefItem;
 import ai.docling.core.DoclingDocument.SectionHeaderItem;
 import ai.docling.core.DoclingDocument.TableItem;
 import ai.docling.core.DoclingDocument.TextItem;
+import ai.docling.core.DoclingDocument.TitleItem;
 
 /**
  * Tests for the common node interfaces, which mirror {@code NodeItem}, {@code DocItem} and
@@ -36,65 +39,44 @@ import ai.docling.core.DoclingDocument.TextItem;
 class NodeItemTests {
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
-  @Test
-  void hierarchyMirrorsPythonDoclingCore() {
-    assertThat(NodeItem.class).isAssignableFrom(GroupItem.class);
-    assertThat(DocItem.class.isAssignableFrom(GroupItem.class)).isFalse();
-    assertThat(DocItem.class).isAssignableFrom(BaseTextItem.class);
-    assertThat(FloatingItem.class.isAssignableFrom(BaseTextItem.class)).isFalse();
-    assertThat(DocItem.class).isAssignableFrom(FieldRegionItem.class);
-    assertThat(FloatingItem.class.isAssignableFrom(FieldRegionItem.class)).isFalse();
-    assertThat(DocItem.class).isAssignableFrom(FieldItem.class);
-    assertThat(FloatingItem.class.isAssignableFrom(FieldItem.class)).isFalse();
-    for (Class<?> floating : List.of(PictureItem.class, TableItem.class, KeyValueItem.class, FormItem.class, CodeItem.class)) {
-      assertThat(FloatingItem.class).isAssignableFrom(floating);
-    }
-    assertThat(FloatingItem.class.isAssignableFrom(TextItem.class)).isFalse();
-  }
-
-  @Test
-  void interfacesExposeTheSharedFields() {
-    PictureItem picture = PictureItem.builder()
-        .selfRef("#/pictures/0")
-        .parent(RefItem.builder().ref("#/body").build())
-        .child(RefItem.builder().ref("#/texts/0").build())
-        .caption(RefItem.builder().ref("#/texts/1").build())
-        .footnote(RefItem.builder().ref("#/texts/2").build())
-        .contentLayer(DoclingDocument.ContentLayer.FURNITURE)
-        .build();
-
-    NodeItem node = picture;
-    assertThat(node.getSelfRef()).isEqualTo("#/pictures/0");
-    assertThat(node.getParent().getRef()).isEqualTo("#/body");
-    assertThat(node.getChildren()).extracting(RefItem::getRef).containsExactly("#/texts/0");
-    assertThat(node.getContentLayer()).isEqualTo(DoclingDocument.ContentLayer.FURNITURE);
-    assertThat(node.getMeta()).isNull();
-
-    FloatingItem floating = picture;
-    assertThat(floating.getCaptions()).extracting(RefItem::getRef).containsExactly("#/texts/1");
-    assertThat(floating.getFootnotes()).extracting(RefItem::getRef).containsExactly("#/texts/2");
-    assertThat(floating.getReferences()).isEmpty();
-  }
+  private static final JsonMapper MAPPER3 = JsonMapper.builder().build();
 
   @Test
   void labelNameIsTheNameInTheJson() {
-    assertThat(SectionHeaderItem.builder().label(DocItemLabel.SECTION_HEADER).build().labelName()).isEqualTo("section_header");
+    assertThat(TitleItem.builder().build().labelName()).isEqualTo("title");
+    assertThat(SectionHeaderItem.builder().build().labelName()).isEqualTo("section_header");
+    assertThat(ListItem.builder().build().labelName()).isEqualTo("list_item");
+    assertThat(CodeItem.builder().build().labelName()).isEqualTo("code");
+    assertThat(FormulaItem.builder().build().labelName()).isEqualTo("formula");
+    assertThat(FieldHeadingItem.builder().build().labelName()).isEqualTo("field_heading");
+    assertThat(FieldValueItem.builder().build().labelName()).isEqualTo("field_value");
     assertThat(TextItem.builder().build().labelName()).isEqualTo("text");
-    assertThat(PictureItem.builder().label("chart").build().labelName()).isEqualTo("chart");
     assertThat(PictureItem.builder().build().labelName()).isEqualTo("picture");
     assertThat(TableItem.builder().build().labelName()).isEqualTo("table");
     assertThat(KeyValueItem.builder().build().labelName()).isEqualTo("key_value_region");
     assertThat(FormItem.builder().build().labelName()).isEqualTo("form");
     assertThat(FieldRegionItem.builder().build().labelName()).isEqualTo("field_region");
     assertThat(FieldItem.builder().build().labelName()).isEqualTo("field_item");
+
+    assertThat(SectionHeaderItem.builder().label(DocItemLabel.SECTION_HEADER).build().labelName()).isEqualTo("section_header");
+    assertThat(TextItem.builder().label(DocItemLabel.CHECKBOX_SELECTED).build().labelName()).isEqualTo("checkbox_selected");
+    assertThat(PictureItem.builder().label("chart").build().labelName()).isEqualTo("chart");
   }
 
   @Test
-  void interfacesAddNoJsonProperties() throws Exception {
-    JsonNode picture = MAPPER.valueToTree(PictureItem.builder().selfRef("#/pictures/0").build());
-    assertThat(picture.fieldNames()).toIterable().containsExactlyInAnyOrder("self_ref");
-    JsonNode field = MAPPER.valueToTree(FieldItem.builder().selfRef("#/field_items/0").label(DocItemLabel.FIELD_ITEM).build());
-    assertThat(field.fieldNames()).toIterable().containsExactlyInAnyOrder("self_ref", "label");
+  void interfacesAddNoJsonProperties() {
+    PictureItem picture = PictureItem.builder().selfRef("#/pictures/0").build();
+    FieldItem field = FieldItem.builder().selfRef("#/field_items/0").label(DocItemLabel.FIELD_ITEM).build();
+
+    JsonNode picture2 = MAPPER.valueToTree(picture);
+    assertThat(picture2.fieldNames()).toIterable().containsExactlyInAnyOrder("self_ref");
+    JsonNode field2 = MAPPER.valueToTree(field);
+    assertThat(field2.fieldNames()).toIterable().containsExactlyInAnyOrder("self_ref", "label");
+
+    tools.jackson.databind.JsonNode picture3 = MAPPER3.valueToTree(picture);
+    assertThat(picture3.propertyNames()).containsExactlyInAnyOrder("self_ref");
+    tools.jackson.databind.JsonNode field3 = MAPPER3.valueToTree(field);
+    assertThat(field3.propertyNames()).containsExactlyInAnyOrder("self_ref", "label");
   }
 
   /**

@@ -47,6 +47,21 @@ The `DoclingDocument` class is the primary representation of a document in Docli
 
 To learn more about the `DoclingDocument` model and related types, refer to the Docling documentation: [Docling Document](https://docling-project.github.io/docling/concepts/docling_document/).
 
+## Walking a document
+
+The nodes of a `DoclingDocument` share the interfaces `NodeItem`, `DocItem` and `FloatingItem`, which mirror the classes of the same names in Python docling-core. `NodeItem` gives access to `getSelfRef()`, `getParent()`, `getChildren()`, `getContentLayer()` and `getMeta()` for groups and all items, so you can walk the tree without checking the concrete type:
+
+```java
+void describe(DoclingDocument.NodeItem node) {
+  System.out.println(node.getSelfRef() + " has " + node.getChildren().size() + " children");
+  if (node instanceof DoclingDocument.FloatingItem floating) {
+    System.out.println("  and " + floating.getCaptions().size() + " captions");
+  }
+}
+```
+
+`DocItem` adds `getProv()`, `getSource()`, `getComments()` and `labelName()`, and `FloatingItem` adds `getCaptions()`, `getReferences()`, `getFootnotes()` and `getImage()`. The interfaces are sealed, so the set of node types is known.
+
 ## Exporting to Markdown and plain text
 
 `DoclingDocument` can export itself to Markdown and to plain text, like the `export_to_markdown()` and `export_to_text()` methods of Python docling-core:

@@ -15,5 +15,7 @@ The rules from `AGENTS.md` most worth checking in a review:
 - **New packages** in a library module are exported in its `module-info.java`.
 - **Dependency versions** live only in `gradle/libs.versions.toml`; new published modules are added to `docling-bom`.
 - **Tests** use JUnit Jupiter and AssertJ only, and test classes are named `*Tests`.
+- **Model changes** to request or response types in `docling-core` or `docling-serve-api` come with tests in `AbstractDoclingServeClientTests`, so they run with both Jackson 2 and Jackson 3.
+- **New enum constants** are added at the end of the enum, so existing ordinals don't change.
 - **Formatting** matches Spotless: comparisons and `instanceof` operands of `&&`, `||` and ternary conditions are parenthesized, and braced statements are separated from their neighbors by a blank line.
 - **Documentation**: user-visible changes update the relevant page in `docs/src/doc/docs/` and add an entry to `docs/src/doc/docs/whats-new.md`.

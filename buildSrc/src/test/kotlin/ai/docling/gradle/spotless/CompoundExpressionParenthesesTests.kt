@@ -3,6 +3,9 @@ package ai.docling.gradle.spotless
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.MethodSource
 
 class CompoundExpressionParenthesesTests {
   private fun check(source: String, expected: String) {
@@ -11,20 +14,10 @@ class CompoundExpressionParenthesesTests {
     assertThat(CompoundExpressionParentheses.format(formatted)).isEqualTo(formatted)
   }
 
-  @Test
-  fun wrapsOnlyImmediateOperandsAndTernaryConditions() {
-    val cases = listOf(
-      "a < b && b <= c || c > d && d >= e" to "(a < b) && (b <= c) || (c > d) && (d >= e)",
-      "a == b || b != c ? x : y" to "((a == b) || (b != c)) ? x : y",
-      "a && b ? a != c ? x : y : z" to "(a && b) ? (a != c) ? x : y : z",
-      "a instanceof String s && !s.isEmpty()" to "(a instanceof String s) && !s.isEmpty()",
-      "(a < b) && accept(c == d) ? x : y" to "((a < b) && accept(c == d)) ? x : y",
-      "enabled ? x : y" to "enabled ? x : y",
-      "a\t!= b /* operand */ &&\n\t c < d" to "(a\t!= b) /* operand */ &&\n\t (c < d)"
-    )
-    for ((input, expected) in cases) {
-      check("class A { Object x = $input; }", "class A { Object x = $expected; }")
-    }
+  @ParameterizedTest(name = "[{index}] {0}")
+  @MethodSource("expressionCases")
+  fun wrapsOnlyImmediateOperandsAndTernaryConditions(input: String, expected: String) {
+    check("class A { Object x = $input; }", "class A { Object x = $expected; }")
   }
 
   @Test
@@ -49,5 +42,18 @@ class CompoundExpressionParenthesesTests {
     assertThatThrownBy { CompoundExpressionParentheses.format("class {") }
       .isInstanceOf(IllegalArgumentException::class.java)
       .hasMessageContaining("Parse error")
+  }
+
+  companion object {
+    @JvmStatic
+    private fun expressionCases() = listOf(
+      Arguments.of("a < b && b <= c || c > d && d >= e", "(a < b) && (b <= c) || (c > d) && (d >= e)"),
+      Arguments.of("a == b || b != c ? x : y", "((a == b) || (b != c)) ? x : y"),
+      Arguments.of("a && b ? a != c ? x : y : z", "(a && b) ? (a != c) ? x : y : z"),
+      Arguments.of("a instanceof String s && !s.isEmpty()", "(a instanceof String s) && !s.isEmpty()"),
+      Arguments.of("(a < b) && accept(c == d) ? x : y", "((a < b) && accept(c == d)) ? x : y"),
+      Arguments.of("enabled ? x : y", "enabled ? x : y"),
+      Arguments.of("a\t!= b /* operand */ &&\n\t c < d", "(a\t!= b) /* operand */ &&\n\t (c < d)")
+    )
   }
 }

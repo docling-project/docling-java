@@ -12,6 +12,7 @@ import com.github.javaparser.ast.stmt.BlockStmt
 import com.github.javaparser.ast.stmt.IfStmt
 import com.github.javaparser.ast.stmt.LabeledStmt
 import com.github.javaparser.ast.stmt.Statement
+import com.github.javaparser.ast.stmt.SwitchEntry
 import com.github.javaparser.ast.stmt.SwitchStmt
 import com.github.javaparser.ast.stmt.SynchronizedStmt
 import com.github.javaparser.ast.stmt.TryStmt
@@ -19,11 +20,13 @@ import com.github.javaparser.ast.stmt.TryStmt
 /**
  * A Spotless step that separates a statement with a braced body (`if`, `for`, `while`, `do`, `try`,
  * `switch`, `synchronized` or a nested block) from the statements around it by a blank line, except at
- * the start or end of its enclosing block.
+ * the start or end of its enclosing block. The statements of a colon-style `case` are separated the same
+ * way.
  *
  * The step parses the source and only inserts or removes whole blank lines between the statements of a
- * block, so string literals, text blocks and comments are never changed. A blank line is inserted right
- * after the previous statement, so a comment stays with the statement it describes.
+ * block, and never inside a comment, so string literals, text blocks and comments are never changed. A
+ * blank line is inserted right after the previous statement (and after a comment that starts on its
+ * line), so a comment stays with the statement it describes.
  */
 object BlankLinesAroundBlockStatements {
   const val NAME = "blankLinesAroundBlockStatements"
@@ -44,9 +47,10 @@ object BlankLinesAroundBlockStatements {
     val unit = result.result
       .filter { result.isSuccessful }
       .orElseThrow { IllegalArgumentException("Can't parse the source: ${result.problems}") }
-    val edits = Edits(source.split("\n"), commentLines(unit))
+    val edits = Edits(source.split("\n"), commentRanges(unit))
 
     unit.findAll(BlockStmt::class.java).forEach(edits::addBlock)
+    unit.findAll(SwitchEntry::class.java).forEach(edits::addSwitchEntry)
 
     return edits.apply()
   }
@@ -60,11 +64,10 @@ object BlankLinesAroundBlockStatements {
     else -> false
   }
 
-  /** The 1-based numbers of the lines that a comment covers. */
-  private fun commentLines(unit: CompilationUnit): Set<Int> = unit.allComments
+  /** The 1-based line ranges of the comments, including the ones JavaParser doesn't attach to a node. */
+  private fun commentRanges(unit: CompilationUnit): List<IntRange> = unit.allComments
     .mapNotNull { it.range.orElse(null) }
-    .flatMap { it.begin.line..it.end.line }
-    .toSet()
+    .map { it.begin.line..it.end.line }
 
   /** The first line of a statement, including the comment in front of it. */
   private fun firstLine(statement: Statement): Int {
@@ -84,7 +87,10 @@ object BlankLinesAroundBlockStatements {
   }
 
   /** The line edits for one source file, collected first and applied in a single pass. */
-  private class Edits(private val lines: List<String>, private val commentLines: Set<Int>) {
+  private class Edits(private val lines: List<String>, private val commentRanges: List<IntRange>) {
+    /** 1-based numbers of the lines that a comment covers. */
+    private val commentLines = commentRanges.flatten().toSet()
+
     /** 1-based numbers of the blank lines to remove. */
     private val removals = mutableSetOf<Int>()
 
@@ -100,11 +106,7 @@ object BlankLinesAroundBlockStatements {
           removeBlankLines(range.begin.line + 1, firstLine(statements.first()) - 1)
         }
 
-        for ((previous, next) in statements.zipWithNext()) {
-          if (isBlockStatement(previous) || isBlockStatement(next)) {
-            separate(previous, next)
-          }
-        }
+        separateStatements(statements)
 
         if (isBlockStatement(statements.last())) {
           removeBlankLines(lastLine(statements.last()) + 1, range.end.line - 1)
@@ -112,14 +114,41 @@ object BlankLinesAroundBlockStatements {
       }
     }
 
+    /**
+     * Separates the statements of a colon-style `case`. Blank lines before the first statement and after
+     * the last one are left alone, since there are no braces, and a blank line before the next `case` is
+     * often intended.
+     */
+    fun addSwitchEntry(entry: SwitchEntry) {
+      separateStatements(entry.statements)
+    }
+
+    private fun separateStatements(statements: List<Statement>) {
+      for ((previous, next) in statements.zipWithNext()) {
+        if (isBlockStatement(previous) || isBlockStatement(next)) {
+          separate(previous, next)
+        }
+      }
+    }
+
     /** Inserts a blank line between two statements, unless there is one already. */
     private fun separate(previous: Statement, next: Statement) {
-      val from = lastLine(previous)
+      val from = lineAfterComments(lastLine(previous))
       val to = firstLine(next)
 
       if ((from < to) && ((from + 1) until to).none(::isBlank)) {
         insertions += from
       }
+    }
+
+    /**
+     * The line itself, or the last line of a comment that starts by that line and continues past it, like a
+     * block comment after a statement that JavaParser doesn't attach to any node. Inserting a blank line
+     * after it keeps the blank line out of the comment.
+     */
+    private tailrec fun lineAfterComments(line: Int): Int {
+      val commentEnd = commentRanges.filter { (it.first <= line) && (it.last > line) }.maxOfOrNull { it.last }
+      return if (commentEnd == null) line else lineAfterComments(commentEnd)
     }
 
     private fun removeBlankLines(from: Int, to: Int) {

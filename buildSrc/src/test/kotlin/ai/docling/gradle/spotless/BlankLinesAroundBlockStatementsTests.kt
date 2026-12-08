@@ -202,6 +202,84 @@ class BlankLinesAroundBlockStatementsTests {
   }
 
   @Test
+  fun separatesBlockStatementsInAColonStyleCase() {
+    val source = """
+      class A {
+        void run(int i, boolean ready) {
+          switch (i) {
+            case 1:
+              run(i, false);
+              if (ready) {
+                run(i, false);
+              }
+              break;
+            default:
+              run(i, false);
+          }
+        }
+      }
+      """.trimIndent()
+
+    assertThat(BlankLinesAroundBlockStatements.format(source)).isEqualTo(
+      """
+      class A {
+        void run(int i, boolean ready) {
+          switch (i) {
+            case 1:
+              run(i, false);
+
+              if (ready) {
+                run(i, false);
+              }
+
+              break;
+            default:
+              run(i, false);
+          }
+        }
+      }
+      """.trimIndent(),
+    )
+  }
+
+  @Test
+  fun insertsTheBlankLineAfterABlockCommentThatStartsOnThePreviousStatement() {
+    // JavaParser doesn't attach the block comment to a statement, see the review of #859
+    val source = """
+      class A {
+        void run(boolean ready) {
+          work(); /* trailing
+           * continued
+           */
+          // guard
+          if (ready) {
+            work();
+          }
+        }
+      }
+      """.trimIndent()
+    val formatted = BlankLinesAroundBlockStatements.format(source)
+
+    assertThat(formatted).isEqualTo(
+      """
+      class A {
+        void run(boolean ready) {
+          work(); /* trailing
+           * continued
+           */
+
+          // guard
+          if (ready) {
+            work();
+          }
+        }
+      }
+      """.trimIndent(),
+    )
+    assertThat(BlankLinesAroundBlockStatements.format(formatted)).isEqualTo(formatted)
+  }
+
+  @Test
   fun leavesStatementsWithoutABracedBodyAlone() {
     val source = """
       class A {

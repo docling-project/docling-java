@@ -64,10 +64,7 @@ public final class BatchConvertDocumentRequest extends DocumentRequest {
    */
   @Override
   public Target getTarget() {
-    return Objects.requireNonNull(super.getTarget(), "target is marked non-null but is null");
-  }
-
-  public abstract static class BatchConvertDocumentRequestBuilder<C extends BatchConvertDocumentRequest, B extends BatchConvertDocumentRequestBuilder<C, B>> extends DocumentRequest.DocumentRequestBuilder<C, B> {
+    return Objects.requireNonNull(super.getTarget(), "Batch conversion requires a target");
   }
 
   /**
@@ -99,6 +96,15 @@ public final class BatchConvertDocumentRequest extends DocumentRequest {
     @Override
     public B target(Target target) {
       return super.target(target);
+    }
+  }
+
+  static final class BuilderImpl extends Builder<BatchConvertDocumentRequest, BuilderImpl> {
+    @Override
+    public BatchConvertDocumentRequest build() {
+      var request = new BatchConvertDocumentRequest(this);
+      request.getTarget(); // Enforce the batch target requirement before returning the request.
+      return request;
     }
   }
 }

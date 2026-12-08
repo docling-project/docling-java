@@ -36,9 +36,6 @@ public final class ConvertDocumentRequest extends DocumentRequest {
   @lombok.Builder.Default
   private ConvertDocumentOptions options = ConvertDocumentOptions.builder().build();
 
-  public abstract static class ConvertDocumentRequestBuilder<C extends ConvertDocumentRequest, B extends ConvertDocumentRequestBuilder<C, B>> extends DocumentRequest.DocumentRequestBuilder<C, B> {
-  }
-
   /**
    * Builder for {@link ConvertDocumentRequest}.
    *

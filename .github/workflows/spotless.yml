@@ -42,7 +42,7 @@ jobs:
 
       - name: Run Spotless check
         run: |
-          if ! ./gradlew --no-daemon -Pjava.version=17 spotlessCheck; then
+          if ! ./gradlew --no-daemon -Pjava.version=25 spotlessCheck; then
             echo "::error title=Spotless check failed::Formatting violations were found."
             echo "Fix options:"
             echo "  1) Run: ./gradlew --no-daemon spotlessApply"

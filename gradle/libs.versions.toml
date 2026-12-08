@@ -5,6 +5,7 @@ graalvm-buildtools = "1.1.19"
 jackson2 = "2.23.0"
 jackson3 = "3.3.0"
 jacoco = "0.8.16"
+javaparser = "3.28.2"
 jspecify = "1.0.1"
 junit = "6.1.3"
 lombok = "1.18.48"
@@ -37,6 +38,9 @@ spotless-gradle = { group = "com.diffplug.spotless", name = "spotless-plugin-gra
 # can map the lombok and jacoco versions to Maven coordinates and keep them up to date.
 lombok = { group = "org.projectlombok", name = "lombok", version.ref = "lombok" }
 jacoco-agent = { group = "org.jacoco", name = "org.jacoco.agent", version.ref = "jacoco" }
+
+# JavaParser, for the custom Spotless steps in buildSrc
+javaparser-core = { group = "com.github.javaparser", name = "javaparser-core", version.ref = "javaparser" }
 
 # Jackson
 jackson-annotations = { group = "com.fasterxml.jackson.core", name = "jackson-annotations" }

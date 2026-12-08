@@ -35,6 +35,8 @@ This project uses GitHub issues to manage the issues. Open an issue directly in 
 If you believe you found a bug, please indicate a way to reproduce it, what you are seeing and what you would expect to see.
 Don't forget to indicate your Java version. We use Java 17 as the baseline for this project, but we test against all the latest LTS versions (17, 21, 25). 
 
+Run Gradle with JDK 21 or later to include the `docling-version-tests` module.
+
 ## Before you contribute
 
 To contribute, use GitHub Pull Requests, from your **own** fork.

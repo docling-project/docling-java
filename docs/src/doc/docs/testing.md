@@ -27,7 +27,7 @@ Submodule: `docling-testing/docling-version-tests`
 
 ## Prerequisites
 
-- Java 17+
+- JDK 21 or later for Gradle and the CLI
 - Docker or an alternative container runtime compatible with Testcontainers
 - Network access to pull images from your chosen registry (default: `ghcr.io`)
 

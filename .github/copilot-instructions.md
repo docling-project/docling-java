@@ -46,7 +46,7 @@ docling-java/
 ## Build System
 
 - **Gradle** with **Kotlin DSL** (`build.gradle.kts`, `settings.gradle.kts`).
-- **Java 17** is the baseline; CI also tests Java 21 and 25.
+- **Java 17** is the library baseline. Gradle includes `docling-version-tests` when it runs on JDK 21 or later.
 - Convention plugins in `buildSrc/` keep module `build.gradle.kts` files minimal.
 - All dependency versions live in `gradle/libs.versions.toml` (version catalog).
 - Project version is read from `.github/project.yml` (`release.current-version`) by `docling-shared.gradle.kts`.
@@ -227,7 +227,7 @@ GitHub Actions workflows in `.github/workflows/`:
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `build.yml` | push/PR to `main` | Builds and tests all modules on Java 17, 21, 25 |
+| `build.yml` | push/PR to `main` | Builds and tests the library modules across the Java matrix and the version tester on Java 21 and later |
 | `release.yml` | manual/tag | Publishes to Maven Central via JReleaser |
 | `docs.yml` | push to `main` | Publishes MkDocs site to GitHub Pages |
 | `version-tests.yml` | scheduled / manual | Runs `docling-version-tests` CLI against GHCR image tags |

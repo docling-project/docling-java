@@ -249,6 +249,11 @@
 		<setting id="org.eclipse.jdt.core.formatter.blank_lines_before_abstract_method" value="1"/>
 		<setting id="org.eclipse.jdt.core.formatter.blank_lines_before_method" value="1"/>
 		<setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_at_beginning_of_method_body" value="0"/>
+		<setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_before_code_block" value="1"/>
+		<setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_after_code_block" value="1"/>
+		<setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_at_beginning_of_code_block" value="0"/>
+		<setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_at_end_of_code_block" value="0"/>
+		<setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_at_end_of_method_body" value="0"/>
 		<setting id="org.eclipse.jdt.core.formatter.put_empty_statement_on_new_line" value="true"/>
 		<setting id="org.eclipse.jdt.core.formatter.insert_new_line_after_opening_brace_in_array_initializer" value="insert"/>
 		<setting id="org.eclipse.jdt.core.formatter.insert_new_line_before_closing_brace_in_array_initializer" value="insert"/>

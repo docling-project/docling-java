@@ -6,14 +6,17 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ai.docling.core.DoclingDocument.BaseMeta;
 import ai.docling.core.DoclingDocument.CodeItem;
 import ai.docling.core.DoclingDocument.DocItem;
 import ai.docling.core.DoclingDocument.DocItemLabel;
@@ -21,14 +24,20 @@ import ai.docling.core.DoclingDocument.FieldHeadingItem;
 import ai.docling.core.DoclingDocument.FieldItem;
 import ai.docling.core.DoclingDocument.FieldRegionItem;
 import ai.docling.core.DoclingDocument.FieldValueItem;
+import ai.docling.core.DoclingDocument.FloatingMeta;
 import ai.docling.core.DoclingDocument.FormItem;
 import ai.docling.core.DoclingDocument.FormulaItem;
 import ai.docling.core.DoclingDocument.GroupItem;
+import ai.docling.core.DoclingDocument.GroupLabel;
+import ai.docling.core.DoclingDocument.InlineGroup;
 import ai.docling.core.DoclingDocument.KeyValueItem;
+import ai.docling.core.DoclingDocument.ListGroup;
 import ai.docling.core.DoclingDocument.ListItem;
 import ai.docling.core.DoclingDocument.NodeItem;
 import ai.docling.core.DoclingDocument.PictureItem;
+import ai.docling.core.DoclingDocument.PictureMeta;
 import ai.docling.core.DoclingDocument.SectionHeaderItem;
+import ai.docling.core.DoclingDocument.SummaryMetaField;
 import ai.docling.core.DoclingDocument.TableItem;
 import ai.docling.core.DoclingDocument.TextItem;
 import ai.docling.core.DoclingDocument.TitleItem;
@@ -117,6 +126,73 @@ class NodeItemTests {
     assertThat(field3.propertyNames()).containsExactlyInAnyOrder("self_ref", "label");
   }
 
+  @Test
+  void groupsAreReadAsTheSubclassOfTheirLabel() throws Exception {
+    String list = """
+        {"self_ref": "#/groups/0", "name": "list", "label": "list"}""";
+    String inline = """
+        {"self_ref": "#/groups/1", "name": "inline", "label": "inline"}""";
+    String ordered = """
+        {"self_ref": "#/groups/2", "name": "ordered", "label": "ordered_list"}""";
+    String section = """
+        {"self_ref": "#/groups/3", "name": "section", "label": "section"}""";
+    String unlabelled = """
+        {"self_ref": "#/groups/4"}""";
+
+    assertThat(MAPPER.readValue(list, GroupItem.class)).isExactlyInstanceOf(ListGroup.class);
+    assertThat(MAPPER3.readValue(list, GroupItem.class)).isExactlyInstanceOf(ListGroup.class);
+    assertThat(MAPPER.readValue(inline, GroupItem.class)).isExactlyInstanceOf(InlineGroup.class);
+    assertThat(MAPPER3.readValue(inline, GroupItem.class)).isExactlyInstanceOf(InlineGroup.class);
+
+    // Python reads ordered_list as a ListGroup labelled list; here the label is kept as it is
+    GroupItem orderedGroup = MAPPER.readValue(ordered, GroupItem.class);
+    assertThat(orderedGroup).isExactlyInstanceOf(GroupItem.class);
+    assertThat(orderedGroup.getLabel()).isEqualTo(GroupLabel.ORDERED_LIST);
+    assertThat(MAPPER3.readValue(ordered, GroupItem.class).getLabel()).isEqualTo(GroupLabel.ORDERED_LIST);
+
+    assertThat(MAPPER.readValue(section, GroupItem.class)).isExactlyInstanceOf(GroupItem.class);
+    assertThat(MAPPER3.readValue(section, GroupItem.class)).isExactlyInstanceOf(GroupItem.class);
+    assertThat(MAPPER.readValue(unlabelled, GroupItem.class)).isExactlyInstanceOf(GroupItem.class);
+    assertThat(MAPPER3.readValue(unlabelled, GroupItem.class)).isExactlyInstanceOf(GroupItem.class);
+
+    // the JSON is the same as for a plain GroupItem with that label
+    for (String json : List.of(list, inline, ordered, section, unlabelled)) {
+      assertThat(tree2(MAPPER.readValue(json, GroupItem.class))).isEqualTo(MAPPER.readTree(json));
+      assertThat(tree3(MAPPER3.readValue(json, GroupItem.class))).isEqualTo(MAPPER3.readTree(json));
+    }
+  }
+
+  @Test
+  void listAndInlineGroupsDefaultToTheirLabel() {
+    assertThat(ListGroup.builder().build().getLabel()).isEqualTo(GroupLabel.LIST);
+    assertThat(InlineGroup.builder().selfRef("#/groups/0").build().getLabel()).isEqualTo(GroupLabel.INLINE);
+    assertThat(ListGroup.builder().selfRef("#/groups/0").build().toBuilder().name("items").build().getLabel()).isEqualTo(GroupLabel.LIST);
+
+    // a GroupItem built with a label stays a GroupItem
+    assertThat(GroupItem.builder().label(GroupLabel.LIST).build()).isExactlyInstanceOf(GroupItem.class);
+  }
+
+  @Test
+  void metaClassesFormTheChainOfPython() throws Exception {
+    PictureMeta picture = PictureMeta.builder()
+        .summary(SummaryMetaField.builder().text("a chart").build())
+        .description(DoclingDocument.DescriptionMetaField.builder().text("bars").build())
+        .build();
+    FloatingMeta floating = picture;
+    BaseMeta base = picture;
+
+    assertThat(base.getSummary().getText()).isEqualTo("a chart");
+    assertThat(floating.getDescription().getText()).isEqualTo("bars");
+    assertThat(picture.toBuilder().build().getDescription().getText()).isEqualTo("bars");
+
+    String json = """
+        {"summary": {"text": "a chart"}, "description": {"text": "bars"}}""";
+    assertThat(tree2(MAPPER.readValue(json, PictureMeta.class))).isEqualTo(MAPPER.readTree(json));
+    assertThat(tree2(MAPPER.readValue(json, FloatingMeta.class))).isEqualTo(MAPPER.readTree(json));
+    assertThat(tree3(MAPPER3.readValue(json, PictureMeta.class))).isEqualTo(MAPPER3.readTree(json));
+    assertThat(tree3(MAPPER3.readValue(json, FloatingMeta.class))).isEqualTo(MAPPER3.readTree(json));
+  }
+
   /**
    * Fails when a node type is added to the sealed hierarchy without handling it in the export: the
    * serializer throws for node types it does not know, instead of dropping their content.
@@ -129,24 +205,28 @@ class NodeItemTests {
         .build();
 
     List<Class<?>> nodeTypes = leafTypes(NodeItem.class);
-    assertThat(nodeTypes).contains(GroupItem.class, TextItem.class, PictureItem.class, TableItem.class, FieldItem.class);
+    assertThat(nodeTypes).contains(GroupItem.class, ListGroup.class, InlineGroup.class, TextItem.class, PictureItem.class, TableItem.class, FieldItem.class);
 
     for (Class<?> type : nodeTypes) {
       Method builder = type.getMethod("builder");
       Object builderInstance = builder.invoke(null);
-      NodeItem node = (NodeItem) builderInstance.getClass().getMethod("build").invoke(builderInstance);
+      NodeItem node = (NodeItem) builder.getReturnType().getMethod("build").invoke(builderInstance);
       assertThatCode(() -> MarkdownSerializer.serializeNode(doc, node)).as(type.getSimpleName()).doesNotThrowAnyException();
     }
   }
 
-  private static List<Class<?>> leafTypes(Class<?> type) {
-    if (type.isSealed()) {
-      return Arrays.stream(type.getPermittedSubclasses())
-          .flatMap(permitted -> leafTypes(permitted).stream())
-          .distinct()
-          .toList();
-    }
+  private static JsonNode tree2(Object value) {
+    return MAPPER.valueToTree(value);
+  }
 
-    return type.isInterface() ? List.of() : List.of(type);
+  private static tools.jackson.databind.JsonNode tree3(Object value) {
+    return MAPPER3.valueToTree(value);
+  }
+
+  private static List<Class<?>> leafTypes(Class<?> type) {
+    List<Class<?>> permitted = type.isSealed() ? Arrays.stream(type.getPermittedSubclasses()).flatMap(subclass -> leafTypes(subclass).stream()).distinct().toList() : List.of();
+
+    // a sealed class is a node type of its own, unlike a sealed interface
+    return (type.isInterface() || Modifier.isAbstract(type.getModifiers())) ? permitted : Stream.concat(Stream.of(type), permitted.stream()).toList();
   }
 }

@@ -203,12 +203,23 @@ public class DoclingDocument {
     PICTURE_AREA
   }
 
+  /**
+   * A group of nodes, like {@code GroupItem} in Python docling-core. Groups labelled {@code list}
+   * and {@code inline} are read as the subclasses {@link ListGroup} and {@link InlineGroup}, like
+   * Python's {@code ListGroup} and {@code InlineGroup}; any other label gives a plain
+   * {@code GroupItem}.
+   */
   @JsonInclude(JsonInclude.Include.NON_EMPTY)
+  @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "label", visible = true, defaultImpl = GroupItem.class)
+  @JsonSubTypes({
+      @Type(value = ListGroup.class, name = "list"),
+      @Type(value = InlineGroup.class, name = "inline")
+  })
   @lombok.extern.jackson.Jacksonized
-  @lombok.Builder(toBuilder = true)
+  @lombok.experimental.SuperBuilder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static final class GroupItem implements NodeItem {
+  public static sealed class GroupItem implements NodeItem permits ListGroup, InlineGroup {
     @JsonProperty("self_ref")
     private String selfRef;
 
@@ -234,8 +245,147 @@ public class DoclingDocument {
 
     @JsonProperty("label")
     private GroupLabel label;
+  }
 
-    public static class Builder {
+  /**
+   * A list of items, like {@code ListGroup} in Python docling-core. The label is always
+   * {@link GroupLabel#LIST}.
+   */
+  @JsonInclude(JsonInclude.Include.NON_EMPTY)
+  @lombok.extern.jackson.Jacksonized
+  @lombok.experimental.SuperBuilder(toBuilder = true)
+  @lombok.ToString(callSuper = true)
+  public static final class ListGroup extends GroupItem {
+    /**
+     * Builder for {@link ListGroup}.
+     *
+     * <p>The {@code selfRef}, {@code parent}, {@code child}, {@code children}, {@code clearChildren}, {@code contentLayer}, {@code meta}, {@code name} and {@code label} mutators
+     * are redeclared here (delegating to the base builder) so that they
+     * are members of this concrete builder type rather than being inherited only from {@link GroupItem.Builder}. This
+     * keeps fluent calls such as {@code ListGroup.builder().selfRef(...)} resolvable under GraalVM
+     * native image {@code --link-at-build-time}, where a virtual call whose declared owner is this
+     * subtype must be found on the subtype itself.
+     */
+    public abstract static class Builder<C extends ListGroup, B extends Builder<C, B>> extends GroupItem.Builder<C, B> {
+      protected Builder() {
+        label(GroupLabel.LIST);
+      }
+
+      @Override
+      public B selfRef(final String selfRef) {
+        return super.selfRef(selfRef);
+      }
+
+      @Override
+      public B parent(@Nullable final RefItem parent) {
+        return super.parent(parent);
+      }
+
+      @Override
+      public B child(final RefItem child) {
+        return super.child(child);
+      }
+
+      @Override
+      public B children(final java.util.Collection<? extends RefItem> children) {
+        return super.children(children);
+      }
+
+      @Override
+      public B clearChildren() {
+        return super.clearChildren();
+      }
+
+      @Override
+      public B contentLayer(final ContentLayer contentLayer) {
+        return super.contentLayer(contentLayer);
+      }
+
+      @Override
+      public B meta(@Nullable final BaseMeta meta) {
+        return super.meta(meta);
+      }
+
+      @Override
+      public B name(@Nullable final String name) {
+        return super.name(name);
+      }
+
+      @Override
+      public B label(final GroupLabel label) {
+        return super.label(label);
+      }
+    }
+  }
+
+  /**
+   * A group of items that are rendered inline, like {@code InlineGroup} in Python docling-core. The
+   * label is always {@link GroupLabel#INLINE}.
+   */
+  @JsonInclude(JsonInclude.Include.NON_EMPTY)
+  @lombok.extern.jackson.Jacksonized
+  @lombok.experimental.SuperBuilder(toBuilder = true)
+  @lombok.ToString(callSuper = true)
+  public static final class InlineGroup extends GroupItem {
+    /**
+     * Builder for {@link InlineGroup}.
+     *
+     * <p>The {@code selfRef}, {@code parent}, {@code child}, {@code children}, {@code clearChildren}, {@code contentLayer}, {@code meta}, {@code name} and {@code label} mutators
+     * are redeclared here (delegating to the base builder) so that they
+     * are members of this concrete builder type rather than being inherited only from {@link GroupItem.Builder}. This
+     * keeps fluent calls such as {@code InlineGroup.builder().selfRef(...)} resolvable under GraalVM
+     * native image {@code --link-at-build-time}, where a virtual call whose declared owner is this
+     * subtype must be found on the subtype itself.
+     */
+    public abstract static class Builder<C extends InlineGroup, B extends Builder<C, B>> extends GroupItem.Builder<C, B> {
+      protected Builder() {
+        label(GroupLabel.INLINE);
+      }
+
+      @Override
+      public B selfRef(final String selfRef) {
+        return super.selfRef(selfRef);
+      }
+
+      @Override
+      public B parent(@Nullable final RefItem parent) {
+        return super.parent(parent);
+      }
+
+      @Override
+      public B child(final RefItem child) {
+        return super.child(child);
+      }
+
+      @Override
+      public B children(final java.util.Collection<? extends RefItem> children) {
+        return super.children(children);
+      }
+
+      @Override
+      public B clearChildren() {
+        return super.clearChildren();
+      }
+
+      @Override
+      public B contentLayer(final ContentLayer contentLayer) {
+        return super.contentLayer(contentLayer);
+      }
+
+      @Override
+      public B meta(@Nullable final BaseMeta meta) {
+        return super.meta(meta);
+      }
+
+      @Override
+      public B name(@Nullable final String name) {
+        return super.name(name);
+      }
+
+      @Override
+      public B label(final GroupLabel label) {
+        return super.label(label);
+      }
     }
   }
 
@@ -465,10 +615,10 @@ public class DoclingDocument {
 
   @JsonInclude(JsonInclude.Include.NON_EMPTY)
   @lombok.extern.jackson.Jacksonized
-  @lombok.Builder(toBuilder = true)
+  @lombok.experimental.SuperBuilder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static class BaseMeta implements NodeMeta {
+  public static class BaseMeta {
     @JsonProperty("summary")
     @Nullable
     private SummaryMetaField summary;
@@ -488,9 +638,6 @@ public class DoclingDocument {
     @JsonProperty("topics")
     @Nullable
     private TopicsMetaField topics;
-
-    public static class Builder {
-    }
   }
 
   @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -597,45 +744,6 @@ public class DoclingDocument {
   }
 
   /**
-   * The common meta fields of a node, like {@code BaseMeta} in Python docling-core. Implemented by
-   * {@link BaseMeta}, {@link FloatingMeta} and {@link PictureMeta}, which add their own fields.
-   */
-  public interface NodeMeta {
-
-    /** {@code summary}: the summary of the node. */
-    @Nullable
-    SummaryMetaField getSummary();
-
-    /** {@code language}: the language of the node. */
-    @Nullable
-    LanguageMetaField getLanguage();
-
-    /** {@code entities}: the entities mentioned in the node. */
-    @Nullable
-    EntitiesMetaField getEntities();
-
-    /** {@code keywords}: the keywords of the node. */
-    @Nullable
-    KeywordsMetaField getKeywords();
-
-    /** {@code topics}: the topics of the node. */
-    @Nullable
-    TopicsMetaField getTopics();
-  }
-
-  /**
-   * The meta fields of a floating item, like {@code FloatingMeta} in Python docling-core: the
-   * {@link NodeMeta} fields plus a description. Implemented by {@link FloatingMeta} and
-   * {@link PictureMeta}.
-   */
-  public interface FloatingNodeMeta extends NodeMeta {
-
-    /** {@code description}: the description of the floating item. */
-    @Nullable
-    DescriptionMetaField getDescription();
-  }
-
-  /**
    * A node of the document tree, like {@code NodeItem} in Python docling-core: the fields that
    * groups and all document items share. The interfaces are sealed, so that code walking the tree
    * handles a known set of node types.
@@ -657,7 +765,7 @@ public class DoclingDocument {
 
     /** {@code meta}: the meta fields of this node, if any. */
     @Nullable
-    NodeMeta getMeta();
+    BaseMeta getMeta();
   }
 
   /**
@@ -712,7 +820,7 @@ public class DoclingDocument {
     /** {@code meta}: the meta fields of the item, if any. */
     @Override
     @Nullable
-    FloatingNodeMeta getMeta();
+    FloatingMeta getMeta();
   }
 
   @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -1465,34 +1573,10 @@ public class DoclingDocument {
 
   @JsonInclude(JsonInclude.Include.NON_EMPTY)
   @lombok.extern.jackson.Jacksonized
-  @lombok.Builder(toBuilder = true)
+  @lombok.experimental.SuperBuilder(toBuilder = true)
   @lombok.Getter
-  @lombok.ToString
-  public static class PictureMeta implements FloatingNodeMeta {
-    @JsonProperty("summary")
-    @Nullable
-    private SummaryMetaField summary;
-
-    @JsonProperty("language")
-    @Nullable
-    private LanguageMetaField language;
-
-    @JsonProperty("entities")
-    @Nullable
-    private EntitiesMetaField entities;
-
-    @JsonProperty("keywords")
-    @Nullable
-    private KeywordsMetaField keywords;
-
-    @JsonProperty("topics")
-    @Nullable
-    private TopicsMetaField topics;
-
-    @JsonProperty("description")
-    @Nullable
-    private DescriptionMetaField description;
-
+  @lombok.ToString(callSuper = true)
+  public static class PictureMeta extends FloatingMeta {
     @JsonProperty("classification")
     @Nullable
     private PictureClassificationMetaField classification;
@@ -1509,7 +1593,46 @@ public class DoclingDocument {
     @Nullable
     private CodeMetaField code;
 
-    public static class Builder {
+    /**
+     * Builder for {@link PictureMeta}.
+     *
+     * <p>The {@code summary}, {@code language}, {@code entities}, {@code keywords}, {@code topics} and {@code description} mutators are redeclared here (delegating to the base
+     * builder) so that they
+     * are members of this concrete builder type rather than being inherited only from {@link FloatingMeta.Builder}. This
+     * keeps fluent calls such as {@code PictureMeta.builder().summary(...)} resolvable under GraalVM
+     * native image {@code --link-at-build-time}, where a virtual call whose declared owner is this
+     * subtype must be found on the subtype itself.
+     */
+    public abstract static class Builder<C extends PictureMeta, B extends Builder<C, B>> extends FloatingMeta.Builder<C, B> {
+      @Override
+      public B summary(@Nullable final SummaryMetaField summary) {
+        return super.summary(summary);
+      }
+
+      @Override
+      public B language(@Nullable final LanguageMetaField language) {
+        return super.language(language);
+      }
+
+      @Override
+      public B entities(@Nullable final EntitiesMetaField entities) {
+        return super.entities(entities);
+      }
+
+      @Override
+      public B keywords(@Nullable final KeywordsMetaField keywords) {
+        return super.keywords(keywords);
+      }
+
+      @Override
+      public B topics(@Nullable final TopicsMetaField topics) {
+        return super.topics(topics);
+      }
+
+      @Override
+      public B description(@Nullable final DescriptionMetaField description) {
+        return super.description(description);
+      }
     }
   }
 
@@ -1817,35 +1940,48 @@ public class DoclingDocument {
 
   @JsonInclude(JsonInclude.Include.NON_EMPTY)
   @lombok.extern.jackson.Jacksonized
-  @lombok.Builder(toBuilder = true)
+  @lombok.experimental.SuperBuilder(toBuilder = true)
   @lombok.Getter
-  @lombok.ToString
-  public static class FloatingMeta implements FloatingNodeMeta {
-    @JsonProperty("summary")
-    @Nullable
-    private SummaryMetaField summary;
-
-    @JsonProperty("language")
-    @Nullable
-    private LanguageMetaField language;
-
-    @JsonProperty("entities")
-    @Nullable
-    private EntitiesMetaField entities;
-
-    @JsonProperty("keywords")
-    @Nullable
-    private KeywordsMetaField keywords;
-
-    @JsonProperty("topics")
-    @Nullable
-    private TopicsMetaField topics;
-
+  @lombok.ToString(callSuper = true)
+  public static class FloatingMeta extends BaseMeta {
     @JsonProperty("description")
     @Nullable
     private DescriptionMetaField description;
 
-    public static class Builder {
+    /**
+     * Builder for {@link FloatingMeta}.
+     *
+     * <p>The {@code summary}, {@code language}, {@code entities}, {@code keywords} and {@code topics} mutators are redeclared here (delegating to the base builder) so that they
+     * are members of this concrete builder type rather than being inherited only from {@link BaseMeta.Builder}. This
+     * keeps fluent calls such as {@code FloatingMeta.builder().summary(...)} resolvable under GraalVM
+     * native image {@code --link-at-build-time}, where a virtual call whose declared owner is this
+     * subtype must be found on the subtype itself.
+     */
+    public abstract static class Builder<C extends FloatingMeta, B extends Builder<C, B>> extends BaseMeta.Builder<C, B> {
+      @Override
+      public B summary(@Nullable final SummaryMetaField summary) {
+        return super.summary(summary);
+      }
+
+      @Override
+      public B language(@Nullable final LanguageMetaField language) {
+        return super.language(language);
+      }
+
+      @Override
+      public B entities(@Nullable final EntitiesMetaField entities) {
+        return super.entities(entities);
+      }
+
+      @Override
+      public B keywords(@Nullable final KeywordsMetaField keywords) {
+        return super.keywords(keywords);
+      }
+
+      @Override
+      public B topics(@Nullable final TopicsMetaField topics) {
+        return super.topics(topics);
+      }
     }
   }
 

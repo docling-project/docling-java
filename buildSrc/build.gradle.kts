@@ -10,8 +10,18 @@ repositories {
 dependencies {
   implementation("org.yaml:snakeyaml:2.7")
   implementation(libs.cyclonedx.gradle)
+  implementation(libs.javaparser.core)
   implementation(libs.lombok.gradle)
   implementation(libs.spotless.gradle)
+
+  testImplementation(platform(libs.junit.bom))
+  testImplementation(libs.junit.jupiter)
+  testImplementation(libs.assertj.core)
+  testRuntimeOnly(libs.junit.platform)
+}
+
+tasks.test {
+  useJUnitPlatform()
 }
 
 // Read root gradle.properties

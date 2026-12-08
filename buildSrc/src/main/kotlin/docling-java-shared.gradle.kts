@@ -51,14 +51,7 @@ spotless {
 
     eclipse().configFile("${rootProject.layout.projectDirectory}/.spotless/eclipse-java-formatter.xml")
 
-    // The formatter puts a blank line before and after every block statement (if, for, try, ...), even
-    // when the statement is the first or last one of its enclosing block. Remove those two blank lines.
-    replaceRegex(
-      "No blank line between an opening brace and a block statement",
-      "\\{\n(?:[ \t]*\n)+([ \t]*(?:if|for|while|do|try|switch|synchronized)\\b)",
-      "{\n\$1"
-    )
-    replaceRegex("No blank line before a closing brace", "\n(?:[ \t]*\n)+([ \t]*\\})", "\n\$1")
+    addStep(ai.docling.gradle.spotless.BlankLinesAroundBlockStatements.create())
 
     removeUnusedImports()
 

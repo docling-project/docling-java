@@ -11,7 +11,14 @@ import com.github.javaparser.ast.expr.BinaryExpr.Operator
 import com.github.javaparser.ast.expr.ConditionalExpr
 import com.github.javaparser.ast.expr.Expression
 
+/**
+ * Wraps comparisons and `instanceof` checks used as operands of `&&` or `||` or as ternary conditions.
+ * A ternary also wraps its whole logical condition, as in `((a != null) && enabled) ? a : fallback`.
+ * JavaParser represents an already-parenthesized operand as an enclosed expression, so matching only
+ * the immediate operand leaves existing parentheses intact on subsequent passes.
+ */
 object CompoundExpressionParentheses {
+  /** Bump when the rule changes so Spotless invalidates its cached results. */
   private const val RULE_VERSION = "1"
   private val logical = setOf(Operator.AND, Operator.OR)
   private val comparisons = setOf(
@@ -26,7 +33,14 @@ object CompoundExpressionParentheses {
     override fun apply(ruleVersion: String): FormatterFunc = FormatterFunc { format(it) }
   }
 
+  /**
+   * Inserts parentheses into the original source, preserving comments, literals, and whitespace.
+   * Spotless supplies LF-normalized input.
+   *
+   * @throws IllegalArgumentException if JavaParser cannot parse the source
+   */
   fun format(source: String): String {
+    // Count each tab as one character so parser columns map directly to offsets within a source line.
     val configuration = ParserConfiguration().setLanguageLevel(LanguageLevel.BLEEDING_EDGE).setTabSize(1)
     val result = JavaParser(configuration).parse(source)
     val unit = result.result
@@ -37,8 +51,10 @@ object CompoundExpressionParentheses {
 
     fun wrap(expression: Expression) {
       val range = expression.range.orElseThrow()
+      // JavaParser ranges are one-based and inclusive. Insert just before the start and just after the end.
       val start = lineStarts[range.begin.line - 1] + range.begin.column - 1
       val end = lineStarts[range.end.line - 1] + range.end.column
+      // A ternary condition and its first or last operand can need parentheses at the same offset.
       insertions.getOrPut(start) { StringBuilder() }.append('(')
       insertions.getOrPut(end) { StringBuilder() }.append(')')
     }

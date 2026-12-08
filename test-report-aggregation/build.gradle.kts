@@ -20,8 +20,7 @@ dependencies {
   jacocoAggregation(project(":docling-serve-client"))
   jacocoAggregation(project(":docling-testcontainers"))
 
-  if (providers.gradleProperty("java.version").get().toInt() >= 21 &&
-      findProject(":docling-version-tests") != null) {
+  if (findProject(":docling-version-tests") != null) {
     testReportAggregation(project(":docling-version-tests"))
     jacocoAggregation(project(":docling-version-tests"))
   }

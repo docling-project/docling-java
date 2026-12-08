@@ -3,11 +3,14 @@ package ai.docling.core;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BinaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
 
@@ -52,97 +55,106 @@ final class MarkdownTables {
 
   /**
    * The table as a full grid of rows, where a spanning cell is repeated in every slot it covers
-   * and empty slots hold an empty cell, like {@code TableData.grid} in Python.
+   * and empty slots hold an empty cell, like {@code TableData.grid} in Python, together with the
+   * table data it was built from.
    */
-  static List<List<TableCell>> grid(@Nullable TableData data) {
-    if (data == null) {
-      return List.of();
-    }
-    int numRows = Math.max(intValue(data.getNumRows()), 0);
-    int numCols = Math.max(intValue(data.getNumCols()), 0);
-    List<List<TableCell>> grid = new ArrayList<>(numRows);
-    for (int i = 0; i < numRows; i++) {
-      List<TableCell> row = new ArrayList<>(numCols);
-      for (int j = 0; j < numCols; j++) {
-        row.add(TableCell.builder()
-            .text("")
-            .startRowOffsetIdx(i)
-            .endRowOffsetIdx(i + 1)
-            .startColOffsetIdx(j)
-            .endColOffsetIdx(j + 1)
-            .build());
+  record TableGrid(
+      @Nullable TableData data,
+      List<List<TableCell>> rows) {
+
+    static TableGrid of(@Nullable TableData data) {
+      if (data == null) {
+        return new TableGrid(null, List.of());
       }
-      grid.add(row);
-    }
-    for (TableCell cell : cells(data)) {
-      for (int i = Math.min(intValue(cell.getStartRowOffsetIdx()), numRows); i < Math
-          .min(intValue(cell.getEndRowOffsetIdx()), numRows); i++) {
-        for (int j = Math.min(intValue(cell.getStartColOffsetIdx()), numCols); j < Math
-            .min(intValue(cell.getEndColOffsetIdx()), numCols); j++) {
-          if (i >= 0 && j >= 0) {
-            grid.get(i).set(j, cell);
+
+      int numRows = Math.max(intValue(data.getNumRows()), 0);
+      int numCols = Math.max(intValue(data.getNumCols()), 0);
+      List<List<TableCell>> rows = new ArrayList<>(numRows);
+
+      for (int i = 0; i < numRows; i++) {
+        List<TableCell> row = new ArrayList<>(numCols);
+
+        for (int j = 0; j < numCols; j++) {
+          row.add(TableCell.builder()
+              .text("")
+              .startRowOffsetIdx(i)
+              .endRowOffsetIdx(i + 1)
+              .startColOffsetIdx(j)
+              .endColOffsetIdx(j + 1)
+              .build());
+        }
+
+        rows.add(row);
+      }
+
+      for (TableCell cell : cells(data)) {
+        for (int i = Math.min(intValue(cell.getStartRowOffsetIdx()), numRows); i < Math
+            .min(intValue(cell.getEndRowOffsetIdx()), numRows); i++) {
+          for (int j = Math.min(intValue(cell.getStartColOffsetIdx()), numCols); j < Math
+              .min(intValue(cell.getEndColOffsetIdx()), numCols); j++) {
+            if ((i >= 0) && (j >= 0)) {
+              rows.get(i).set(j, cell);
+            }
           }
         }
       }
-    }
-    return grid;
-  }
 
-  /**
-   * The number of leading grid rows that form the Markdown column header, like
-   * {@code _count_header_rows} in Python docling-core.
-   */
-  static int countHeaderRows(@Nullable TableData data, List<List<TableCell>> grid) {
-    int numHeaders = countColumnHeaderRows(data, grid);
-    if (numHeaders == 0 && !grid.isEmpty()) {
-      for (List<TableCell> row : grid.subList(1, grid.size())) {
-        for (TableCell cell : row) {
-          if (cell.isColumnHeader()) {
-            return 0;
+      return new TableGrid(data, rows);
+    }
+
+    /**
+     * The number of leading rows that form the Markdown column header, like
+     * {@code _count_header_rows} in Python docling-core.
+     */
+    int countHeaderRows() {
+      int numHeaders = countColumnHeaderRows();
+
+      if ((numHeaders == 0) && !rows.isEmpty()) {
+        boolean headerBelowFirstRow = rows.subList(1, rows.size()).stream()
+            .flatMap(List::stream)
+            .anyMatch(TableCell::isColumnHeader);
+        return headerBelowFirstRow ? 0 : 1;
+      }
+
+      return numHeaders;
+    }
+
+    private int countColumnHeaderRows() {
+      int firstCol = ((data != null) ? cells(data) : List.<TableCell>of()).stream()
+          .mapToInt(cell -> intValue(cell.getStartColOffsetIdx()))
+          .min()
+          .orElse(0);
+      boolean leadingColFlaggedBelow = false;
+
+      for (int rowIdx = 1; rowIdx < rows.size(); rowIdx++) {
+        for (TableCell cell : rows.get(rowIdx)) {
+          if (cell.isColumnHeader() && (intValue(cell.getStartColOffsetIdx()) == firstCol) && (intValue(cell.getStartRowOffsetIdx()) == rowIdx)) {
+            leadingColFlaggedBelow = true;
           }
         }
       }
-      return 1;
-    }
-    return numHeaders;
-  }
 
-  private static int countColumnHeaderRows(@Nullable TableData data, List<List<TableCell>> grid) {
-    List<TableCell> tableCells = data != null ? cells(data) : List.of();
-    int firstCol = 0;
-    if (!tableCells.isEmpty()) {
-      firstCol = Integer.MAX_VALUE;
-      for (TableCell cell : tableCells) {
-        firstCol = Math.min(firstCol, intValue(cell.getStartColOffsetIdx()));
+      int numHeaders = 0;
+
+      while ((numHeaders < rows.size()) && isColumnHeaderRow(rows.get(numHeaders), numHeaders, firstCol, leadingColFlaggedBelow)) {
+        numHeaders++;
       }
+
+      return numHeaders;
     }
-    boolean leadingColFlaggedBelow = false;
-    for (int rowIdx = 1; rowIdx < grid.size(); rowIdx++) {
-      for (TableCell cell : grid.get(rowIdx)) {
-        if (cell.isColumnHeader() && intValue(cell.getStartColOffsetIdx()) == firstCol && intValue(cell.getStartRowOffsetIdx()) == rowIdx) {
-          leadingColFlaggedBelow = true;
-        }
-      }
+
+    /**
+     * Whether a row continues the column header: one of the cells starting in it is a column
+     * header, and none of them carries body text.
+     */
+    private static boolean isColumnHeaderRow(List<TableCell> row, int rowIdx, int firstCol, boolean leadingColFlaggedBelow) {
+      List<TableCell> startingCells = row.stream()
+          .filter(cell -> intValue(cell.getStartRowOffsetIdx()) == rowIdx)
+          .toList();
+      boolean carriesBodyText = ((rowIdx > 0) || leadingColFlaggedBelow) && startingCells.stream()
+          .anyMatch(cell -> !cell.isColumnHeader() && (intValue(cell.getStartColOffsetIdx()) != firstCol) && !PyStrings.strip(text(cell)).isEmpty());
+      return startingCells.stream().anyMatch(TableCell::isColumnHeader) && !carriesBodyText;
     }
-    int numHeaders = 0;
-    for (int rowIdx = 0; rowIdx < grid.size(); rowIdx++) {
-      boolean anyHeader = false;
-      boolean carriesBodyText = false;
-      for (TableCell cell : grid.get(rowIdx)) {
-        if (intValue(cell.getStartRowOffsetIdx()) != rowIdx) {
-          continue;
-        }
-        anyHeader |= cell.isColumnHeader();
-        if ((rowIdx > 0 || leadingColFlaggedBelow) && !cell.isColumnHeader() && !PyStrings.strip(text(cell)).isEmpty() && intValue(cell.getStartColOffsetIdx()) != firstCol) {
-          carriesBodyText = true;
-        }
-      }
-      if (!anyHeader || carriesBodyText) {
-        break;
-      }
-      numHeaders++;
-    }
-    return numHeaders;
   }
 
   /**
@@ -151,16 +163,21 @@ final class MarkdownTables {
    */
   static List<String> flattenHeaderRows(List<List<String>> headerRows, int numCols) {
     List<String> flattened = new ArrayList<>(numCols);
+
     for (int colIdx = 0; colIdx < numCols; colIdx++) {
       List<String> parts = new ArrayList<>();
+
       for (List<String> row : headerRows) {
-        String text = colIdx < row.size() ? row.get(colIdx) : "";
+        String text = (colIdx < row.size()) ? row.get(colIdx) : "";
+
         if (!text.isEmpty() && (parts.isEmpty() || !parts.get(parts.size() - 1).equals(text))) {
           parts.add(text);
         }
       }
+
       flattened.add(String.join(HEADER_ROW_SEPARATOR, parts));
     }
+
     return flattened;
   }
 
@@ -172,21 +189,27 @@ final class MarkdownTables {
     if (rows.isEmpty()) {
       return "";
     }
+
     int numCols = rows.get(0).size();
     List<String> header = flattenHeaderRows(rows.subList(0, Math.min(numHeaders, rows.size())), numCols);
     List<List<String>> body = rows.subList(Math.min(numHeaders, rows.size()), rows.size());
     List<String> colAlign = null;
+
     if (!body.isEmpty()) {
       colAlign = new ArrayList<>(numCols);
+
       for (int colIdx = 0; colIdx < numCols; colIdx++) {
         List<String> values = new ArrayList<>(body.size());
+
         for (List<String> row : body) {
-          values.add(colIdx < row.size() ? row.get(colIdx) : "");
+          values.add((colIdx < row.size()) ? row.get(colIdx) : "");
         }
+
         ColumnType type = columnType(values);
-        colAlign.add(type == ColumnType.INT || type == ColumnType.FLOAT ? "right" : "left");
+        colAlign.add(((type == ColumnType.INT) || (type == ColumnType.FLOAT)) ? "right" : "left");
       }
     }
+
     return tabulate(body, header, colAlign);
   }
 
@@ -196,7 +219,9 @@ final class MarkdownTables {
    */
   static String tabulate(List<List<String>> rows, List<String> headers, @Nullable List<String> colAlign) {
     int numCols = rows.isEmpty() ? 0 : rows.get(0).size();
+
     if (numCols == 0) {
+
       // a table without columns prints nothing; with headers only, the headers are the columns
       if (headers.isEmpty() || !rows.isEmpty()) {
         return "";
@@ -204,46 +229,58 @@ final class MarkdownTables {
     }
 
     StringBuilder plain = new StringBuilder();
+
     for (String h : headers) {
       plain.append(h).append('\t');
     }
+
     for (List<String> row : rows) {
       for (String cell : row) {
         plain.append(cell).append('\t');
       }
     }
+
     boolean hasInvisible = ANSI_CODES.matcher(plain).find();
 
     List<List<String>> cols = new ArrayList<>(numCols);
     List<String> aligns = new ArrayList<>(numCols);
+
     for (int c = 0; c < numCols; c++) {
       List<String> col = new ArrayList<>(rows.size());
+
       for (List<String> row : rows) {
-        col.add(c < row.size() ? row.get(c) : "");
+        col.add((c < row.size()) ? row.get(c) : "");
       }
+
       cols.add(col);
       // without number parsing every column is a text column
-      aligns.add(colAlign != null && c < colAlign.size() ? colAlign.get(c) : "left");
+      aligns.add(((colAlign != null) && (c < colAlign.size())) ? colAlign.get(c) : "left");
     }
 
     List<Integer> minWidths = new ArrayList<>(numCols);
+
     for (int c = 0; c < numCols; c++) {
       minWidths.add(headers.isEmpty() ? 0 : width(headers.get(c), hasInvisible) + MIN_PADDING);
     }
+
     for (int c = 0; c < numCols; c++) {
       cols.set(c, alignColumn(cols.get(c), aligns.get(c), minWidths.get(c), hasInvisible));
     }
 
     List<String> alignedHeaders = new ArrayList<>(headers.size());
     List<Integer> colWidths = new ArrayList<>();
+
     if (!headers.isEmpty()) {
       List<List<String>> tCols = cols.isEmpty() ? Collections.nCopies(headers.size(), List.of("")) : cols;
+
       for (int c = 0; c < headers.size(); c++) {
         String alignment = aligns.isEmpty() ? "left" : aligns.get(c);
         int minWidth = cols.isEmpty() ? width(headers.get(c), hasInvisible) + MIN_PADDING : minWidths.get(c);
+
         for (String cell : tCols.get(c)) {
           minWidth = Math.max(minWidth, width(cell, hasInvisible));
         }
+
         colWidths.add(minWidth);
         alignedHeaders.add(alignHeader(headers.get(c), alignment, minWidth, width(headers.get(c), hasInvisible)));
       }
@@ -251,86 +288,82 @@ final class MarkdownTables {
     else {
       for (List<String> col : cols) {
         int w = Integer.MIN_VALUE;
+
         for (String cell : col) {
           w = Math.max(w, width(cell, hasInvisible));
         }
+
         colWidths.add(w);
       }
     }
 
     List<String> lines = new ArrayList<>();
+
     if (!alignedHeaders.isEmpty()) {
       lines.add(buildRow(alignedHeaders));
       StringBuilder line = new StringBuilder("|");
+
       for (int c = 0; c < colWidths.size(); c++) {
         if (c > 0) {
           line.append('|');
         }
+
         line.append("-".repeat(Math.max(colWidths.get(c) + 2, 0)));
       }
+
       lines.add(PyStrings.rstrip(line.append('|').toString()));
     }
+
     for (int r = 0; r < rows.size(); r++) {
       List<String> cells = new ArrayList<>(numCols);
+
       for (List<String> col : cols) {
         cells.add(col.get(r));
       }
+
       lines.add(buildRow(cells));
     }
+
     return String.join("\n", lines);
   }
 
   private static String buildRow(List<String> cells) {
-    StringBuilder row = new StringBuilder("|");
-    for (int c = 0; c < cells.size(); c++) {
-      if (c > 0) {
-        row.append('|');
-      }
-      row.append(' ').append(cells.get(c)).append(' ');
-    }
-    return PyStrings.rstrip(row.append('|').toString());
+    return PyStrings.rstrip(cells.stream().map(cell -> " " + cell + " ").collect(Collectors.joining("|", "|", "|")));
   }
 
   private static List<String> alignColumn(List<String> strings, String alignment, int minWidth, boolean hasInvisible) {
-    List<String> stripped = new ArrayList<>(strings.size());
-    for (String s : strings) {
-      stripped.add(PyStrings.strip(s));
-    }
-    int maxWidth = minWidth;
-    List<Integer> widths = new ArrayList<>(stripped.size());
-    for (String s : stripped) {
-      int w = width(s, hasInvisible);
-      widths.add(w);
-      maxWidth = Math.max(maxWidth, w);
-    }
-    List<String> padded = new ArrayList<>(stripped.size());
-    for (int i = 0; i < stripped.size(); i++) {
-      String s = stripped.get(i);
-      int target = maxWidth - (widths.get(i) - PyStrings.len(s));
-      padded.add("right".equals(alignment) ? padLeft(target, s) : padRight(target, s));
-    }
-    return padded;
+    List<String> stripped = strings.stream().map(PyStrings::strip).toList();
+    int maxWidth = stripped.stream().mapToInt(s -> width(s, hasInvisible)).reduce(minWidth, Math::max);
+    return stripped.stream()
+        .map(s -> {
+          int target = maxWidth - (width(s, hasInvisible) - PyStrings.len(s));
+          return "right".equals(alignment) ? padLeft(target, s) : padRight(target, s);
+        })
+        .toList();
   }
 
   private static String alignHeader(String header, String alignment, int width, int visibleWidth) {
     int target = width + (PyStrings.len(header) - visibleWidth);
+
     if ("left".equals(alignment)) {
       return padRight(target, header);
     }
+
     if (alignment.isEmpty()) {
       return header;
     }
+
     return padLeft(target, header);
   }
 
   private static String padLeft(int width, String s) {
     int missing = width - PyStrings.len(s);
-    return missing > 0 ? " ".repeat(missing) + s : s;
+    return (missing > 0) ? " ".repeat(missing) + s : s;
   }
 
   private static String padRight(int width, String s) {
     int missing = width - PyStrings.len(s);
-    return missing > 0 ? s + " ".repeat(missing) : s;
+    return (missing > 0) ? s + " ".repeat(missing) : s;
   }
 
   private static int width(String s, boolean hasInvisible) {
@@ -338,45 +371,38 @@ final class MarkdownTables {
   }
 
   private static String stripAnsi(String s) {
-    Matcher m = ANSI_CODES.matcher(s);
-    StringBuilder sb = new StringBuilder();
-    while (m.find()) {
-      String linkText = m.group(3);
-      m.appendReplacement(sb, Matcher.quoteReplacement(linkText != null ? linkText : ""));
-    }
-    m.appendTail(sb);
-    return sb.toString();
+    return ANSI_CODES.matcher(s).replaceAll(code -> Matcher.quoteReplacement((code.group(3) != null) ? code.group(3) : ""));
   }
 
   /**
-   * The least generic type of a column, like {@code tabulate._column_type}.
+   * The least generic type that every value of a column fits, like {@code tabulate._column_type}:
+   * the most generic of the value types, starting from {@code bool}.
    */
   private static ColumnType columnType(List<String> values) {
-    ColumnType result = ColumnType.BOOL;
-    for (String value : values) {
-      ColumnType type = type(value);
-      if (type.ordinal() > result.ordinal()) {
-        result = type;
-      }
-    }
-    return result;
+    return values.stream().map(MarkdownTables::type).reduce(ColumnType.BOOL, BinaryOperator.maxBy(Comparator.naturalOrder()));
   }
 
   private static ColumnType type(String value) {
     String s = stripAnsi(value);
+
     if (s.isEmpty()) {
       return ColumnType.NONE;
     }
+
     if (s.equals("True") || s.equals("False")) {
       return ColumnType.BOOL;
     }
+
     boolean thousands = THOUSANDS_NUMBER.matcher(s).matches();
+
     if (isInt(s) || (thousands && !s.contains("."))) {
       return ColumnType.INT;
     }
+
     if (isNumber(s) || thousands) {
       return ColumnType.FLOAT;
     }
+
     return ColumnType.STR;
   }
 
@@ -392,7 +418,7 @@ final class MarkdownTables {
    */
   private static boolean isInt(String s) {
     String stripped = PyStrings.strip(s);
-    return PY_INT.matcher(stripped).matches() && stripped.codePoints().filter(Character::isDigit).count() <= PY_INT_MAX_STR_DIGITS;
+    return PY_INT.matcher(stripped).matches() && (stripped.codePoints().filter(Character::isDigit).count() <= PY_INT_MAX_STR_DIGITS);
   }
 
   /**
@@ -401,19 +427,23 @@ final class MarkdownTables {
    */
   private static boolean isNumber(String s) {
     String stripped = PyStrings.strip(s);
+
     if (PY_FLOAT_SPECIAL.matcher(stripped).matches()) {
       String lower = s.toLowerCase(Locale.ROOT);
       return lower.equals("inf") || lower.equals("-inf") || lower.equals("nan");
     }
+
     if (!PY_FLOAT.matcher(stripped).matches()) {
       return false;
     }
+
     StringBuilder ascii = new StringBuilder(stripped.length());
     stripped.codePoints().forEach(cp -> {
       if (cp != '_') {
         ascii.append(Character.isDigit(cp) ? (char) ('0' + Character.digit(cp, 10)) : (char) cp);
       }
     });
+
     try {
       return !Double.isInfinite(new BigDecimal(ascii.toString()).doubleValue());
     }
@@ -423,15 +453,15 @@ final class MarkdownTables {
   }
 
   private static List<TableCell> cells(TableData data) {
-    return data.getTableCells() != null ? data.getTableCells() : List.of();
+    return (data.getTableCells() != null) ? data.getTableCells() : List.of();
   }
 
   static String text(TableCell cell) {
-    return cell.getText() != null ? cell.getText() : "";
+    return (cell.getText() != null) ? cell.getText() : "";
   }
 
   static int intValue(@Nullable Integer value) {
-    return value != null ? value : 0;
+    return (value != null) ? value : 0;
   }
 
   /**
@@ -442,11 +472,12 @@ final class MarkdownTables {
     TableData.Builder builder = TableData.builder()
         .numRows(toInt(map.get("num_rows")))
         .numCols(toInt(map.get("num_cols")));
+
     if (map.get("table_cells") instanceof List<?> cells) {
       for (Object cellObject : cells) {
         if (cellObject instanceof Map<?, ?> cell) {
           builder.tableCell(TableCell.builder()
-              .text(cell.get("text") instanceof String s ? s : "")
+              .text((cell.get("text") instanceof String s) ? s : "")
               .startRowOffsetIdx(toInt(cell.get("start_row_offset_idx")))
               .endRowOffsetIdx(toInt(cell.get("end_row_offset_idx")))
               .startColOffsetIdx(toInt(cell.get("start_col_offset_idx")))
@@ -458,10 +489,11 @@ final class MarkdownTables {
         }
       }
     }
+
     return builder.build();
   }
 
   private static int toInt(@Nullable Object value) {
-    return value instanceof Number n ? n.intValue() : 0;
+    return (value instanceof Number n) ? n.intValue() : 0;
   }
 }

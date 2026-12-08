@@ -53,6 +53,7 @@ import ai.docling.core.DoclingDocument.TableItem;
 import ai.docling.core.DoclingDocument.TabularChartMetaField;
 import ai.docling.core.DoclingDocument.TitleItem;
 import ai.docling.core.DoclingDocument.TopicsMetaField;
+import ai.docling.core.DoclingDocument.TrackItem;
 import ai.docling.core.MarkdownTables.TableGrid;
 
 /**
@@ -308,6 +309,18 @@ final class MarkdownSerializer {
   private Result serializeFallback(NodeItem item, Params params, Set<String> visited) {
     if (item instanceof GroupItem group) {
       return join(getParts(group, params.withListLevel(0).withInlineScope(false), visited), "\n\n", true);
+    }
+
+    if (item instanceof TrackItem track) {
+      List<Result> parts = new ArrayList<>();
+      parts.add(serializeCaptions(track, params, visited, false));
+
+      if (markdown && (track.getImage() != null) && !excludedRefs.contains(selfRef(track))) {
+        parts.add(of(IMAGE_PLACEHOLDER, track));
+      }
+
+      parts.addAll(getParts(track, params.withListLevel(0).withInlineScope(false), visited));
+      return join(parts, "\n\n", true);
     }
 
     if ((item instanceof FieldRegionItem) || (item instanceof FieldItem)) {
@@ -1276,6 +1289,8 @@ final class MarkdownSerializer {
           doc.getTexts();
       case "groups" ->
           doc.getGroups();
+      case "tracks" ->
+          doc.getTracks();
       case "pictures" ->
           doc.getPictures();
       case "tables" ->

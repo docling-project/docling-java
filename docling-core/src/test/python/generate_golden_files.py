@@ -37,7 +37,8 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 
-from docling_core.types.doc import DoclingDocument
+from docling_core.types.doc import DocItemLabel, DoclingDocument, ImageRef
+from docling_core.types.doc.common.reference import MediaRef
 
 SOURCES = {
     "2206.01062": "2206.01062.yaml.dt.json",
@@ -57,7 +58,7 @@ SOURCES = {
 
 KNOWN_ANNOTATION_KINDS = {"classification", "description", "molecule_data", "tabular_chart_data"}
 CUSTOM_FIELD = re.compile(r"^[A-Za-z0-9_]+?__[A-Za-z0-9_]+$")
-ITEM_LISTS = ("groups", "texts", "pictures", "tables", "key_value_items", "form_items", "field_regions", "field_items")
+ITEM_LISTS = ("groups", "texts", "pictures", "tracks", "tables", "key_value_items", "form_items", "field_regions", "field_items")
 
 
 def strip_custom_fields(meta):
@@ -79,7 +80,8 @@ def trim(data: dict) -> dict:
     for key in ITEM_LISTS:
         for item in data.get(key, []):
             item.pop("prov", None)
-            item.pop("image", None)
+            if key != "tracks":
+                item.pop("image", None)
             strip_custom_fields(item.get("meta"))
             if "annotations" in item:
                 item["annotations"] = [a for a in item["annotations"] if a.get("kind") in KNOWN_ANNOTATION_KINDS]
@@ -98,11 +100,7 @@ def has_custom_fields(value) -> bool:
     return False
 
 
-src_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
-out_dir.mkdir(parents=True, exist_ok=True)
-for name, src in SOURCES.items():
-    path = src_dir / src
-    doc = DoclingDocument.load_from_yaml(path) if src.endswith(".yaml") else DoclingDocument.load_from_json(path)
+def write_golden(name, doc, out_dir):
     data = trim(doc.export_to_dict())
     trimmed = trim(DoclingDocument.model_validate(data).export_to_dict())
     text = json.dumps(trimmed, ensure_ascii=False, indent=1) + "\n"
@@ -115,4 +113,24 @@ for name, src in SOURCES.items():
     (out_dir / f"{name}.json").write_text(text, encoding="utf-8")
     (out_dir / f"{name}.md").write_text(markdown, encoding="utf-8")
     (out_dir / f"{name}.txt").write_text(plain, encoding="utf-8")
+
+
+src_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
+out_dir.mkdir(parents=True, exist_ok=True)
+for name, src in SOURCES.items():
+    path = src_dir / src
+    doc = DoclingDocument.load_from_yaml(path) if src.endswith(".yaml") else DoclingDocument.load_from_json(path)
+    write_golden(name, doc, out_dir)
+
+doc = DoclingDocument(name="tracks")
+caption = doc.add_text(label=DocItemLabel.CAPTION, text="Interview")
+track = doc.add_track(
+    caption=caption,
+    image=ImageRef(mimetype="image/png", dpi=72, size={"width": 1, "height": 1}, uri="cover.png"),
+    video=MediaRef(mimetype="video/mp4", uri="interview.mp4"),
+)
+doc.add_text(label=DocItemLabel.TEXT, text="Opening remarks", parent=track)
+track = doc.add_track(audio=MediaRef(mimetype="audio/mpeg", uri="closing.mp3"))
+doc.add_text(label=DocItemLabel.TEXT, text="Closing remarks", parent=track)
+write_golden("tracks", doc, out_dir)
 (out_dir.parent / "DOCLING_CORE_VERSION").write_text(version("docling-core") + "\n", encoding="utf-8")

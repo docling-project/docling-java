@@ -49,6 +49,7 @@ spotless {
 
     importOrderFile("${rootProject.layout.projectDirectory}/.spotless/import-order.txt")
 
+    addStep(ai.docling.gradle.spotless.CompoundExpressionParentheses.create())
     eclipse().configFile("${rootProject.layout.projectDirectory}/.spotless/eclipse-java-formatter.xml")
 
     addStep(ai.docling.gradle.spotless.BlankLinesAroundBlockStatements.create())

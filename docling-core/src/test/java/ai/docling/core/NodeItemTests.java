@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ai.docling.core.DoclingDocument.CodeItem;
+import ai.docling.core.DoclingDocument.DocItem;
 import ai.docling.core.DoclingDocument.DocItemLabel;
 import ai.docling.core.DoclingDocument.FieldHeadingItem;
 import ai.docling.core.DoclingDocument.FieldItem;
@@ -42,6 +43,7 @@ class NodeItemTests {
   private static final JsonMapper MAPPER3 = JsonMapper.builder().build();
 
   @Test
+  @SuppressWarnings("deprecation")
   void labelNameIsTheNameInTheJson() {
     assertThat(TitleItem.builder().build().labelName()).isEqualTo("title");
     assertThat(SectionHeaderItem.builder().build().labelName()).isEqualTo("section_header");
@@ -60,7 +62,43 @@ class NodeItemTests {
 
     assertThat(SectionHeaderItem.builder().label(DocItemLabel.SECTION_HEADER).build().labelName()).isEqualTo("section_header");
     assertThat(TextItem.builder().label(DocItemLabel.CHECKBOX_SELECTED).build().labelName()).isEqualTo("checkbox_selected");
-    assertThat(PictureItem.builder().label("chart").build().labelName()).isEqualTo("chart");
+    assertThat(PictureItem.builder().label(DocItemLabel.CHART).build().labelName()).isEqualTo("chart");
+  }
+
+  @Test
+  void getLabelIsTheTypedLabelOfEveryDocItem() {
+    assertThat(PictureItem.builder().build().getLabel()).isEqualTo(DocItemLabel.PICTURE);
+    assertThat(TableItem.builder().build().getLabel()).isEqualTo(DocItemLabel.TABLE);
+    assertThat(KeyValueItem.builder().build().getLabel()).isEqualTo(DocItemLabel.KEY_VALUE_REGION);
+    assertThat(FormItem.builder().build().getLabel()).isEqualTo(DocItemLabel.FORM);
+
+    assertThat(PictureItem.builder().label(DocItemLabel.CHART).build().getLabel()).isEqualTo(DocItemLabel.CHART);
+    assertThat(TableItem.builder().label(DocItemLabel.DOCUMENT_INDEX).build().getLabel()).isEqualTo(DocItemLabel.DOCUMENT_INDEX);
+
+    DocItem text = TextItem.builder().label(DocItemLabel.PARAGRAPH).build();
+    assertThat(text.getLabel()).isEqualTo(DocItemLabel.PARAGRAPH);
+    assertThat(FieldRegionItem.builder().label(DocItemLabel.FIELD_REGION).build().getLabel()).isEqualTo(DocItemLabel.FIELD_REGION);
+    assertThat(FieldItem.builder().label(DocItemLabel.FIELD_ITEM).build().getLabel()).isEqualTo(DocItemLabel.FIELD_ITEM);
+  }
+
+  @Test
+  void floatingItemLabelsAreReadFromAndWrittenToTheJson() throws Exception {
+    String json = """
+        {"self_ref": "#/pictures/0", "label": "chart"}""";
+    PictureItem chart = MAPPER.readValue(json, PictureItem.class);
+    assertThat(chart.getLabel()).isEqualTo(DocItemLabel.CHART);
+    assertThat(MAPPER.valueToTree(chart).get("label").asText()).isEqualTo("chart");
+    assertThat(MAPPER3.readValue(json, PictureItem.class).getLabel()).isEqualTo(DocItemLabel.CHART);
+
+    String index = """
+        {"self_ref": "#/tables/0", "label": "document_index"}""";
+    assertThat(MAPPER.readValue(index, TableItem.class).getLabel()).isEqualTo(DocItemLabel.DOCUMENT_INDEX);
+    assertThat(MAPPER3.readValue(index, TableItem.class).getLabel()).isEqualTo(DocItemLabel.DOCUMENT_INDEX);
+
+    // a missing or null label takes the default label of the type, like in Python
+    assertThat(MAPPER.readValue("{\"self_ref\": \"#/forms/0\"}", FormItem.class).getLabel()).isEqualTo(DocItemLabel.FORM);
+    assertThat(MAPPER.readValue("{\"label\": null}", KeyValueItem.class).getLabel()).isEqualTo(DocItemLabel.KEY_VALUE_REGION);
+    assertThat(MAPPER3.readValue("{\"label\": null}", KeyValueItem.class).getLabel()).isEqualTo(DocItemLabel.KEY_VALUE_REGION);
   }
 
   @Test
@@ -69,12 +107,12 @@ class NodeItemTests {
     FieldItem field = FieldItem.builder().selfRef("#/field_items/0").label(DocItemLabel.FIELD_ITEM).build();
 
     JsonNode picture2 = MAPPER.valueToTree(picture);
-    assertThat(picture2.fieldNames()).toIterable().containsExactlyInAnyOrder("self_ref");
+    assertThat(picture2.fieldNames()).toIterable().containsExactlyInAnyOrder("self_ref", "label");
     JsonNode field2 = MAPPER.valueToTree(field);
     assertThat(field2.fieldNames()).toIterable().containsExactlyInAnyOrder("self_ref", "label");
 
     tools.jackson.databind.JsonNode picture3 = MAPPER3.valueToTree(picture);
-    assertThat(picture3.propertyNames()).containsExactlyInAnyOrder("self_ref");
+    assertThat(picture3.propertyNames()).containsExactlyInAnyOrder("self_ref", "label");
     tools.jackson.databind.JsonNode field3 = MAPPER3.valueToTree(field);
     assertThat(field3.propertyNames()).containsExactlyInAnyOrder("self_ref", "label");
   }

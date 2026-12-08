@@ -2,6 +2,7 @@ package ai.docling.core;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -73,9 +74,12 @@ import ai.docling.core.MarkdownTables.TableGrid;
  */
 final class MarkdownSerializer {
 
-  /** {@code DOCUMENT_TOKENS_EXPORT_LABELS} of Python docling-core: the labels exported by default. */
-  private static final Set<String> EXPORT_LABELS = Set
-      .of("title", "document_index", "section_header", "paragraph", "table", "picture", "formula", "checkbox_unselected", "checkbox_selected", "text", "list_item", "code", "reference", "page_header", "page_footer", "key_value_region", "empty_value", "field_region", "field_item", "field_key", "field_value", "field_heading", "field_hint", "marker", "handwritten_text", "track", "footnote", "caption", "form");
+  /**
+   * {@code DOCUMENT_TOKENS_EXPORT_LABELS} of Python docling-core: the labels exported by default.
+   * Python also lists {@code track}, which is not a {@link DocItemLabel} here and has no item type.
+   */
+  private static final Set<DocItemLabel> EXPORT_LABELS = EnumSet.of(
+      DocItemLabel.TITLE, DocItemLabel.DOCUMENT_INDEX, DocItemLabel.SECTION_HEADER, DocItemLabel.PARAGRAPH, DocItemLabel.TABLE, DocItemLabel.PICTURE, DocItemLabel.FORMULA, DocItemLabel.CHECKBOX_UNSELECTED, DocItemLabel.CHECKBOX_SELECTED, DocItemLabel.TEXT, DocItemLabel.LIST_ITEM, DocItemLabel.CODE, DocItemLabel.REFERENCE, DocItemLabel.PAGE_HEADER, DocItemLabel.PAGE_FOOTER, DocItemLabel.KEY_VALUE_REGION, DocItemLabel.EMPTY_VALUE, DocItemLabel.FIELD_REGION, DocItemLabel.FIELD_ITEM, DocItemLabel.FIELD_KEY, DocItemLabel.FIELD_VALUE, DocItemLabel.FIELD_HEADING, DocItemLabel.FIELD_HINT, DocItemLabel.MARKER, DocItemLabel.HANDWRITTEN_TEXT, DocItemLabel.FOOTNOTE, DocItemLabel.CAPTION, DocItemLabel.FORM);
 
   private static final Set<String> SAFE_HYPERLINK_SCHEMES = Set.of("http", "https", "ftp", "ftps", "sftp", "mailto", "tel", "file");
 
@@ -425,7 +429,7 @@ final class MarkdownSerializer {
   private Set<String> excludedRefs() {
     Set<String> refs = new HashSet<>();
     walk(null, true, true, node -> {
-      if ((node instanceof DocItem docItem) && (!EXPORT_LABELS.contains(docItem.labelName()) || (layer(node) != ContentLayer.BODY))) {
+      if ((node instanceof DocItem docItem) && (!EXPORT_LABELS.contains(labelOf(docItem)) || (layer(node) != ContentLayer.BODY))) {
         refs.add(selfRef(node));
       }
     });
@@ -1292,6 +1296,14 @@ final class MarkdownSerializer {
           null;
     };
     return ((items != null) && (index >= 0) && (index < items.size())) ? items.get(index) : null;
+  }
+
+  /** The label of an item, or the default label of its type when the label is not set, like in Python. */
+  @SuppressWarnings("deprecation")
+  private static DocItemLabel labelOf(DocItem item) {
+    DocItemLabel label = item.getLabel();
+
+    return (label != null) ? label : DocItemLabel.valueOf(item.labelName().toUpperCase(Locale.ROOT));
   }
 
   private static boolean isGroup(@Nullable NodeItem item, GroupLabel label) {

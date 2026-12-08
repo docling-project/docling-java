@@ -60,7 +60,7 @@ void describe(DoclingDocument.NodeItem node) {
 }
 ```
 
-`DocItem` adds `getProv()`, `getSource()`, `getComments()` and `labelName()`, and `FloatingItem` adds `getCaptions()`, `getReferences()`, `getFootnotes()` and `getImage()`. The interfaces are sealed, so the set of node types is known.
+`DocItem` adds `getProv()`, `getSource()`, `getComments()` and `getLabel()`, and `FloatingItem` adds `getCaptions()`, `getReferences()`, `getFootnotes()` and `getImage()`. The interfaces are sealed, so the set of node types is known.
 
 ## Exporting to Markdown and plain text
 

@@ -663,9 +663,7 @@ public class DoclingDocument {
   /**
    * A node that carries content, like {@code DocItem} in Python docling-core.
    * <p>
-   * Python types the label of a {@code DocItem} as {@code DocItemLabel}. Here some items keep their
-   * label as a {@code String} (pictures, tables, key-value items and forms), so the label is exposed
-   * as the name used in the JSON, through {@link #labelName()}, instead of a common {@code getLabel()}.
+   * Like in Python, every document item has a label of type {@link DocItemLabel}.
    */
   public sealed interface DocItem extends NodeItem permits BaseTextItem, FloatingItem, FieldRegionItem, FieldItem {
 
@@ -678,14 +676,17 @@ public class DoclingDocument {
     /** {@code comments}: the references to the comments on this item. */
     List<FineRef> getComments();
 
+    /** {@code label}: the label of the item. */
+    DocItemLabel getLabel();
+
     /**
      * {@code label}: the label as in the JSON, for example {@code "section_header"}. Falls back to
      * the default label of the item type, like the Python class does, when the label is not set.
-     * <p>
-     * This is an interim accessor. It goes away once the {@code String} labels of pictures, tables,
-     * key-value items and forms become {@link DocItemLabel}, so that {@code DocItem} can declare
-     * {@code getLabel()} like Python does.
+     *
+     * @return the name of the label
+     * @deprecated use {@link #getLabel()}, which returns the {@link DocItemLabel}
      */
+    @Deprecated(since = "0.7.4")
     String labelName();
   }
 
@@ -741,9 +742,6 @@ public class DoclingDocument {
   })
   public sealed interface BaseTextItem extends DocItem
       permits TitleItem, SectionHeaderItem, FieldHeadingItem, FieldValueItem, ListItem, CodeItem, FormulaItem, TextItem {
-
-    /** {@code label}: the label of the item. */
-    DocItemLabel getLabel();
 
     /** {@code orig}: the original text, as in the source document. */
     String getOrig();
@@ -854,6 +852,7 @@ public class DoclingDocument {
     private List<FineRef> comments;
 
     @Override
+    @Deprecated
     public String labelName() {
       return DoclingDocument.labelName(label, "title");
     }
@@ -925,6 +924,7 @@ public class DoclingDocument {
     private Integer level;
 
     @Override
+    @Deprecated
     public String labelName() {
       return DoclingDocument.labelName(label, "section_header");
     }
@@ -996,6 +996,7 @@ public class DoclingDocument {
     private Integer level;
 
     @Override
+    @Deprecated
     public String labelName() {
       return DoclingDocument.labelName(label, "field_heading");
     }
@@ -1071,6 +1072,7 @@ public class DoclingDocument {
     private String marker;
 
     @Override
+    @Deprecated
     public String labelName() {
       return DoclingDocument.labelName(label, "list_item");
     }
@@ -1162,6 +1164,7 @@ public class DoclingDocument {
     private String codeLanguage;
 
     @Override
+    @Deprecated
     public String labelName() {
       return DoclingDocument.labelName(label, "code");
     }
@@ -1230,6 +1233,7 @@ public class DoclingDocument {
     private List<FineRef> comments;
 
     @Override
+    @Deprecated
     public String labelName() {
       return DoclingDocument.labelName(label, "formula");
     }
@@ -1298,6 +1302,7 @@ public class DoclingDocument {
     private List<FineRef> comments;
 
     @Override
+    @Deprecated
     public String labelName() {
       return DoclingDocument.labelName(label, "text");
     }
@@ -1370,6 +1375,7 @@ public class DoclingDocument {
     private String kind;
 
     @Override
+    @Deprecated
     public String labelName() {
       return DoclingDocument.labelName(label, "field_value");
     }
@@ -1404,7 +1410,9 @@ public class DoclingDocument {
     private PictureMeta meta;
 
     @JsonProperty("label")
-    private String label;
+    @JsonSetter(nulls = Nulls.SKIP)
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.PICTURE;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -1446,8 +1454,9 @@ public class DoclingDocument {
     private List<Map<String, Object>> annotations;
 
     @Override
+    @Deprecated
     public String labelName() {
-      return (label != null) ? label : "picture";
+      return DoclingDocument.labelName(label, "picture");
     }
 
     public static class Builder {
@@ -1750,7 +1759,9 @@ public class DoclingDocument {
     private FloatingMeta meta;
 
     @JsonProperty("label")
-    private String label;
+    @JsonSetter(nulls = Nulls.SKIP)
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.TABLE;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -1795,8 +1806,9 @@ public class DoclingDocument {
     private List<Map<String, Object>> annotations;
 
     @Override
+    @Deprecated
     public String labelName() {
-      return (label != null) ? label : "table";
+      return DoclingDocument.labelName(label, "table");
     }
 
     public static class Builder {
@@ -1944,7 +1956,9 @@ public class DoclingDocument {
     private FloatingMeta meta;
 
     @JsonProperty("label")
-    private String label;
+    @JsonSetter(nulls = Nulls.SKIP)
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.KEY_VALUE_REGION;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -1984,8 +1998,9 @@ public class DoclingDocument {
     private List<FineRef> comments;
 
     @Override
+    @Deprecated
     public String labelName() {
-      return (label != null) ? label : "key_value_region";
+      return DoclingDocument.labelName(label, "key_value_region");
     }
 
     public static class Builder {
@@ -2113,7 +2128,9 @@ public class DoclingDocument {
     private FloatingMeta meta;
 
     @JsonProperty("label")
-    private String label;
+    @JsonSetter(nulls = Nulls.SKIP)
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.FORM;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -2153,8 +2170,9 @@ public class DoclingDocument {
     private List<FineRef> comments;
 
     @Override
+    @Deprecated
     public String labelName() {
-      return (label != null) ? label : "form";
+      return DoclingDocument.labelName(label, "form");
     }
 
     public static class Builder {
@@ -2209,6 +2227,7 @@ public class DoclingDocument {
     private List<FineRef> comments;
 
     @Override
+    @Deprecated
     public String labelName() {
       return DoclingDocument.labelName(label, "field_region");
     }
@@ -2266,6 +2285,7 @@ public class DoclingDocument {
     private List<FineRef> comments;
 
     @Override
+    @Deprecated
     public String labelName() {
       return DoclingDocument.labelName(label, "field_item");
     }

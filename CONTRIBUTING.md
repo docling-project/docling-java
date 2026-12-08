@@ -123,7 +123,11 @@ To automatically apply formatting fixes:
 ./gradlew --no-daemon spotlessApply
 ```
 
-`spotlessCheck` enforces Java formatting plus basic whitespace rules (LF line endings, no trailing whitespace, and final newline). Statements with a braced body (`if`, `for`, `while`, `do`, `try`, `switch`, `synchronized` and nested blocks) are separated from the statements around them by a blank line, except at the start or end of their enclosing block. IDE style settings are still driven by `.editorconfig`.
+`spotlessCheck` enforces Java formatting plus basic whitespace rules (LF line endings, no trailing whitespace, and final newline). Statements with a braced body (`if`, `for`, `while`, `do`, `try`, `switch`, `synchronized` and nested blocks) are separated from the statements around them by a blank line, except at the start or end of their enclosing block.
+
+Spotless wraps comparisons and `instanceof` checks used as operands of `&&` or `||`, or as ternary conditions. A ternary also wraps its whole condition when it combines predicates with `&&` or `||`, as in `((item != null) && enabled) ? item : fallback`. A simple condition stays as written, as in `enabled ? item : fallback`.
+
+IDE style settings are still driven by `.editorconfig`.
 
 ## The small print
 

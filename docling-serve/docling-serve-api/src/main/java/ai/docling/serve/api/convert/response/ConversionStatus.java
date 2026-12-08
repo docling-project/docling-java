@@ -15,10 +15,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * </ul>
  */
 public enum ConversionStatus {
-  @JsonProperty("pending") PENDING,
-  @JsonProperty("started") STARTED,
-  @JsonProperty("success") SUCCESS,
-  @JsonProperty("partial_success") PARTIAL_SUCCESS,
-  @JsonProperty("failure") FAILURE,
-  @JsonProperty("skipped") SKIPPED;
+  @JsonProperty("pending")
+  PENDING,
+  @JsonProperty("started")
+  STARTED,
+  @JsonProperty("success")
+  SUCCESS,
+  @JsonProperty("partial_success")
+  PARTIAL_SUCCESS,
+  @JsonProperty("failure")
+  FAILURE,
+  @JsonProperty("skipped")
+  SKIPPED;
 }

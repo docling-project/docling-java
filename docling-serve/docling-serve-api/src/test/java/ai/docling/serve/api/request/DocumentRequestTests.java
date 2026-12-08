@@ -160,6 +160,7 @@ class DocumentRequestTests {
     else if (request instanceof HybridChunkDocumentRequest) {
       return "hybrid-chunk";
     }
+
     throw new IllegalArgumentException("Unknown request type: " + request.getClass());
   }
 }

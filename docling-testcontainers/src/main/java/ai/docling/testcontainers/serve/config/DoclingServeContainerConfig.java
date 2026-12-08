@@ -228,6 +228,7 @@ public interface DoclingServeContainerConfig {
       else {
         this.containerEnv = null;
       }
+
       return this;
     }
 
@@ -244,9 +245,11 @@ public interface DoclingServeContainerConfig {
     public Builder containerEnv(String key, String value) {
       Objects.requireNonNull(key, "key must not be null");
       Objects.requireNonNull(value, "value must not be null");
+
       if (this.containerEnv == null) {
         this.containerEnv = new HashMap<>();
       }
+
       this.containerEnv.put(key, value);
       return this;
     }

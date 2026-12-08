@@ -54,18 +54,19 @@ public class StreamResponse {
      */
     default Optional<String> getFileName() {
       return getFirstValue("Content-Disposition")
-        .filter(Utils::isNotNullOrBlank)
-        .map(contentDisposition -> {
-          int filenameIndex = contentDisposition.indexOf("filename=");
-          if (filenameIndex == -1) {
-            return null;
-          }
+          .filter(Utils::isNotNullOrBlank)
+          .map(contentDisposition -> {
+            int filenameIndex = contentDisposition.indexOf("filename=");
 
-          String fileName = contentDisposition.substring(filenameIndex + "filename=".length());
-          return fileName.replaceAll("^\"|\"$", "")
-                         .trim();
-        })
-        .filter(Utils::isNotNullOrBlank);
+            if (filenameIndex == -1) {
+              return null;
+            }
+
+            String fileName = contentDisposition.substring(filenameIndex + "filename=".length());
+            return fileName.replaceAll("^\"|\"$", "")
+                .trim();
+          })
+          .filter(Utils::isNotNullOrBlank);
     }
 
     /**
@@ -75,15 +76,15 @@ public class StreamResponse {
      */
     default Optional<String> getContentType() {
       return getFirstValue(HttpOperations.CONTENT_TYPE_HEADER)
-        .filter(Utils::isNotNullOrBlank)
-        .map(contentType -> {
-          int firstSemicolon = contentType.indexOf(';');
-          return firstSemicolon != -1 ?
-                 contentType.substring(0, firstSemicolon):
-                 contentType;
-        })
-        .map(String::trim)
-        .map(String::toLowerCase);
+          .filter(Utils::isNotNullOrBlank)
+          .map(contentType -> {
+            int firstSemicolon = contentType.indexOf(';');
+            return (firstSemicolon != -1) ?
+                contentType.substring(0, firstSemicolon) :
+                contentType;
+          })
+          .map(String::trim)
+          .map(String::toLowerCase);
     }
   }
 

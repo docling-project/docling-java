@@ -127,6 +127,8 @@ To automatically apply formatting fixes:
 
 Spotless wraps comparisons and `instanceof` checks used as operands of `&&` or `||`, or as ternary conditions. A ternary also wraps its whole condition when it combines predicates with `&&` or `||`, as in `((item != null) && enabled) ? item : fallback`. A simple condition stays as written, as in `enabled ? item : fallback`.
 
+Spotless preserves formatting inside Javadoc comments, including HTML list indentation, and trims trailing whitespace.
+
 IDE style settings are still driven by `.editorconfig`.
 
 ## The small print

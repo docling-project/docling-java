@@ -221,7 +221,6 @@ final class MarkdownTables {
     int numCols = rows.isEmpty() ? 0 : rows.get(0).size();
 
     if (numCols == 0) {
-
       // a table without columns prints nothing; with headers only, the headers are the columns
       if (headers.isEmpty() || !rows.isEmpty()) {
         return "";

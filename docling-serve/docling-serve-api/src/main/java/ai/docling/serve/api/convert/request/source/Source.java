@@ -10,11 +10,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
  * Source of the document.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    include = JsonTypeInfo.As.PROPERTY,
-    property = "kind"
-)
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "kind")
 @JsonSubTypes({
     @Type(value = FileSource.class, name = "file"),
     @Type(value = HttpSource.class, name = "http"),
@@ -34,8 +30,11 @@ public abstract sealed class Source permits FileSource, HttpSource, S3Source {
    * values as defined by the {@link JsonProperty} annotation.
    */
   enum Kind {
-    @JsonProperty("http") HTTP,
-    @JsonProperty("file") FILE,
-    @JsonProperty("s3") S3
+    @JsonProperty("http")
+    HTTP,
+    @JsonProperty("file")
+    FILE,
+    @JsonProperty("s3")
+    S3
   }
 }

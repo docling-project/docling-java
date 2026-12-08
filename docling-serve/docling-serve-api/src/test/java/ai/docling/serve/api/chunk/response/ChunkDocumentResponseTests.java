@@ -50,7 +50,7 @@ class ChunkDocumentResponseTests {
   @Test
   void buildWithDocuments() {
     ExportDocumentResponse exportDoc = ExportDocumentResponse.builder().build();
-    
+
     Document doc1 = Document.builder()
         .kind("markdown")
         .content(exportDoc)
@@ -274,15 +274,13 @@ class ChunkDocumentResponseTests {
   @Test
   void buildWithMultipleChunksAndDocuments() {
     List<Chunk> chunks = List.of(
-        Chunk.builder().filename("f1.pdf").chunkIndex(0).text("C1").numTokens(10).build(),
-        Chunk.builder().filename("f1.pdf").chunkIndex(1).text("C2").numTokens(12).build(),
-        Chunk.builder().filename("f1.pdf").chunkIndex(2).text("C3").numTokens(15).build()
+        Chunk.builder().filename("f1.pdf").chunkIndex(0).text("C1").numTokens(10).build(), Chunk.builder().filename("f1.pdf").chunkIndex(1).text("C2").numTokens(12).build(), Chunk
+            .builder().filename("f1.pdf").chunkIndex(2).text("C3").numTokens(15).build()
     );
 
     ExportDocumentResponse exportDoc = ExportDocumentResponse.builder().build();
     List<Document> documents = List.of(
-        Document.builder().kind("markdown").content(exportDoc).status("success").build(),
-        Document.builder().kind("json").content(exportDoc).status("success").build()
+        Document.builder().kind("markdown").content(exportDoc).status("success").build(), Document.builder().kind("json").content(exportDoc).status("success").build()
     );
 
     ChunkDocumentResponse response = ChunkDocumentResponse.builder()

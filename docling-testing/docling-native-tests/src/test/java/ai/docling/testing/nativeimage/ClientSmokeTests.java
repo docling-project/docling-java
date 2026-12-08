@@ -21,6 +21,7 @@ class ClientSmokeTests {
   @Test
   void serviceDiscoveryAndHttp(@TempDir Path temporaryDirectory) throws Exception {
     var server = new WireMockServer(wireMockConfig().bindAddress("127.0.0.1").dynamicPort());
+
     try {
       server.start();
       server.stubFor(get(urlEqualTo("/health")).willReturn(okJson("{\"status\":\"ok\"}")));

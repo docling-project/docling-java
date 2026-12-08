@@ -6,11 +6,11 @@ import java.nio.file.Path;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import ai.docling.client.tester.domain.TagsTestResults;
+
 import io.quarkus.logging.Log;
 import io.quarkus.qute.CheckedTemplate;
 import io.quarkus.qute.TemplateInstance;
-
-import ai.docling.client.tester.domain.TagsTestResults;
 
 @ApplicationScoped
 public class MarkdownFileResultsHandler implements ResultsHandler {

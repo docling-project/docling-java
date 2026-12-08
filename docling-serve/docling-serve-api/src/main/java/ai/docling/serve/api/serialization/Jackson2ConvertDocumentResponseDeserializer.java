@@ -21,6 +21,7 @@ public class Jackson2ConvertDocumentResponseDeserializer extends JsonDeserialize
   @Override
   public ConvertDocumentResponse deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
     var codec = p.getCodec();
+
     if (!(codec instanceof ObjectMapper mapper)) {
       throw JsonMappingException.from(p, "Expected ObjectMapper codec for ConvertDocumentResponse deserialization");
     }

@@ -7,11 +7,11 @@ import java.util.concurrent.Executor;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
-import io.quarkus.arc.All;
-import io.quarkus.arc.InstanceHandle;
-
 import ai.docling.client.tester.domain.TagsTestResults;
 import ai.docling.client.tester.service.WorkParallelizer;
+
+import io.quarkus.arc.All;
+import io.quarkus.arc.InstanceHandle;
 
 @ApplicationScoped
 public class ResultsHandlers {
@@ -27,9 +27,7 @@ public class ResultsHandlers {
 
   public void handleResults(Executor executor, TagsTestResults results, Path outputDirectory) {
     WorkParallelizer.runInParallelAndWait(
-      executor,
-      this.handlers,
-      handler -> handler.handleResults(results, outputDirectory)
+        executor, this.handlers, handler -> handler.handleResults(results, outputDirectory)
     );
   }
 }

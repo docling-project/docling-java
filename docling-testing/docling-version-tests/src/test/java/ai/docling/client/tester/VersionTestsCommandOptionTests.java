@@ -9,22 +9,29 @@ import jakarta.inject.Singleton;
 
 import org.junit.jupiter.api.Test;
 
+import ai.docling.client.tester.VersionTestsCommandOptionTests.NoActualTestingProfile;
+import ai.docling.client.tester.domain.TagsTestRequest;
+import ai.docling.client.tester.domain.TagsTestResults;
+import ai.docling.client.tester.service.TagsTester;
+
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
 import io.quarkus.test.junit.main.Launch;
 import io.quarkus.test.junit.main.LaunchResult;
 import io.quarkus.test.junit.main.QuarkusMainTest;
 
-import ai.docling.client.tester.VersionTestsCommandOptionTests.NoActualTestingProfile;
-import ai.docling.client.tester.domain.TagsTestRequest;
-import ai.docling.client.tester.domain.TagsTestResults;
-import ai.docling.client.tester.service.TagsTester;
-
 @QuarkusMainTest
 @TestProfile(NoActualTestingProfile.class)
 class VersionTestsCommandOptionTests {
   @Test
-  @Launch({ "-t", "v1.0.0", "--tags", "v1.0.1", "-o", "build/results" })
+  @Launch({
+      "-t",
+      "v1.0.0",
+      "--tags",
+      "v1.0.1",
+      "-o",
+      "build/results"
+  })
   void providedTags(LaunchResult result) {
     assertThat(result.getOutput())
         .isNotNull()
@@ -33,7 +40,10 @@ class VersionTestsCommandOptionTests {
   }
 
   @Test
-  @Launch({ "-o", "build/results" })
+  @Launch({
+      "-o",
+      "build/results"
+  })
   void noTagsProvided(LaunchResult result) {
     assertThat(result.getOutput())
         .isNotNull()
@@ -43,7 +53,12 @@ class VersionTestsCommandOptionTests {
   }
 
   @Test
-  @Launch({ "-o", "build/results", "-e", "^v0.*" })
+  @Launch({
+      "-o",
+      "build/results",
+      "-e",
+      "^v0.*"
+  })
   void noTagsProvidedWithExclusionFilter(LaunchResult result) {
     assertThat(result.getOutput())
         .isNotNull()
@@ -53,7 +68,10 @@ class VersionTestsCommandOptionTests {
   }
 
   @Test
-  @Launch({ "-o", "build/results" })
+  @Launch({
+      "-o",
+      "build/results"
+  })
   void dontCreateGithubIssue(LaunchResult result) {
     assertThat(result.getOutput())
         .isNotNull()

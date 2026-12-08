@@ -1063,8 +1063,10 @@ abstract class AbstractDoclingServeClientTests {
 
     static void assertZipArchiveEntries(InputStream inputStream, Set<String> expectedEntries) {
       Set<String> actualEntries = new TreeSet<>();
+
       try (ZipInputStream zipInputStream = new ZipInputStream(inputStream)) {
         ZipEntry entry;
+
         while ((entry = zipInputStream.getNextEntry()) != null) {
           var normalizedName = IMAGE_ARTIFACT_HASH
               .matcher(entry.getName())
@@ -1077,6 +1079,7 @@ abstract class AbstractDoclingServeClientTests {
       catch (IOException e) {
         throw new RuntimeException(e);
       }
+
       assertThat(actualEntries).containsExactlyInAnyOrderElementsOf(expectedEntries);
     }
 

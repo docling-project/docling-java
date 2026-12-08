@@ -59,28 +59,18 @@ class S3TargetTests {
   @Test
   void verifyBuilderCorrect() {
     assertThat(S3Target.builder()
-            .endpoint("s3.amazonaws.com")
-            .accessKey("my-access-key")
-            .secretKey("my-secret-key")
-            .bucket("my-bucket")
-            .verifySsl(false)
-            .keyPrefix("prefix")
-            .build())
+        .endpoint("s3.amazonaws.com")
+        .accessKey("my-access-key")
+        .secretKey("my-secret-key")
+        .bucket("my-bucket")
+        .verifySsl(false)
+        .keyPrefix("prefix")
+        .build())
         .extracting(
-            S3Target::getEndpoint,
-            S3Target::getAccessKey,
-            S3Target::getSecretKey,
-            S3Target::getBucket,
-            S3Target::isVerifySsl,
-            S3Target::getKeyPrefix
+            S3Target::getEndpoint, S3Target::getAccessKey, S3Target::getSecretKey, S3Target::getBucket, S3Target::isVerifySsl, S3Target::getKeyPrefix
         )
         .containsExactly(
-            "s3.amazonaws.com",
-            "my-access-key",
-            "my-secret-key",
-            "my-bucket",
-            false,
-            "prefix"
+            "s3.amazonaws.com", "my-access-key", "my-secret-key", "my-bucket", false, "prefix"
         );
   }
 }

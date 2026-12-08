@@ -66,9 +66,8 @@ class ConvertDocumentRequestTests {
   void buildWithFileSourcesAsVarargs() {
     ConvertDocumentRequest request = ConvertDocumentRequest.builder()
         .sources(List.of(
-            FileSource.builder().filename("file1.txt").base64String("base64string1").build(),
-            FileSource.builder().filename("file2.txt").base64String("base64string2").build()
-            )
+            FileSource.builder().filename("file1.txt").base64String("base64string1").build(), FileSource.builder().filename("file2.txt").base64String("base64string2").build()
+        )
         )
         .target(ZipTarget.builder().build())
         .build();

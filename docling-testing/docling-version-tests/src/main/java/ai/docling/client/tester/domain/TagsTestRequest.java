@@ -3,7 +3,12 @@ package ai.docling.client.tester.domain;
 import java.util.List;
 import java.util.concurrent.Executor;
 
-public record TagsTestRequest(String registry, String image, Executor executor, boolean cleanupContainerImages, List<String> tags) {
+public record TagsTestRequest(
+    String registry,
+    String image,
+    Executor executor,
+    boolean cleanupContainerImages,
+    List<String> tags) {
   public TagsTestRequest {
     if (executor == null) {
       throw new IllegalArgumentException("executor cannot be null");

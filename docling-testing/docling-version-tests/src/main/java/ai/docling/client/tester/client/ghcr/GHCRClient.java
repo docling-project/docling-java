@@ -13,11 +13,11 @@ import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.rest.client.annotation.ClientHeaderParam;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
-import io.quarkus.rest.client.reactive.NotBody;
-
 import ai.docling.client.tester.client.RegistryClient;
 import ai.docling.client.tester.domain.Tags;
 import ai.docling.client.tester.domain.Token;
+
+import io.quarkus.rest.client.reactive.NotBody;
 
 @Path("/")
 @RegisterRestClient(configKey = "github-container-registry")

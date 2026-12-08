@@ -46,8 +46,7 @@ class HybridChunkDocumentRequestTests {
   void buildWithHttpSourcesAsVarargs() {
     HybridChunkDocumentRequest request = HybridChunkDocumentRequest.builder()
         .sources(List.of(
-            HttpSource.builder().url(URI.create("http://example.com")).build(),
-            HttpSource.builder().url(URI.create("http://example.org")).build()
+            HttpSource.builder().url(URI.create("http://example.com")).build(), HttpSource.builder().url(URI.create("http://example.org")).build()
         ))
         .build();
 
@@ -71,8 +70,7 @@ class HybridChunkDocumentRequestTests {
   void buildWithFileSourcesAsVarargs() {
     HybridChunkDocumentRequest request = HybridChunkDocumentRequest.builder()
         .sources(List.of(
-            FileSource.builder().filename("file1.txt").base64String("base64string1").build(),
-            FileSource.builder().filename("file2.txt").base64String("base64string2").build()
+            FileSource.builder().filename("file1.txt").base64String("base64string1").build(), FileSource.builder().filename("file2.txt").base64String("base64string2").build()
         ))
         .target(ZipTarget.builder().build())
         .build();

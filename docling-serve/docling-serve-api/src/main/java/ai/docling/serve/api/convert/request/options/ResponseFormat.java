@@ -7,10 +7,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public enum ResponseFormat {
 
-  @JsonProperty("doctags") DOCTAGS,
-  @JsonProperty("markdown") MARKDOWN,
-  @JsonProperty("html") HTML,
-  @JsonProperty("otsl") OTSL,
-  @JsonProperty("plaintext") PLAINTEXT
+  @JsonProperty("doctags")
+  DOCTAGS,
+  @JsonProperty("markdown")
+  MARKDOWN,
+  @JsonProperty("html")
+  HTML,
+  @JsonProperty("otsl")
+  OTSL,
+  @JsonProperty("plaintext")
+  PLAINTEXT
 
 }

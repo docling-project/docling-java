@@ -63,7 +63,7 @@ Always pass `--no-daemon`.
   :docling-native-tests:test :docling-native-tests:nativeRun :docling-native-tests:nativeClientTest
 ```
 
-Tests in `docling-serve-client`, `docling-testcontainers` and `docling-version-tests` start a real Docling Serve container through Testcontainers and need a container runtime (Docker or Podman). The image is large; the first pull can be slow. `docling-core` and `docling-serve-api` tests need no container runtime.
+Tests in `docling-serve-client` and `docling-testcontainers` start a real Docling Serve container through Testcontainers and need a container runtime (Docker or Podman). The image is large; the first pull can be slow. Tests in `docling-core`, `docling-serve-api` and `docling-version-tests` need no container runtime. The version-compatibility CLI itself does start Docling Serve containers when it runs.
 
 ## Architecture
 
@@ -90,7 +90,7 @@ Jackson 2 (`com.fasterxml.jackson`) and Jackson 3 (`tools.jackson`) are both sup
 
 ### Java modules (JPMS)
 
-Every published module has a `module-info.java`. When you add a package to a library module, export it there. Jackson and Lombok are `requires static`.
+Every published Java library (`docling-core`, `docling-serve-api`, `docling-serve-client`, `docling-testcontainers`) has a `module-info.java`; `docling-bom` is a POM-only platform and has none. When you add a package to a library module, export it there. Jackson and Lombok are `requires static`.
 
 ### Native Image metadata
 

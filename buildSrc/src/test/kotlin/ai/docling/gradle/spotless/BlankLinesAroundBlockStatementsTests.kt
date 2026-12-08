@@ -280,6 +280,51 @@ class BlankLinesAroundBlockStatementsTests {
   }
 
   @Test
+  fun separatesAStatementWithATrailingBlockCommentFromTheNextBlockStatement() {
+    // JavaParser attaches the trailing comment to the if, see the review of #859
+    val source = """
+      class A {
+        void run(boolean ready) {
+          work(); /* trailing */
+          if (ready) {
+            work();
+          }
+          work(); /* trailing
+           * continued
+           */
+          if (ready) {
+            work();
+          }
+        }
+      }
+      """.trimIndent()
+    val formatted = BlankLinesAroundBlockStatements.format(source)
+
+    assertThat(formatted).isEqualTo(
+      """
+      class A {
+        void run(boolean ready) {
+          work(); /* trailing */
+
+          if (ready) {
+            work();
+          }
+
+          work(); /* trailing
+           * continued
+           */
+
+          if (ready) {
+            work();
+          }
+        }
+      }
+      """.trimIndent(),
+    )
+    assertThat(BlankLinesAroundBlockStatements.format(formatted)).isEqualTo(formatted)
+  }
+
+  @Test
   fun leavesStatementsWithoutABracedBodyAlone() {
     val source = """
       class A {

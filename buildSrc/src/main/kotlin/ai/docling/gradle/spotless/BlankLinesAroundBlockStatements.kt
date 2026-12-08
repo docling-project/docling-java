@@ -131,10 +131,14 @@ object BlankLinesAroundBlockStatements {
       }
     }
 
-    /** Inserts a blank line between two statements, unless there is one already. */
+    /**
+     * Inserts a blank line between two statements, unless there is one already. A comment that JavaParser
+     * attaches to the next statement but that starts on the line of the previous one, like a trailing
+     * comment, doesn't count as the start of the next statement.
+     */
     private fun separate(previous: Statement, next: Statement) {
       val from = lineAfterComments(lastLine(previous))
-      val to = firstLine(next)
+      val to = firstLine(next).takeIf { it > from } ?: next.begin.orElseThrow().line
 
       if ((from < to) && ((from + 1) until to).none(::isBlank)) {
         insertions += from

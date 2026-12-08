@@ -14,16 +14,15 @@ import java.util.regex.Pattern;
 
 import org.jspecify.annotations.Nullable;
 
-import ai.docling.core.DoclingDocument.BaseMeta;
 import ai.docling.core.DoclingDocument.BaseTextItem;
 import ai.docling.core.DoclingDocument.CodeItem;
 import ai.docling.core.DoclingDocument.ContentLayer;
 import ai.docling.core.DoclingDocument.DescriptionMetaField;
+import ai.docling.core.DoclingDocument.DocItem;
 import ai.docling.core.DoclingDocument.DocItemLabel;
-import ai.docling.core.DoclingDocument.FieldHeadingItem;
 import ai.docling.core.DoclingDocument.FieldItem;
 import ai.docling.core.DoclingDocument.FieldRegionItem;
-import ai.docling.core.DoclingDocument.FieldValueItem;
+import ai.docling.core.DoclingDocument.FloatingItem;
 import ai.docling.core.DoclingDocument.FloatingMeta;
 import ai.docling.core.DoclingDocument.FormItem;
 import ai.docling.core.DoclingDocument.Formatting;
@@ -34,6 +33,8 @@ import ai.docling.core.DoclingDocument.KeyValueItem;
 import ai.docling.core.DoclingDocument.KeywordsMetaField;
 import ai.docling.core.DoclingDocument.ListItem;
 import ai.docling.core.DoclingDocument.MoleculeMetaField;
+import ai.docling.core.DoclingDocument.NodeItem;
+import ai.docling.core.DoclingDocument.NodeMeta;
 import ai.docling.core.DoclingDocument.PictureClassificationMetaField;
 import ai.docling.core.DoclingDocument.PictureClassificationPrediction;
 import ai.docling.core.DoclingDocument.PictureItem;
@@ -45,7 +46,6 @@ import ai.docling.core.DoclingDocument.TableCell;
 import ai.docling.core.DoclingDocument.TableData;
 import ai.docling.core.DoclingDocument.TableItem;
 import ai.docling.core.DoclingDocument.TabularChartMetaField;
-import ai.docling.core.DoclingDocument.TextItem;
 import ai.docling.core.DoclingDocument.TitleItem;
 import ai.docling.core.DoclingDocument.TopicsMetaField;
 
@@ -102,7 +102,7 @@ final class MarkdownSerializer {
    */
   private record Result(
       String text,
-      List<Object> spans) {
+      List<NodeItem> spans) {
     static final Result EMPTY = new Result("", List.of());
   }
 
@@ -120,7 +120,7 @@ final class MarkdownSerializer {
   private final Set<String> excludedRefs;
 
   /** For each list group, the position of each child in its children list, by the resolved child. */
-  private final Map<GroupItem, Map<Object, Integer>> listChildPositions = new IdentityHashMap<>();
+  private final Map<GroupItem, Map<NodeItem, Integer>> listChildPositions = new IdentityHashMap<>();
 
   private MarkdownSerializer(DoclingDocument doc, boolean markdown) {
     this.doc = doc;
@@ -139,6 +139,14 @@ final class MarkdownSerializer {
   /** Like {@code DoclingDocument.export_to_text()} with its default arguments. */
   static String toText(DoclingDocument doc) {
     return new MarkdownSerializer(doc, false).serialize(null, Params.DEFAULT, new HashSet<>()).text();
+  }
+
+  /**
+   * Like {@code DocSerializer.serialize(item=...)}: serializes one node and its subtree as Markdown.
+   * Throws for a node type the serializer does not handle.
+   */
+  static String serializeNode(DoclingDocument doc, NodeItem node) {
+    return new MarkdownSerializer(doc, true).serialize(node, Params.DEFAULT, new HashSet<>()).text();
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -177,8 +185,8 @@ final class MarkdownSerializer {
    * nesting level, the inline scope and the {@code in_table_cell} and {@code _nested_in_table}
    * keyword arguments that Python passes down.
    */
-  private Result serialize(@Nullable Object item, Params params, Set<String> visited) {
-    Object myItem = item != null ? item : doc.getBody();
+  private Result serialize(@Nullable NodeItem item, Params params, Set<String> visited) {
+    NodeItem myItem = item != null ? item : doc.getBody();
     List<Result> parts = new ArrayList<>();
 
     if (myItem == doc.getBody()) {
@@ -247,7 +255,8 @@ final class MarkdownSerializer {
       part = Result.EMPTY;
     }
     else {
-      part = of("<!-- missing-text -->", myItem);
+      // the node types are sealed: an unhandled one must not silently drop its content
+      throw new IllegalStateException("Unsupported node type in export: " + myItem.getClass().getName());
     }
     parts.add(part);
     if (metaPart != null) {
@@ -257,7 +266,7 @@ final class MarkdownSerializer {
   }
 
   /** The serialized descendants of a node, like {@code DocSerializer.get_parts}. */
-  private List<Result> getParts(@Nullable Object item, Params params, Set<String> visited) {
+  private List<Result> getParts(@Nullable NodeItem item, Params params, Set<String> visited) {
     List<Result> parts = new ArrayList<>();
     walk(item, true, false, node -> {
       String ref = selfRef(node);
@@ -279,7 +288,7 @@ final class MarkdownSerializer {
    * visited, and the children of a picture are only visited when {@code traversePictures}, its
    * captions excepted.
    */
-  private void walk(@Nullable Object root, boolean bodyOnly, boolean traversePictures, Consumer<Object> visitor) {
+  private void walk(@Nullable NodeItem root, boolean bodyOnly, boolean traversePictures, Consumer<NodeItem> visitor) {
     walk(root, bodyOnly, traversePictures, visitor, new HashSet<>());
   }
 
@@ -287,8 +296,8 @@ final class MarkdownSerializer {
    * {@code path} holds the refs of the nodes from the root of this walk down to {@code root}, so a
    * child that references one of its ancestors is reported instead of recursing forever.
    */
-  private void walk(@Nullable Object root, boolean bodyOnly, boolean traversePictures, Consumer<Object> visitor, Set<String> path) {
-    Object node = root != null ? root : doc.getBody();
+  private void walk(@Nullable NodeItem root, boolean bodyOnly, boolean traversePictures, Consumer<NodeItem> visitor, Set<String> path) {
+    NodeItem node = root != null ? root : doc.getBody();
     String nodeRef = selfRef(node);
     if (!path.add(nodeRef)) {
       throw new IllegalArgumentException("Cyclic child reference in document: " + nodeRef);
@@ -304,7 +313,7 @@ final class MarkdownSerializer {
       }
     }
     for (RefItem childRef : children(node)) {
-      Object child = resolve(childRef);
+      NodeItem child = resolve(childRef);
       if (child == null) {
         continue;
       }
@@ -317,7 +326,7 @@ final class MarkdownSerializer {
   }
 
   /** Skips the content of captions, which their floating item serializes, like {@code _skip_in_walk}. */
-  private boolean skipInWalk(Object node, @Nullable Object root) {
+  private boolean skipInWalk(NodeItem node, @Nullable NodeItem root) {
     if (!satelliteDescendants.contains(selfRef(node))) {
       return false;
     }
@@ -341,7 +350,7 @@ final class MarkdownSerializer {
   private Set<String> satelliteDescendants() {
     Set<String> refs = new HashSet<>();
     for (String ref : captionsOfSomeItem) {
-      Object caption = resolve(ref);
+      NodeItem caption = resolve(ref);
       if (caption != null) {
         walk(caption, false, true, node -> {
           if (!selfRef(node).equals(ref)) {
@@ -357,7 +366,7 @@ final class MarkdownSerializer {
   private Set<String> excludedRefs() {
     Set<String> refs = new HashSet<>();
     walk(null, true, true, node -> {
-      if (!(node instanceof GroupItem) && (!EXPORT_LABELS.contains(label(node)) || layer(node) != ContentLayer.BODY)) {
+      if (node instanceof DocItem docItem && (!EXPORT_LABELS.contains(label(docItem)) || layer(node) != ContentLayer.BODY)) {
         refs.add(selfRef(node));
       }
     });
@@ -366,7 +375,7 @@ final class MarkdownSerializer {
       if (refs.contains(selfRef(table)) || layer(table) != ContentLayer.BODY) {
         refs.add(selfRef(table));
         for (TableCell cell : table.getData() != null ? nonNull(table.getData().getTableCells()) : List.<TableCell>of()) {
-          Object root = cell.getRef() != null ? resolve(cell.getRef()) : null;
+          NodeItem root = cell.getRef() != null ? resolve(cell.getRef()) : null;
           if (root != null) {
             walk(root, false, true, node -> refs.add(selfRef(node)));
           }
@@ -384,21 +393,21 @@ final class MarkdownSerializer {
     List<Result> parts = getParts(item, params.withListLevel(params.listLevel() + 1), visited);
     List<Result> myParts = new ArrayList<>();
     for (Result p : parts) {
-      Object group = null;
+      NodeItem group = null;
       if (!myParts.isEmpty() && !p.text().isEmpty() && !p.spans().isEmpty()) {
-        RefItem parent = parent(p.spans().get(0));
-        Object resolved = parent != null ? resolve(parent) : null;
+        RefItem parent = p.spans().get(0).getParent();
+        NodeItem resolved = parent != null ? resolve(parent) : null;
         if (isGroup(resolved, GroupLabel.INLINE)) {
           group = resolved;
         }
       }
       if (group != null) {
         // append to the last part; a group that is the child of a text item keeps the host separator
-        RefItem hostRef = parent(group);
-        Object host = hostRef != null ? resolve(hostRef) : null;
+        RefItem hostRef = group.getParent();
+        NodeItem host = hostRef != null ? resolve(hostRef) : null;
         String sepHost = host instanceof BaseTextItem hostText && !text(hostText).isEmpty() ? " " : "";
         Result last = myParts.remove(myParts.size() - 1);
-        List<Object> spans = new ArrayList<>(last.spans());
+        List<NodeItem> spans = new ArrayList<>(last.spans());
         spans.addAll(p.spans());
         myParts.add(new Result(last.text() + sepHost + p.text(), spans));
       }
@@ -429,7 +438,7 @@ final class MarkdownSerializer {
 
     String text;
     boolean processingPending;
-    Object inlineChild = item.getChildren() != null && item.getChildren().size() == 1 ? resolve(item.getChildren().get(0)) : null;
+    NodeItem inlineChild = item.getChildren() != null && item.getChildren().size() == 1 ? resolve(item.getChildren().get(0)) : null;
     boolean hasInlineRepr = text(item).isEmpty() && isGroup(inlineChild, GroupLabel.INLINE);
     if (hasInlineRepr) {
       // Python passes nothing but the visited set here
@@ -526,7 +535,7 @@ final class MarkdownSerializer {
 
     if (!caseAlreadyValid) {
       String mdMarker = "-";
-      Object listGroup = item.getParent() != null ? resolve(item.getParent()) : null;
+      NodeItem listGroup = item.getParent() != null ? resolve(item.getParent()) : null;
       if (isGroup(listGroup, GroupLabel.LIST) && firstItemIsEnumerated((GroupItem) listGroup) && marker.isEmpty()) {
         // the position is a map lookup on the resolved children instead of a scan that resolves
         // every sibling; comparing the resolved children matches Python's child.resolve(doc) == item
@@ -542,12 +551,12 @@ final class MarkdownSerializer {
     return String.join(" ", pieces);
   }
 
-  private Map<Object, Integer> childPositions(GroupItem group) {
+  private Map<NodeItem, Integer> childPositions(GroupItem group) {
     return listChildPositions.computeIfAbsent(group, g -> {
-      Map<Object, Integer> positions = new IdentityHashMap<>();
+      Map<NodeItem, Integer> positions = new IdentityHashMap<>();
       List<RefItem> children = g.getChildren();
       for (int i = 0; children != null && i < children.size(); i++) {
-        Object child = resolve(children.get(i));
+        NodeItem child = resolve(children.get(i));
         if (child != null) {
           positions.putIfAbsent(child, i);
         }
@@ -638,7 +647,7 @@ final class MarkdownSerializer {
             String key = MarkdownTables.intValue(cell.getStartRowOffsetIdx()) + "," + MarkdownTables.intValue(cell.getStartColOffsetIdx());
             cellText = richTexts.get(key);
             if (cellText == null) {
-              Object refItem = resolve(cell.getRef());
+              NodeItem refItem = resolve(cell.getRef());
               cellText = refItem != null ? serialize(refItem, Params.DEFAULT.withInTableCell(true).withNestedInTable(true), visited).text() : "";
               richTexts.put(key, cellText);
             }
@@ -686,10 +695,10 @@ final class MarkdownSerializer {
    * The captions of a floating item, like {@code DocSerializer.serialize_captions}; each caption
    * is followed by its own children, serialized inline.
    */
-  private Result serializeCaptions(Object item, Params params, Set<String> visited, boolean freshVisitedPerCaption) {
+  private Result serializeCaptions(NodeItem item, Params params, Set<String> visited, boolean freshVisitedPerCaption) {
     List<Result> results = new ArrayList<>();
     for (RefItem ref : captions(item)) {
-      Object caption = resolve(ref);
+      NodeItem caption = resolve(ref);
       if (!(caption instanceof BaseTextItem captionItem) || layer(caption) != ContentLayer.BODY || excludedRefs.contains(selfRef(caption))) {
         continue;
       }
@@ -702,10 +711,10 @@ final class MarkdownSerializer {
   }
 
   /** The footnotes of a floating item, one paragraph each. */
-  private Result serializeFootnotes(Object item) {
+  private Result serializeFootnotes(NodeItem item) {
     List<Result> results = new ArrayList<>();
     for (RefItem ref : footnotes(item)) {
-      Object footnote = resolve(ref);
+      NodeItem footnote = resolve(ref);
       if (footnote instanceof BaseTextItem footnoteItem && !excludedRefs.contains(selfRef(footnote))) {
         results.add(of(text(footnoteItem), footnote));
       }
@@ -714,10 +723,10 @@ final class MarkdownSerializer {
     return new Result(postProcess(text, true, true, null, null), join(results, "", false).spans());
   }
 
-  private void markSubtreeVisited(Object item, Set<String> visited) {
+  private void markSubtreeVisited(NodeItem item, Set<String> visited) {
     visited.add(selfRef(item));
     for (RefItem childRef : children(item)) {
-      Object child = resolve(childRef);
+      NodeItem child = resolve(childRef);
       if (child != null) {
         markSubtreeVisited(child, visited);
       }
@@ -725,7 +734,7 @@ final class MarkdownSerializer {
   }
 
   /** All text of a subtree, with nested tables flattened, like {@code _collect_subtree_text}. */
-  private String collectSubtreeText(Object item) {
+  private String collectSubtreeText(NodeItem item) {
     List<String> parts = new ArrayList<>();
     if (item instanceof TableItem table) {
       if (excludedRefs.contains(selfRef(table))) {
@@ -740,7 +749,7 @@ final class MarkdownSerializer {
             if (!seenRichOrigins.add(origin)) {
               continue;
             }
-            Object refItem = resolve(cell.getRef());
+            NodeItem refItem = resolve(cell.getRef());
             cellText = refItem != null ? collectSubtreeText(refItem) : "";
           }
           else {
@@ -757,7 +766,7 @@ final class MarkdownSerializer {
       parts.add(text(textItem));
     }
     for (RefItem childRef : children(item)) {
-      Object child = resolve(childRef);
+      NodeItem child = resolve(childRef);
       if (child != null) {
         String childText = collectSubtreeText(child);
         if (!childText.isEmpty()) {
@@ -773,8 +782,8 @@ final class MarkdownSerializer {
   // meta
   // ---------------------------------------------------------------------------------------------
 
-  private boolean hasMeta(Object item) {
-    return meta(item) != null || !annotations(item).isEmpty();
+  private boolean hasMeta(NodeItem item) {
+    return item.getMeta() != null || !annotations(item).isEmpty();
   }
 
   /**
@@ -782,34 +791,28 @@ final class MarkdownSerializer {
    * picture and table annotations count as the meta fields Python migrates them to on load.
    * Custom fields and the language, entities and code fields are not rendered.
    */
-  private Result serializeMeta(Object item) {
+  private Result serializeMeta(NodeItem item) {
     boolean isDocItem = !(item instanceof GroupItem);
     if (excludedRefs.contains(selfRef(item))) {
       return isDocItem ? of("", item) : Result.EMPTY;
     }
-    Object meta = meta(item);
+    NodeMeta meta = item.getMeta();
     List<Map<String, Object>> annotations = annotations(item);
     List<String> texts = new ArrayList<>();
 
-    if (meta instanceof BaseMeta base) {
-      addMetaText(texts, summary(base.getSummary()));
-      addMetaText(texts, values(base.getKeywords()));
-      addMetaText(texts, values(base.getTopics()));
-    }
-    else if (meta instanceof FloatingMeta floating) {
-      addMetaText(texts, summary(floating.getSummary()));
-      addMetaText(texts, values(floating.getKeywords()));
-      addMetaText(texts, values(floating.getTopics()));
-      addMetaText(texts, description(floating.getDescription(), annotations));
-    }
-    else if (meta instanceof PictureMeta picture) {
-      addMetaText(texts, summary(picture.getSummary()));
-      addMetaText(texts, values(picture.getKeywords()));
-      addMetaText(texts, values(picture.getTopics()));
-      addMetaText(texts, description(picture.getDescription(), annotations));
-      addMetaText(texts, classification(picture.getClassification(), annotations));
-      addMetaText(texts, molecule(picture.getMolecule(), annotations));
-      addMetaText(texts, tabularChart(picture.getTabularChart(), annotations));
+    if (meta != null) {
+      addMetaText(texts, summary(meta.getSummary()));
+      addMetaText(texts, values(meta.getKeywords()));
+      addMetaText(texts, values(meta.getTopics()));
+      if (meta instanceof FloatingMeta floating) {
+        addMetaText(texts, description(floating.getDescription(), annotations));
+      }
+      else if (meta instanceof PictureMeta picture) {
+        addMetaText(texts, description(picture.getDescription(), annotations));
+        addMetaText(texts, classification(picture.getClassification(), annotations));
+        addMetaText(texts, molecule(picture.getMolecule(), annotations));
+        addMetaText(texts, tabularChart(picture.getTabularChart(), annotations));
+      }
     }
     else if (item instanceof PictureItem) {
       addMetaText(texts, description(null, annotations));
@@ -1052,16 +1055,16 @@ final class MarkdownSerializer {
   // results and model access
   // ---------------------------------------------------------------------------------------------
 
-  private static Result of(String text, Object docItem) {
+  private static Result of(String text, NodeItem docItem) {
     return new Result(text, docItem instanceof GroupItem ? List.of() : List.of(docItem));
   }
 
   /** A result made of parts, with their spans merged, like {@code create_ser_result}. */
   private Result of(String text, List<Result> parts) {
     Set<String> ids = new HashSet<>();
-    List<Object> spans = new ArrayList<>();
+    List<NodeItem> spans = new ArrayList<>();
     for (Result part : parts) {
-      for (Object span : part.spans()) {
+      for (NodeItem span : part.spans()) {
         if (ids.add(selfRef(span))) {
           spans.add(span);
         }
@@ -1081,12 +1084,12 @@ final class MarkdownSerializer {
     return of(String.join(delimiter, texts), parts);
   }
 
-  private @Nullable Object resolve(@Nullable RefItem ref) {
+  private @Nullable NodeItem resolve(@Nullable RefItem ref) {
     return ref != null ? resolve(ref.getRef()) : null;
   }
 
   /** Resolves a JSON pointer such as {@code #/texts/3}; unknown references resolve to null. */
-  private @Nullable Object resolve(@Nullable String ref) {
+  private @Nullable NodeItem resolve(@Nullable String ref) {
     if (ref == null) {
       return null;
     }
@@ -1107,7 +1110,7 @@ final class MarkdownSerializer {
     catch (NumberFormatException e) {
       return null;
     }
-    List<?> items = switch (parts[1]) {
+    List<? extends NodeItem> items = switch (parts[1]) {
       case "texts" ->
           doc.getTexts();
       case "groups" ->
@@ -1130,7 +1133,7 @@ final class MarkdownSerializer {
     return items != null && index >= 0 && index < items.size() ? items.get(index) : null;
   }
 
-  private static boolean isGroup(@Nullable Object item, GroupLabel label) {
+  private static boolean isGroup(@Nullable NodeItem item, GroupLabel label) {
     return item instanceof GroupItem group && group.getLabel() == label;
   }
 
@@ -1142,240 +1145,35 @@ final class MarkdownSerializer {
     return list != null ? list : List.of();
   }
 
-  private static String selfRef(Object item) {
-    String ref = null;
-    if (item instanceof GroupItem i) {
-      ref = i.getSelfRef();
-    }
-    else if (item instanceof BaseTextItem i) {
-      ref = i.getSelfRef();
-    }
-    else if (item instanceof PictureItem i) {
-      ref = i.getSelfRef();
-    }
-    else if (item instanceof TableItem i) {
-      ref = i.getSelfRef();
-    }
-    else if (item instanceof KeyValueItem i) {
-      ref = i.getSelfRef();
-    }
-    else if (item instanceof FormItem i) {
-      ref = i.getSelfRef();
-    }
-    else if (item instanceof FieldRegionItem i) {
-      ref = i.getSelfRef();
-    }
-    else if (item instanceof FieldItem i) {
-      ref = i.getSelfRef();
-    }
+  private static String selfRef(NodeItem item) {
+    String ref = item.getSelfRef();
     return ref != null ? ref : "";
   }
 
-  private static @Nullable RefItem parent(Object item) {
-    if (item instanceof GroupItem i) {
-      return i.getParent();
-    }
-    if (item instanceof BaseTextItem i) {
-      return i.getParent();
-    }
-    if (item instanceof PictureItem i) {
-      return i.getParent();
-    }
-    if (item instanceof TableItem i) {
-      return i.getParent();
-    }
-    if (item instanceof KeyValueItem i) {
-      return i.getParent();
-    }
-    if (item instanceof FormItem i) {
-      return i.getParent();
-    }
-    if (item instanceof FieldRegionItem i) {
-      return i.getParent();
-    }
-    if (item instanceof FieldItem i) {
-      return i.getParent();
-    }
-    return null;
+  private static List<RefItem> children(NodeItem item) {
+    return nonNull(item.getChildren());
   }
 
-  private static List<RefItem> children(Object item) {
-    List<RefItem> children = null;
-    if (item instanceof GroupItem i) {
-      children = i.getChildren();
-    }
-    else if (item instanceof BaseTextItem i) {
-      children = i.getChildren();
-    }
-    else if (item instanceof PictureItem i) {
-      children = i.getChildren();
-    }
-    else if (item instanceof TableItem i) {
-      children = i.getChildren();
-    }
-    else if (item instanceof KeyValueItem i) {
-      children = i.getChildren();
-    }
-    else if (item instanceof FormItem i) {
-      children = i.getChildren();
-    }
-    else if (item instanceof FieldRegionItem i) {
-      children = i.getChildren();
-    }
-    else if (item instanceof FieldItem i) {
-      children = i.getChildren();
-    }
-    return nonNull(children);
-  }
-
-  private static ContentLayer layer(Object item) {
-    ContentLayer layer = null;
-    if (item instanceof GroupItem i) {
-      layer = i.getContentLayer();
-    }
-    else if (item instanceof BaseTextItem i) {
-      layer = i.getContentLayer();
-    }
-    else if (item instanceof PictureItem i) {
-      layer = i.getContentLayer();
-    }
-    else if (item instanceof TableItem i) {
-      layer = i.getContentLayer();
-    }
-    else if (item instanceof KeyValueItem i) {
-      layer = i.getContentLayer();
-    }
-    else if (item instanceof FormItem i) {
-      layer = i.getContentLayer();
-    }
-    else if (item instanceof FieldRegionItem i) {
-      layer = i.getContentLayer();
-    }
-    else if (item instanceof FieldItem i) {
-      layer = i.getContentLayer();
-    }
+  private static ContentLayer layer(NodeItem item) {
+    ContentLayer layer = item.getContentLayer();
     return layer != null ? layer : ContentLayer.BODY;
   }
 
   /** The label of a document item, as in the JSON. */
-  private static String label(Object item) {
-    if (item instanceof BaseTextItem i) {
-      return labelName(i.getLabel(), "text");
-    }
-    if (item instanceof PictureItem i) {
-      return i.getLabel() != null ? i.getLabel() : "picture";
-    }
-    if (item instanceof TableItem i) {
-      return i.getLabel() != null ? i.getLabel() : "table";
-    }
-    if (item instanceof KeyValueItem i) {
-      return i.getLabel() != null ? i.getLabel() : "key_value_region";
-    }
-    if (item instanceof FormItem i) {
-      return i.getLabel() != null ? i.getLabel() : "form";
-    }
-    if (item instanceof FieldRegionItem i) {
-      return labelName(i.getLabel(), "field_region");
-    }
-    if (item instanceof FieldItem i) {
-      return labelName(i.getLabel(), "field_item");
-    }
-    return "";
+  private static String label(DocItem item) {
+    return item.labelName();
   }
 
-  private static String labelName(@Nullable DocItemLabel label, String fallback) {
-    return label != null ? label.name().toLowerCase(Locale.ROOT) : fallback;
+  private static List<RefItem> captions(NodeItem item) {
+    return item instanceof FloatingItem floating ? nonNull(floating.getCaptions()) : List.of();
   }
 
-  private static List<RefItem> captions(Object item) {
-    if (item instanceof CodeItem i) {
-      return nonNull(i.getCaptions());
-    }
-    if (item instanceof PictureItem i) {
-      return nonNull(i.getCaptions());
-    }
-    if (item instanceof TableItem i) {
-      return nonNull(i.getCaptions());
-    }
-    if (item instanceof KeyValueItem i) {
-      return nonNull(i.getCaptions());
-    }
-    if (item instanceof FormItem i) {
-      return nonNull(i.getCaptions());
-    }
-    return List.of();
-  }
-
-  private static List<RefItem> footnotes(Object item) {
-    if (item instanceof CodeItem i) {
-      return nonNull(i.getFootnotes());
-    }
-    if (item instanceof PictureItem i) {
-      return nonNull(i.getFootnotes());
-    }
-    if (item instanceof TableItem i) {
-      return nonNull(i.getFootnotes());
-    }
-    if (item instanceof KeyValueItem i) {
-      return nonNull(i.getFootnotes());
-    }
-    if (item instanceof FormItem i) {
-      return nonNull(i.getFootnotes());
-    }
-    return List.of();
-  }
-
-  private static @Nullable Object meta(Object item) {
-    if (item instanceof GroupItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof TitleItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof SectionHeaderItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof FieldHeadingItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof ListItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof CodeItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof FormulaItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof TextItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof FieldValueItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof PictureItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof TableItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof KeyValueItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof FormItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof FieldRegionItem i) {
-      return i.getMeta();
-    }
-    if (item instanceof FieldItem i) {
-      return i.getMeta();
-    }
-    return null;
+  private static List<RefItem> footnotes(NodeItem item) {
+    return item instanceof FloatingItem floating ? nonNull(floating.getFootnotes()) : List.of();
   }
 
   /** Legacy annotations, which Python moves into the meta of pictures and tables on load. */
-  private static List<Map<String, Object>> annotations(Object item) {
+  private static List<Map<String, Object>> annotations(NodeItem item) {
     if (item instanceof PictureItem i) {
       return nonNull(i.getAnnotations());
     }

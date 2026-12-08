@@ -2,6 +2,7 @@ package ai.docling.core;
 
 import java.math.BigInteger;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
@@ -133,6 +134,10 @@ public class DoclingDocument {
     return getCachedText();
   }
 
+  private static String labelName(@Nullable DocItemLabel label, String fallback) {
+    return label != null ? label.name().toLowerCase(Locale.ROOT) : fallback;
+  }
+
   // Inner classes for nested types
 
   @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -203,7 +208,7 @@ public class DoclingDocument {
   @lombok.Builder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static class GroupItem {
+  public static final class GroupItem implements NodeItem {
     @JsonProperty("self_ref")
     private String selfRef;
 
@@ -462,7 +467,7 @@ public class DoclingDocument {
   @lombok.Builder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static class BaseMeta {
+  public static class BaseMeta implements NodeMeta {
     @JsonProperty("summary")
     @Nullable
     private SummaryMetaField summary;
@@ -590,6 +595,79 @@ public class DoclingDocument {
     ROT_270
   }
 
+  /**
+   * The common meta fields of a node, like {@code BaseMeta} in Python docling-core. Implemented by
+   * {@link BaseMeta}, {@link FloatingMeta} and {@link PictureMeta}, which add their own fields.
+   */
+  public interface NodeMeta {
+
+    @Nullable
+    SummaryMetaField getSummary();
+
+    @Nullable
+    LanguageMetaField getLanguage();
+
+    @Nullable
+    EntitiesMetaField getEntities();
+
+    @Nullable
+    KeywordsMetaField getKeywords();
+
+    @Nullable
+    TopicsMetaField getTopics();
+  }
+
+  /**
+   * A node of the document tree, like {@code NodeItem} in Python docling-core: the fields that
+   * groups and all document items share. The interfaces are sealed, so that code walking the tree
+   * handles a known set of node types.
+   */
+  public sealed interface NodeItem permits GroupItem, DocItem {
+
+    String getSelfRef();
+
+    @Nullable
+    RefItem getParent();
+
+    List<RefItem> getChildren();
+
+    ContentLayer getContentLayer();
+
+    @Nullable
+    NodeMeta getMeta();
+  }
+
+  /**
+   * A node that carries content, like {@code DocItem} in Python docling-core.
+   * <p>
+   * Python types the label of a {@code DocItem} as {@code DocItemLabel}. Here some items keep their
+   * label as a {@code String} (pictures, tables, key-value items and forms), so the label is exposed
+   * as the name used in the JSON, through {@link #labelName()}, instead of a common {@code getLabel()}.
+   */
+  public sealed interface DocItem extends NodeItem permits BaseTextItem, FloatingItem, FieldRegionItem, FieldItem {
+
+    List<ProvenanceItem> getProv();
+
+    /**
+     * The label as in the JSON, for example {@code "section_header"}. Falls back to the label of
+     * the item type when the label is not set.
+     */
+    String labelName();
+  }
+
+  /**
+   * A document item that can have captions, references and footnotes, like {@code FloatingItem} in
+   * Python docling-core.
+   */
+  public sealed interface FloatingItem extends DocItem permits PictureItem, TableItem, KeyValueItem, FormItem, CodeItem {
+
+    List<RefItem> getCaptions();
+
+    List<RefItem> getReferences();
+
+    List<RefItem> getFootnotes();
+  }
+
   @JsonInclude(JsonInclude.Include.NON_EMPTY)
   @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "label", visible = true)
   @JsonSubTypes({
@@ -615,21 +693,15 @@ public class DoclingDocument {
       @Type(value = TextItem.class, name = "marker"),
       @Type(value = TextItem.class, name = "handwritten_text")
   })
-  public sealed interface BaseTextItem
+  public sealed interface BaseTextItem extends DocItem
       permits TitleItem, SectionHeaderItem, FieldHeadingItem, FieldValueItem, ListItem, CodeItem, FormulaItem, TextItem {
-
-    String getSelfRef();
-
-    @Nullable
-    RefItem getParent();
-
-    List<RefItem> getChildren();
-
-    ContentLayer getContentLayer();
 
     DocItemLabel getLabel();
 
-    List<ProvenanceItem> getProv();
+    @Override
+    default String labelName() {
+      return DoclingDocument.labelName(getLabel(), "text");
+    }
 
     String getOrig();
 
@@ -950,7 +1022,7 @@ public class DoclingDocument {
   @lombok.Builder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static final class CodeItem implements BaseTextItem {
+  public static final class CodeItem implements BaseTextItem, FloatingItem {
     @JsonProperty("self_ref")
     private String selfRef;
 
@@ -1229,7 +1301,7 @@ public class DoclingDocument {
   @lombok.Builder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static class PictureItem {
+  public static final class PictureItem implements FloatingItem {
     @JsonProperty("self_ref")
     @Nullable
     private String selfRef;
@@ -1291,6 +1363,11 @@ public class DoclingDocument {
     @lombok.Singular
     private List<Map<String, Object>> annotations;
 
+    @Override
+    public String labelName() {
+      return label != null ? label : "picture";
+    }
+
     public static class Builder {
     }
   }
@@ -1300,7 +1377,7 @@ public class DoclingDocument {
   @lombok.Builder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static class PictureMeta {
+  public static class PictureMeta implements NodeMeta {
     @JsonProperty("summary")
     @Nullable
     private SummaryMetaField summary;
@@ -1570,7 +1647,7 @@ public class DoclingDocument {
   @lombok.Builder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static class TableItem {
+  public static final class TableItem implements FloatingItem {
     @JsonProperty("self_ref")
     private String selfRef;
 
@@ -1635,6 +1712,11 @@ public class DoclingDocument {
     @lombok.Singular
     private List<Map<String, Object>> annotations;
 
+    @Override
+    public String labelName() {
+      return label != null ? label : "table";
+    }
+
     public static class Builder {
     }
   }
@@ -1644,7 +1726,7 @@ public class DoclingDocument {
   @lombok.Builder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static class FloatingMeta {
+  public static class FloatingMeta implements NodeMeta {
     @JsonProperty("summary")
     @Nullable
     private SummaryMetaField summary;
@@ -1759,7 +1841,7 @@ public class DoclingDocument {
   @lombok.Builder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static class KeyValueItem {
+  public static final class KeyValueItem implements FloatingItem {
     @JsonProperty("self_ref")
     private String selfRef;
 
@@ -1818,6 +1900,11 @@ public class DoclingDocument {
     @JsonSetter(nulls = Nulls.AS_EMPTY)
     @lombok.Singular
     private List<FineRef> comments;
+
+    @Override
+    public String labelName() {
+      return label != null ? label : "key_value_region";
+    }
 
     public static class Builder {
     }
@@ -1923,7 +2010,7 @@ public class DoclingDocument {
   @lombok.Builder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static class FormItem {
+  public static final class FormItem implements FloatingItem {
     @JsonProperty("self_ref")
     private String selfRef;
 
@@ -1983,6 +2070,11 @@ public class DoclingDocument {
     @lombok.Singular
     private List<FineRef> comments;
 
+    @Override
+    public String labelName() {
+      return label != null ? label : "form";
+    }
+
     public static class Builder {
     }
   }
@@ -1996,7 +2088,7 @@ public class DoclingDocument {
   @lombok.Builder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static class FieldRegionItem {
+  public static final class FieldRegionItem implements DocItem {
     @JsonProperty("self_ref")
     private String selfRef;
 
@@ -2033,6 +2125,11 @@ public class DoclingDocument {
     @JsonSetter(nulls = Nulls.AS_EMPTY)
     @lombok.Singular
     private List<FineRef> comments;
+
+    @Override
+    public String labelName() {
+      return DoclingDocument.labelName(label, "field_region");
+    }
 
     public static class Builder {
     }
@@ -2048,7 +2145,7 @@ public class DoclingDocument {
   @lombok.Builder(toBuilder = true)
   @lombok.Getter
   @lombok.ToString
-  public static class FieldItem {
+  public static final class FieldItem implements DocItem {
     @JsonProperty("self_ref")
     private String selfRef;
 
@@ -2085,6 +2182,11 @@ public class DoclingDocument {
     @JsonSetter(nulls = Nulls.AS_EMPTY)
     @lombok.Singular
     private List<FineRef> comments;
+
+    @Override
+    public String labelName() {
+      return DoclingDocument.labelName(label, "field_item");
+    }
 
     public static class Builder {
     }

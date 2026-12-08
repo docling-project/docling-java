@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.lang.reflect.Method;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -92,6 +92,7 @@ class NodeItemTests {
 
     List<Class<?>> nodeTypes = leafTypes(NodeItem.class);
     assertThat(nodeTypes).contains(GroupItem.class, TextItem.class, PictureItem.class, TableItem.class, FieldItem.class);
+
     for (Class<?> type : nodeTypes) {
       Method builder = type.getMethod("builder");
       Object builderInstance = builder.invoke(null);
@@ -101,19 +102,13 @@ class NodeItemTests {
   }
 
   private static List<Class<?>> leafTypes(Class<?> type) {
-    List<Class<?>> leaves = new ArrayList<>();
     if (type.isSealed()) {
-      for (Class<?> permitted : type.getPermittedSubclasses()) {
-        for (Class<?> leaf : leafTypes(permitted)) {
-          if (!leaves.contains(leaf)) {
-            leaves.add(leaf);
-          }
-        }
-      }
+      return Arrays.stream(type.getPermittedSubclasses())
+          .flatMap(permitted -> leafTypes(permitted).stream())
+          .distinct()
+          .toList();
     }
-    else if (!type.isInterface()) {
-      leaves.add(type);
-    }
-    return leaves;
+
+    return type.isInterface() ? List.of() : List.of(type);
   }
 }

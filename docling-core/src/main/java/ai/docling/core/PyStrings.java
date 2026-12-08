@@ -47,13 +47,12 @@ final class PyStrings {
    */
   static String lstrip(String text) {
     int start = 0;
-    while (start < text.length()) {
-      int cp = text.codePointAt(start);
-      if (!isSpace(cp)) {
-        break;
-      }
-      start += Character.charCount(cp);
+
+    // every whitespace code point is a single char, and a surrogate is never whitespace
+    while ((start < text.length()) && isSpace(text.charAt(start))) {
+      start++;
     }
+
     return text.substring(start);
   }
 
@@ -62,13 +61,12 @@ final class PyStrings {
    */
   static String rstrip(String text) {
     int end = text.length();
-    while (end > 0) {
-      int cp = text.codePointBefore(end);
-      if (!isSpace(cp)) {
-        break;
-      }
-      end -= Character.charCount(cp);
+
+    // every whitespace code point is a single char, and a surrogate is never whitespace
+    while ((end > 0) && isSpace(text.charAt(end - 1))) {
+      end--;
     }
+
     return text.substring(0, end);
   }
 
@@ -87,8 +85,9 @@ final class PyStrings {
     if (Character.isLetter(cp)) {
       return true;
     }
+
     int type = Character.getType(cp);
-    return type == Character.DECIMAL_DIGIT_NUMBER || type == Character.LETTER_NUMBER || type == Character.OTHER_NUMBER;
+    return (type == Character.DECIMAL_DIGIT_NUMBER) || (type == Character.LETTER_NUMBER) || (type == Character.OTHER_NUMBER);
   }
 
   /**
@@ -103,6 +102,7 @@ final class PyStrings {
     if (text.isEmpty()) {
       return text;
     }
+
     int first = text.codePointAt(0);
     String lowered = text.toLowerCase(Locale.ROOT);
     String firstLowered = new String(Character.toChars(first)).toLowerCase(Locale.ROOT);

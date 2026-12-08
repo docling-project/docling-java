@@ -23,15 +23,18 @@ final class WcWidth {
    * wide characters and 1 otherwise.
    */
   static int width(int codePoint) {
-    if (codePoint >= 0x20 && codePoint < 0x7F) {
+    if ((codePoint >= 0x20) && (codePoint < 0x7F)) {
       return 1;
     }
+
     if (inRanges(codePoint, CONTROL)) {
       return -1;
     }
+
     if (inRanges(codePoint, ZERO_WIDTH)) {
       return 0;
     }
+
     return inRanges(codePoint, WIDE) ? 2 : 1;
   }
 
@@ -40,8 +43,10 @@ final class WcWidth {
    */
   static int width(String text) {
     StringWidthScanner scanner = new StringWidthScanner(text.codePoints().toArray());
+
     while (scanner.hasNext()) {
       scanner.beginCodePoint();
+
       if (scanner.isZeroWidthJoiner()) {
         scanner.consumeZeroWidthJoiner();
       }
@@ -58,6 +63,7 @@ final class WcWidth {
         return -1;
       }
     }
+
     return scanner.result();
   }
 
@@ -142,7 +148,7 @@ final class WcWidth {
 
     boolean isVariationSelectorAfterBase() {
       int ucs = current();
-      return (ucs == VS16 || ucs == VS15) && lastMeasuredIdx >= 0;
+      return ((ucs == VS16) || (ucs == VS15)) && (lastMeasuredIdx >= 0);
     }
 
     /**
@@ -155,9 +161,10 @@ final class WcWidth {
           clusterWidth = 2;
         }
       }
-      else if (inRanges(lastMeasuredUcs, VS15_WIDE_TO_NARROW) && lastMeasuredWidth == 2) {
+      else if (inRanges(lastMeasuredUcs, VS15_WIDE_TO_NARROW) && (lastMeasuredWidth == 2)) {
         totalWidth -= 1;
       }
+
       lastMeasuredIdx = NO_BASE;
       idx += 1;
     }
@@ -177,7 +184,7 @@ final class WcWidth {
 
     boolean isSkinToneModifierAfterEmoji() {
       int ucs = current();
-      return ucs >= FITZPATRICK_FIRST && ucs <= FITZPATRICK_LAST && inRanges(lastMeasuredUcs, EMOJI_ZWJ);
+      return (ucs >= FITZPATRICK_FIRST) && (ucs <= FITZPATRICK_LAST) && inRanges(lastMeasuredUcs, EMOJI_ZWJ);
     }
 
     void consumeSkinToneModifier() {
@@ -192,15 +199,18 @@ final class WcWidth {
       int ucs = current();
       regionalIndicatorUnpaired = isRegionalIndicator(ucs) && !regionalIndicatorUnpairedBefore;
       int w = width(ucs);
+
       if (w < 0) {
         return false;
       }
+
       if (w > 0) {
         startOrExtendCluster(ucs, w);
       }
       else {
         applyZeroWidthMark(ucs);
       }
+
       idx += 1;
       return true;
     }
@@ -214,6 +224,7 @@ final class WcWidth {
         totalWidth += clusterWidth;
         clusterWidth = w;
       }
+
       lastMeasuredIdx = idx;
       lastMeasuredUcs = ucs;
       lastMeasuredWidth = w;
@@ -224,7 +235,7 @@ final class WcWidth {
       if (inRanges(ucs, VIRAMA)) {
         prevWasVirama = true;
       }
-      else if (lastMeasuredIdx >= 0 && inRanges(ucs, SPACING_MARK)) {
+      else if ((lastMeasuredIdx >= 0) && inRanges(ucs, SPACING_MARK)) {
         clusterWidth = 2;
         lastMeasuredIdx = NO_BASE;
         prevWasVirama = false;
@@ -235,18 +246,21 @@ final class WcWidth {
     }
 
     private static boolean isRegionalIndicator(int ucs) {
-      return ucs >= REGIONAL_INDICATOR_FIRST && ucs <= REGIONAL_INDICATOR_LAST;
+      return (ucs >= REGIONAL_INDICATOR_FIRST) && (ucs <= REGIONAL_INDICATOR_LAST);
     }
   }
 
   private static boolean inRanges(int codePoint, int[] ranges) {
     int lo = 0;
     int hi = ranges.length / 2 - 1;
-    if (hi < 0 || codePoint < ranges[0] || codePoint > ranges[ranges.length - 1]) {
+
+    if ((hi < 0) || (codePoint < ranges[0]) || (codePoint > ranges[ranges.length - 1])) {
       return false;
     }
+
     while (lo <= hi) {
       int mid = (lo + hi) >>> 1;
+
       if (codePoint < ranges[2 * mid]) {
         hi = mid - 1;
       }
@@ -257,6 +271,7 @@ final class WcWidth {
         return true;
       }
     }
+
     return false;
   }
 

@@ -135,7 +135,7 @@ public class DoclingDocument {
   }
 
   private static String labelName(@Nullable DocItemLabel label, String fallback) {
-    return label != null ? label.name().toLowerCase(Locale.ROOT) : fallback;
+    return (label != null) ? label.name().toLowerCase(Locale.ROOT) : fallback;
   }
 
   // Inner classes for nested types
@@ -318,6 +318,7 @@ public class DoclingDocument {
         if (kind != null && !"track".equals(kind)) {
           throw new IllegalArgumentException("TrackSource.kind must be \"track\" but was: " + kind);
         }
+
         return this;
       }
     }
@@ -1446,7 +1447,7 @@ public class DoclingDocument {
 
     @Override
     public String labelName() {
-      return label != null ? label : "picture";
+      return (label != null) ? label : "picture";
     }
 
     public static class Builder {
@@ -1795,7 +1796,7 @@ public class DoclingDocument {
 
     @Override
     public String labelName() {
-      return label != null ? label : "table";
+      return (label != null) ? label : "table";
     }
 
     public static class Builder {
@@ -1984,7 +1985,7 @@ public class DoclingDocument {
 
     @Override
     public String labelName() {
-      return label != null ? label : "key_value_region";
+      return (label != null) ? label : "key_value_region";
     }
 
     public static class Builder {
@@ -2153,7 +2154,7 @@ public class DoclingDocument {
 
     @Override
     public String labelName() {
-      return label != null ? label : "form";
+      return (label != null) ? label : "form";
     }
 
     public static class Builder {
@@ -2295,5 +2296,4 @@ public class DoclingDocument {
 
   public static class Builder {
   }
-
 }

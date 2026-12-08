@@ -9,6 +9,8 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
@@ -52,13 +54,9 @@ class ExportRegressionTests {
     long markdownMillis = (System.nanoTime() - start) / 1_000_000;
     String text = doc.toText();
 
-    StringBuilder expected = new StringBuilder();
-    for (int i = 1; i <= n; i++) {
-      expected.append(i).append(". item ").append(i).append('\n');
-    }
-    expected.setLength(expected.length() - 1);
-    assertThat(markdown).isEqualTo(expected.toString());
-    assertThat(text).isEqualTo(expected.toString());
+    String expected = IntStream.rangeClosed(1, n).mapToObj(i -> i + ". item " + i).collect(Collectors.joining("\n"));
+    assertThat(markdown).isEqualTo(expected);
+    assertThat(text).isEqualTo(expected);
     // the quadratic renumbering took ~12.9 s for 20,000 items
     assertThat(markdownMillis).isLessThan(5_000);
   }
@@ -108,8 +106,9 @@ class ExportRegressionTests {
         .parent(RefItem.builder().ref("#/body").build())
         .label(GroupLabel.LIST);
     List<BaseTextItem> texts = new ArrayList<>();
+
     for (int i = 0; i < n; i++) {
-      String childRef = i == oddRefIndex ? "#/texts/0" + i : "#/texts/" + i;
+      String childRef = (i == oddRefIndex) ? "#/texts/0" + i : "#/texts/" + i;
       group.child(RefItem.builder().ref(childRef).build());
       texts.add(ListItem.builder()
           .selfRef("#/texts/" + i)
@@ -121,6 +120,7 @@ class ExportRegressionTests {
           .marker("")
           .build());
     }
+
     return DoclingDocument.builder()
         .name("list")
         .body(GroupItem.builder().selfRef("#/body").child(groupRef).name("_root_").label(GroupLabel.UNSPECIFIED).build())
@@ -134,6 +134,7 @@ class ExportRegressionTests {
       if (in == null) {
         throw new IllegalArgumentException("Missing test resource: " + name);
       }
+
       return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
     catch (IOException e) {

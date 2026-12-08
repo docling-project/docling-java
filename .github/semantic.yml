@@ -20,3 +20,5 @@ scopes:
   - client
   - testcontainers
   - deps
+  - core
+  - build

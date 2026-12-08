@@ -152,6 +152,10 @@ Use `@lombok.Singular` on collection fields. Each Lombok module has a `src/lombo
 
 Use JSpecify. Everything is non-null by default; annotate with `org.jspecify.annotations.Nullable` where `null` is allowed.
 
+### Enums
+
+Add new enum constants at the end of the enum, never in the middle or in alphabetical order, so the ordinals of existing constants don't change. Consumers can depend on `ordinal()`, `compareTo` and `EnumSet`/`EnumMap` order.
+
 ### Javadoc
 
 All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html` but does not fail on Javadoc errors (`isFailOnError = false`); treat warnings as errors anyway.
@@ -167,6 +171,7 @@ All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html
 - JUnit Jupiter and AssertJ only. Do not add other test or assertion libraries. Prefer fluent, chained AssertJ assertions.
 - WireMock mocks HTTP in `docling-serve-client` tests; Testcontainers (`DoclingServeContainer`) runs a real Docling Serve.
 - Name test classes `*Tests.java` (e.g. `DoclingServeJackson3ClientTests`). The `*Test` suffix is used only by the native smoke-test entry points in `docling-native-tests`.
+- Any change to a request or response type in `docling-core` or `docling-serve-api` (a new field, type or enum constant) needs tests in `docling-serve-client`'s `AbstractDoclingServeClientTests`. `DoclingServeJackson2ClientTests` and `DoclingServeJackson3ClientTests` both extend it, so the change is exercised end to end with both Jackson versions. Add the test to the matching nested class (`ConvertTests`, `ChunkTests`, `TaskTests`, ...). Unit tests in the owning module alone are not enough.
 - Tests must pass on every Java version in the CI matrix. If a test you didn't touch fails, assume your change broke it.
 
 ## Documentation

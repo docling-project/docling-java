@@ -14,28 +14,33 @@ import ai.docling.client.tester.client.ghcr.GHCRClient;
 
 class RegistryClientFactoryTests {
 
-    private GHCRClient ghcrClient;
-    private RegistryClientFactory factory;
+  private GHCRClient ghcrClient;
+  private RegistryClientFactory factory;
 
-    @BeforeEach
-    void setUp() {
-        ghcrClient = mock(GHCRClient.class);
-        factory = new RegistryClientFactory(ghcrClient);
-    }
+  @BeforeEach
+  void setUp() {
+    ghcrClient = mock(GHCRClient.class);
+    factory = new RegistryClientFactory(ghcrClient);
+  }
 
-    @Test
-    void shouldReturnGHCRClientForGhcrRegistry() {
-        assertThat(factory.getRegistryClient("ghcr.io"))
-                .isNotNull()
-                .isSameAs(ghcrClient);
-    }
+  @Test
+  void shouldReturnGHCRClientForGhcrRegistry() {
+    assertThat(factory.getRegistryClient("ghcr.io"))
+        .isNotNull()
+        .isSameAs(ghcrClient);
+  }
 
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = { "docker.io", "quay.io", "GHCR.IO", " ghcr.io " })
-    void shouldThrowExceptionForUnsupportedRegistry(String registry) {
-        assertThatThrownBy(() -> factory.getRegistryClient(registry))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Unsupported registry: " + registry);
-    }
+  @ParameterizedTest
+  @NullAndEmptySource
+  @ValueSource(strings = {
+      "docker.io",
+      "quay.io",
+      "GHCR.IO",
+      " ghcr.io "
+  })
+  void shouldThrowExceptionForUnsupportedRegistry(String registry) {
+    assertThatThrownBy(() -> factory.getRegistryClient(registry))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Unsupported registry: " + registry);
+  }
 }

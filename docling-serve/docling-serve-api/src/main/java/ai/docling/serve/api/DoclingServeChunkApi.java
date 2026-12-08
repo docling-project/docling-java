@@ -49,9 +49,11 @@ public interface DoclingServeChunkApi {
    * @return a ChunkDocumentResponse containing the results of the chunking operation
    */
   default ChunkDocumentResponse chunkFiles(ChunkType chunkType, Path... files) {
-    return switch(chunkType) {
-      case HYBRID -> chunkFilesWithHybridChunker(files);
-      case HIERARCHICAL -> chunkFilesWithHierarchicalChunker(files);
+    return switch (chunkType) {
+      case HYBRID ->
+          chunkFilesWithHybridChunker(files);
+      case HIERARCHICAL ->
+          chunkFilesWithHierarchicalChunker(files);
     };
   }
 
@@ -173,9 +175,11 @@ public interface DoclingServeChunkApi {
    * @return a CompletionStage that, when completed, contains the result of the chunking operation as a ChunkDocumentResponse
    */
   default CompletionStage<ChunkDocumentResponse> chunkFilesAsync(ChunkType chunkType, Path... files) {
-    return switch(chunkType) {
-      case HYBRID -> chunkFilesWithHybridChunkerAsync(files);
-      case HIERARCHICAL -> chunkFilesWithHierarchicalChunkerAsync(files);
+    return switch (chunkType) {
+      case HYBRID ->
+          chunkFilesWithHybridChunkerAsync(files);
+      case HIERARCHICAL ->
+          chunkFilesWithHierarchicalChunkerAsync(files);
     };
   }
 

@@ -263,12 +263,14 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
 
     try {
       HttpResponse<?> response = null;
+
       if (StreamResponse.class.equals(expectedValueType)) {
         response = this.httpClient.send(request, BodyHandlers.ofInputStream());
       }
       else {
         response = this.httpClient.send(request, BodyHandlers.ofString());
       }
+
       return getResponse(request, response, expectedValueType);
     }
     catch (IOException | InterruptedException e) {

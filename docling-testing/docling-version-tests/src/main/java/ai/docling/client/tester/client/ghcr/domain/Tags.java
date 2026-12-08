@@ -5,7 +5,9 @@ import java.util.List;
 
 import org.semver4j.Semver;
 
-public record Tags(String name, List<String> tags) implements ai.docling.client.tester.domain.Tags {
+public record Tags(
+    String name,
+    List<String> tags) implements ai.docling.client.tester.domain.Tags {
   /**
    * Gets tags that match the pattern {@code v<number>.<number>[optionally .<number>]}
    */

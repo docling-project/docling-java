@@ -63,6 +63,7 @@ public final class TaskOperations implements DoclingServeTaskApi {
     ValidationUtils.ensureNotNull(request, "request");
     StreamResponse response = this.httpOperations
         .executeGetWithStreamResponse(createRequestContext("/v1/result/%s".formatted(request.getTaskId()), StreamResponse.class));
+
     switch (response.getHeaders().getContentType().orElse("Unknown Content-Type")) {
       case HttpOperations.CONTENT_TYPE_JSON -> {
         try (var is = response.getBody()) {

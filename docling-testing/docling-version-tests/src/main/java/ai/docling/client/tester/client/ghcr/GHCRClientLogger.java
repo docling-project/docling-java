@@ -9,13 +9,14 @@ import jakarta.ws.rs.core.HttpHeaders;
 
 import org.jboss.resteasy.reactive.client.api.ClientLogger;
 
+import ai.docling.client.tester.config.Config;
+
 import io.quarkus.logging.Log;
+
 import io.vertx.core.MultiMap;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpClientResponse;
-
-import ai.docling.client.tester.config.Config;
 
 @ApplicationScoped
 public class GHCRClientLogger implements ClientLogger {
@@ -40,11 +41,9 @@ public class GHCRClientLogger implements ClientLogger {
               - status code: %s
               - headers: %s
               - body: %s
-              """,
-              response.statusCode(),
-              inOneLine(response.headers()),
-              maskToken(body));
-        } catch (Exception e) {
+              """, response.statusCode(), inOneLine(response.headers()), maskToken(body));
+        }
+        catch (Exception e) {
           Log.warn("Failed to log response", e);
         }
       });
@@ -61,11 +60,7 @@ public class GHCRClientLogger implements ClientLogger {
             - url: %s
             - headers: %s
             - body: %s
-            """,
-            request.getMethod(),
-            request.absoluteURI(),
-            inOneLine(request.headers()),
-            bodyToString(body));
+            """, request.getMethod(), request.absoluteURI(), inOneLine(request.headers()), bodyToString(body));
       }
       catch (Exception e) {
         Log.warn("Failed to log request", e);
@@ -88,10 +83,10 @@ public class GHCRClientLogger implements ClientLogger {
       // Try to parse as JSON and mask token field
       if (bodyString.trim().startsWith("{") || bodyString.trim().startsWith("[")) {
         return bodyString.replaceAll(
-            "(\"token\"\\s*:\\s*\")([^\"]+)(\")",
-            "$1***MASKED***$3"
+            "(\"token\"\\s*:\\s*\")([^\"]+)(\")", "$1***MASKED***$3"
         );
       }
+
       return bodyString;
     }
     catch (Exception e) {
@@ -107,8 +102,10 @@ public class GHCRClientLogger implements ClientLogger {
           String headerValue = header.getValue();
 
           headerValue = switch (headerKey) {
-            case HttpHeaders.AUTHORIZATION, HttpHeaders.SET_COOKIE -> maskValue(headerValue);
-            default -> headerValue;
+            case HttpHeaders.AUTHORIZATION, HttpHeaders.SET_COOKIE ->
+                maskValue(headerValue);
+            default ->
+                headerValue;
           };
 
           return String.format("[%s: %s]", headerKey, headerValue);
@@ -122,9 +119,7 @@ public class GHCRClientLogger implements ClientLogger {
         return value;
       }
 
-      return value.substring(0, 2)
-          + "..."
-          + value.substring(value.length() - 2);
+      return value.substring(0, 2) + "..." + value.substring(value.length() - 2);
     }
     catch (Exception e) {
       return "Failed to mask the API key.";

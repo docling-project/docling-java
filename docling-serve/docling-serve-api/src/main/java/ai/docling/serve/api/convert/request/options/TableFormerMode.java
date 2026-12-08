@@ -7,7 +7,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public enum TableFormerMode {
 
-  @JsonProperty("accurate") ACCURATE,
-  @JsonProperty("fast") FAST
+  @JsonProperty("accurate")
+  ACCURATE,
+  @JsonProperty("fast")
+  FAST
 
 }

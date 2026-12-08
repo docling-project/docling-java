@@ -182,6 +182,7 @@ class DoclingDocumentExportTests {
       if (in == null) {
         throw new IllegalArgumentException("Missing test resource: " + name);
       }
+
       return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
     catch (IOException e) {

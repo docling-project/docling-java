@@ -5,10 +5,10 @@ import java.nio.file.Path;
 
 import org.kohsuke.github.GitHubBuilder;
 
-import io.quarkus.logging.Log;
-
 import ai.docling.client.tester.config.Config;
 import ai.docling.client.tester.domain.TagsTestResults;
+
+import io.quarkus.logging.Log;
 
 public class GithubIssueResultsHandler implements ResultsHandler {
   private final Config config;
@@ -51,7 +51,7 @@ public class GithubIssueResultsHandler implements ResultsHandler {
     var repo = github.getRepository(this.config.github().issueCreation().repoPath());
     var body = """
         At least one failure against a Docling Serve version was detected.
-        
+
         %s
         """.formatted(markdown);
 

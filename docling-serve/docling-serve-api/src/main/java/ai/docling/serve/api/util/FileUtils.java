@@ -15,7 +15,8 @@ import ai.docling.serve.api.convert.request.source.FileSource;
  * and encoding file contents to Base64.
  */
 public final class FileUtils {
-  private FileUtils() {}
+  private FileUtils() {
+  }
 
   /**
    * Reads the contents of the specified file and returns them as a byte array.
@@ -86,16 +87,16 @@ public final class FileUtils {
     return Arrays.stream(files)
         .filter(Objects::nonNull)
         .map(file -> {
-              try {
-                return FileSource.builder()
-                    .filename(file.getFileName().toString())
-                    .base64String(convertToBase64(file))
-                    .build();
-              }
-              catch (IOException e) {
-                throw new RuntimeException(e);
-              }
-            }
+          try {
+            return FileSource.builder()
+                .filename(file.getFileName().toString())
+                .base64String(convertToBase64(file))
+                .build();
+          }
+          catch (IOException e) {
+            throw new RuntimeException(e);
+          }
+        }
         );
   }
 }

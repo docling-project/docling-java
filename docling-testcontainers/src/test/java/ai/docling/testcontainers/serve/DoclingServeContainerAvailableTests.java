@@ -20,18 +20,18 @@ class DoclingServeContainerAvailableTests {
 
   @Container
   private final DoclingServeContainer doclingContainer = new DoclingServeContainer(
-    DoclingServeContainerConfig.builder()
-        .image(DoclingServeContainerConfig.DOCLING_IMAGE)
-        .enableUi(true)
-        .build()
+      DoclingServeContainerConfig.builder()
+          .image(DoclingServeContainerConfig.DOCLING_IMAGE)
+          .enableUi(true)
+          .build()
   );
 
   @Container
   private final DoclingServeContainer noUiDoclingContainer = new DoclingServeContainer(
-    DoclingServeContainerConfig.builder()
-        .image(DoclingServeContainerConfig.DOCLING_IMAGE)
-        .enableUi(false)
-        .build()
+      DoclingServeContainerConfig.builder()
+          .image(DoclingServeContainerConfig.DOCLING_IMAGE)
+          .enableUi(false)
+          .build()
   );
 
   @Container

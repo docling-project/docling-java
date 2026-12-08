@@ -75,6 +75,7 @@ class ProcessedDocumentResponseTests {
     else if (response instanceof ChunkDocumentResponse) {
       return "chunk";
     }
+
     throw new IllegalArgumentException("Unknown response type: " + response.getClass());
   }
 }

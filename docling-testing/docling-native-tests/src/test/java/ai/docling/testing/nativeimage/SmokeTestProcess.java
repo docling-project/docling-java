@@ -17,6 +17,7 @@ final class SmokeTestProcess {
   static void run(Path outputFile, String mainClass, String... args) throws Exception {
     var command = new ArrayList<String>();
     String nativeExecutable = System.getProperty("nativeTestExecutable");
+
     if (nativeExecutable == null) {
       command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
       command.add("-cp");
@@ -28,6 +29,7 @@ final class SmokeTestProcess {
       // Preserve strict diagnostics when launching the binary outside nativeClientRun.
       command.add("-XX:MissingRegistrationReportingMode=Exit");
     }
+
     command.addAll(List.of(args));
 
     // Redirect output to a file so a full output pipe cannot block the subprocess.
@@ -36,6 +38,7 @@ final class SmokeTestProcess {
         .redirectOutput(outputFile.toFile())
         .start();
     boolean finished;
+
     try {
       finished = process.waitFor(30, TimeUnit.SECONDS);
     }
@@ -45,6 +48,7 @@ final class SmokeTestProcess {
         process.waitFor(5, TimeUnit.SECONDS);
       }
     }
+
     String output = Files.readString(outputFile);
     System.out.print(output);
     assertTrue(finished, "Smoke process timed out:\n" + output);

@@ -315,7 +315,7 @@ public class DoclingDocument {
        */
       @JsonProperty("kind")
       public Builder kind(String kind) {
-        if (kind != null && !"track".equals(kind)) {
+        if ((kind != null) && !"track".equals(kind)) {
           throw new IllegalArgumentException("TrackSource.kind must be \"track\" but was: " + kind);
         }
 
@@ -429,7 +429,7 @@ public class DoclingDocument {
      * invariant as the Python {@code UniqueList} source model.
      */
     public List<String> getValues() {
-      return values == null ? List.of() : List.copyOf(new java.util.LinkedHashSet<>(values));
+      return (values == null) ? List.of() : List.copyOf(new java.util.LinkedHashSet<>(values));
     }
 
     public static class Builder {
@@ -456,7 +456,7 @@ public class DoclingDocument {
      * invariant as the Python {@code UniqueList} source model.
      */
     public List<String> getValues() {
-      return values == null ? List.of() : List.copyOf(new java.util.LinkedHashSet<>(values));
+      return (values == null) ? List.of() : List.copyOf(new java.util.LinkedHashSet<>(values));
     }
 
     public static class Builder {

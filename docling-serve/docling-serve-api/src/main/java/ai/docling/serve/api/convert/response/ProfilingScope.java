@@ -11,6 +11,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * </ul>
  */
 public enum ProfilingScope {
-  @JsonProperty("page") PAGE,
-  @JsonProperty("document") DOCUMENT;
+  @JsonProperty("page")
+  PAGE,
+  @JsonProperty("document")
+  DOCUMENT;
 }

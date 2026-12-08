@@ -1,5 +1,8 @@
 package ai.docling.client.tester;
 
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -8,8 +11,6 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-
-import io.quarkus.logging.Log;
 
 import ai.docling.client.tester.client.RegistryClient;
 import ai.docling.client.tester.client.RegistryClientFactory;
@@ -21,75 +22,64 @@ import ai.docling.client.tester.service.TagsTester;
 import ai.docling.client.tester.service.results.ResultsHandlers;
 import ai.docling.testcontainers.serve.config.DoclingServeContainerConfig;
 
-import picocli.CommandLine.Command;
-import picocli.CommandLine.Option;
+import io.quarkus.logging.Log;
 
 @Command(name = "docling-serve-version-tests", mixinStandardHelpOptions = true)
 public class VersionTestsCommand implements Runnable {
-  @Option(
-      names = { "-p", "--parallelism" },
-      required = true,
-      defaultValue = "1",
-      description = "The number of versions to verify in parallel."
-  )
+  @Option(names = {
+      "-p",
+      "--parallelism"
+  }, required = true, defaultValue = "1", description = "The number of versions to verify in parallel.")
   int parallelism = 1;
 
-  @Option(
-      names = { "-i", "--image" },
-      required = true,
-      description = "The docling-serve image to fetch",
-      defaultValue = DoclingServeContainerConfig.DOCLING_ORG + "/" + DoclingServeContainerConfig.DOCLING_IMAGE_NAME
-  )
+  @Option(names = {
+      "-i",
+      "--image"
+  }, required = true, description = "The docling-serve image to fetch", defaultValue = DoclingServeContainerConfig.DOCLING_ORG + "/" + DoclingServeContainerConfig.DOCLING_IMAGE_NAME)
   String image;
 
-  @Option(
-      names = { "-r", "--registry" },
-      description = "The registry to use",
-      defaultValue = "ghcr.io",
-      required = true
-  )
+  @Option(names = {
+      "-r",
+      "--registry"
+  }, description = "The registry to use", defaultValue = "ghcr.io", required = true)
   String registry;
 
-  @Option(
-      names = {"-o", "--output"},
-      description = {
-          "Output directory",
-          "Default: A directory called 'results' in the current directory.",
-          "Will be created if it doesn't exist."
-      },
-      defaultValue = "results",
-      required = true)
+  @Option(names = {
+      "-o",
+      "--output"
+  }, description = {
+      "Output directory",
+      "Default: A directory called 'results' in the current directory.",
+      "Will be created if it doesn't exist."
+  }, defaultValue = "results", required = true)
   Path outputDirectory;
 
-  @Option(
-      names = { "-t", "--tags" },
-      description = {
-          "The tags to test.",
-          "If not specified, all versions from <registry>/<image> will be fetched and tested."
-      }
-  )
+  @Option(names = {
+      "-t",
+      "--tags"
+  }, description = {
+      "The tags to test.",
+      "If not specified, all versions from <registry>/<image> will be fetched and tested."
+  })
   List<String> tagsToTest;
 
-  @Option(
-      names = { "-e", "--exclude-tags-regex"},
-      description = "A regex to exclude tags. Tags matching this regex will be excluded.",
-      defaultValue = "(?!)" // This pattern never matches anything
+  @Option(names = {
+      "-e",
+      "--exclude-tags-regex"
+  }, description = "A regex to exclude tags. Tags matching this regex will be excluded.", defaultValue = "(?!)" // This pattern never matches anything
   )
   Pattern excludeTagsRegex;
 
-  @Option(
-      names = { "-g", "--create-github-issue"},
-      description = "Create a GitHub issue if any of the tests fail.",
-      negatable = true
-  )
+  @Option(names = {
+      "-g",
+      "--create-github-issue"
+  }, description = "Create a GitHub issue if any of the tests fail.", negatable = true)
   boolean createGithubIssue;
 
-  @Option(
-      names = { "-c", "--cleanup-container-images"},
-      description = "Cleanup the container images after the tests are complete.",
-      negatable = true,
-      defaultValue = "false"
-  )
+  @Option(names = {
+      "-c",
+      "--cleanup-container-images"
+  }, description = "Cleanup the container images after the tests are complete.", negatable = true, defaultValue = "false")
   boolean cleanupContainerImages;
 
   private final RegistryClientFactory clientFactory;
@@ -127,6 +117,7 @@ public class VersionTestsCommand implements Runnable {
 
     if (!exists) {
       Log.debugf("Creating output directory: %s", runResultsDir.toAbsolutePath());
+
       try {
         Files.createDirectories(runResultsDir);
       }

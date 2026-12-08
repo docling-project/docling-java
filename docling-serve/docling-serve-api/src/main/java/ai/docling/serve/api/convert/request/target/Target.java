@@ -17,11 +17,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
  * docling-serve operator's object storage.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    include = JsonTypeInfo.As.PROPERTY,
-    property = "kind"
-)
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "kind")
 @JsonSubTypes({
     @Type(value = InBodyTarget.class, name = "inbody"),
     @Type(value = PresignedUrlTarget.class, name = "presigned_url"),
@@ -33,10 +29,15 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 @lombok.ToString
 public abstract sealed class Target permits InBodyTarget, PresignedUrlTarget, PutTarget, S3Target, ZipTarget {
   enum Kind {
-    @JsonProperty("inbody") INBODY,
-    @JsonProperty("presigned_url") PRESIGNED_URL,
-    @JsonProperty("put") PUT,
-    @JsonProperty("zip") ZIP,
-    @JsonProperty("s3") S3
+    @JsonProperty("inbody")
+    INBODY,
+    @JsonProperty("presigned_url")
+    PRESIGNED_URL,
+    @JsonProperty("put")
+    PUT,
+    @JsonProperty("zip")
+    ZIP,
+    @JsonProperty("s3")
+    S3
   }
 }

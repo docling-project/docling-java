@@ -7,11 +7,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public enum ProcessingPipeline {
 
-    @JsonProperty("asr")
-    ASR,
-    @JsonProperty("standard")
-    STANDARD,
-    @JsonProperty("vlm")
-    VLM
+  @JsonProperty("asr")
+  ASR,
+  @JsonProperty("standard")
+  STANDARD,
+  @JsonProperty("vlm")
+  VLM
 
 }

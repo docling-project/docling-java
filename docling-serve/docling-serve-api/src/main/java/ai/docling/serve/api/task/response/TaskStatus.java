@@ -14,8 +14,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * </ul>
  */
 public enum TaskStatus {
-  @JsonProperty("pending") PENDING,
-  @JsonProperty("started") STARTED,
-  @JsonProperty("success") SUCCESS,
-  @JsonProperty("failure") FAILURE;
+  @JsonProperty("pending")
+  PENDING,
+  @JsonProperty("started")
+  STARTED,
+  @JsonProperty("success")
+  SUCCESS,
+  @JsonProperty("failure")
+  FAILURE;
 }

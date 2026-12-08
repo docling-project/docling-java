@@ -22,17 +22,17 @@ import jakarta.enterprise.inject.spi.CDI;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import io.quarkus.test.junit.QuarkusTest;
-import io.quarkus.test.junit.QuarkusTestProfile;
-import io.quarkus.test.junit.TestProfile;
-import io.quarkus.test.junit.mockito.InjectSpy;
-
 import ai.docling.client.tester.config.Config;
 import ai.docling.client.tester.domain.TagTestResult;
 import ai.docling.client.tester.domain.TagTestResult.Result;
 import ai.docling.client.tester.domain.TagsTestRequest;
 import ai.docling.client.tester.domain.TagsTestResults;
 import ai.docling.client.tester.service.results.GithubIssueResultsHandlerTests.MockedTestProfile;
+
+import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.QuarkusTestProfile;
+import io.quarkus.test.junit.TestProfile;
+import io.quarkus.test.junit.mockito.InjectSpy;
 
 @QuarkusTest
 @TestProfile(MockedTestProfile.class)
@@ -64,12 +64,12 @@ class GithubIssueResultsHandlerTests extends BaseFileResultsHandlerTests {
   @Test
   void handlesResultsWithoutFailures() throws IOException {
     var allResultsSuccessful = TagsTestResults.from(
-            TagsTestRequest.builder()
-                .registry("quay.io")
-                .image("docling-project/docling-serve")
-                .executor(Executors.newSingleThreadExecutor())
-                .build()
-        )
+        TagsTestRequest.builder()
+            .registry("quay.io")
+            .image("docling-project/docling-serve")
+            .executor(Executors.newSingleThreadExecutor())
+            .build()
+    )
         .addResult(
             TagTestResult.builder()
                 .tag("latest")

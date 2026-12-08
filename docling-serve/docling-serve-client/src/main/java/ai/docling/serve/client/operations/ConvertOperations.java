@@ -70,7 +70,7 @@ public final class ConvertOperations extends AsyncOperations implements DoclingS
 
     boolean hasMultipleSources = !Utils.isNullOrEmpty(request.getSources()) ?
         request.getSources().size() > 1 : Boolean.FALSE;
-    boolean isRemoteTarget = request.getTarget() instanceof S3Target || request.getTarget() instanceof PutTarget || request.getTarget() instanceof PresignedUrlTarget;
+    boolean isRemoteTarget = (request.getTarget() instanceof S3Target) || (request.getTarget() instanceof PutTarget) || (request.getTarget() instanceof PresignedUrlTarget);
     boolean isZipTarget = request.getTarget() instanceof ZipTarget;
 
     if ((hasMultipleSources && !isRemoteTarget) || isZipTarget) {

@@ -7,8 +7,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public enum ImageRefMode {
 
-  @JsonProperty("embedded") EMBEDDED,
-  @JsonProperty("placeholder") PLACEHOLDER,
-  @JsonProperty("referenced") REFERENCED
+  @JsonProperty("embedded")
+  EMBEDDED,
+  @JsonProperty("placeholder")
+  PLACEHOLDER,
+  @JsonProperty("referenced")
+  REFERENCED
 
 }

@@ -10,11 +10,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
  * Abstract options for configuring a document chunker.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    include = JsonTypeInfo.As.PROPERTY,
-    property = "chunker"
-)
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "chunker")
 @JsonSubTypes({
     @Type(value = HierarchicalChunkerOptions.class, name = "hierarchical"),
     @Type(value = HybridChunkerOptions.class, name = "hybrid")
@@ -24,8 +20,10 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 public abstract sealed class ChunkerOptions permits HierarchicalChunkerOptions, HybridChunkerOptions {
 
   enum Chunker {
-    @JsonProperty("hierarchical") HIERARCHICAL,
-    @JsonProperty("hybrid") HYBRID
+    @JsonProperty("hierarchical")
+    HIERARCHICAL,
+    @JsonProperty("hybrid")
+    HYBRID
   }
 
 }

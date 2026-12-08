@@ -17,7 +17,7 @@ public final class ClientSmokeTest {
   }
 
   public static void main(String[] args) throws Exception {
-    if (args.length != 2 || !(args[0].equals("2") || args[0].equals("3"))) {
+    if ((args.length != 2) || !(args[0].equals("2") || args[0].equals("3"))) {
       throw new IllegalArgumentException("Expected Jackson version (2 or 3) and server URL");
     }
 

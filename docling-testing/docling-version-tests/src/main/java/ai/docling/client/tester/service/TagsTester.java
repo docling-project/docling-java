@@ -43,10 +43,8 @@ public class TagsTester {
     var resultsBuilder = TagsTestResults.from(request);
 
     WorkParallelizer.transformInParallelAndWait(
-            request.executor(),
-            request.tags(),
-            tag -> testTag(request, tag)
-        )
+        request.executor(), request.tags(), tag -> testTag(request, tag)
+    )
         .forEach(resultsBuilder::addResult);
 
     return resultsBuilder.build();
@@ -100,23 +98,23 @@ public class TagsTester {
         .build();
 
     checkDoclingHealthy(doclingClient);
-    
+
     // Convert with multiple output formats
     testConvertWithMultipleFormats(doclingClient);
-    
+
     // Convert with JSON format and validate DoclingDocument
     testConvertWithJsonFormat(doclingClient);
-    
+
     // Convert with different document options
     testConvertWithDifferentOptions(doclingClient);
-    
+
     // Clear converters
     testClearConverters(doclingClient);
-    
+
     // Clear results
     testClearResults(doclingClient);
   }
-  
+
   private void testConvertWithMultipleFormats(DoclingServeApi doclingClient) {
     var options = ConvertDocumentOptions.builder()
         .abortOnError(true)
@@ -131,7 +129,7 @@ public class TagsTester {
 
     checkDoclingResponse(doclingClient.convertSource(request));
   }
-  
+
   private void testConvertWithJsonFormat(DoclingServeApi doclingClient) {
     var options = ConvertDocumentOptions.builder()
         .toFormat(OutputFormat.JSON)
@@ -143,35 +141,35 @@ public class TagsTester {
         .build();
 
     var response = doclingClient.convertSource(request);
-    
+
     assertThat(response)
         .as("Response should not be null")
         .isNotNull();
-    
+
     assertThat(response.getResponseType())
         .as("Response type should be IN_BODY")
         .isEqualTo(ResponseType.IN_BODY);
-    
-    var inBodyResponse = (InBodyConvertDocumentResponse)response;
-    
+
+    var inBodyResponse = (InBodyConvertDocumentResponse) response;
+
     assertThat(inBodyResponse.getStatus())
         .as("Response status should not be empty")
         .isNotEmpty();
-    
+
     assertThat(inBodyResponse.getDocument())
         .as("Response should have a document")
         .isNotNull();
-    
+
     var doclingDocument = inBodyResponse.getDocument().getJsonContent();
     assertThat(doclingDocument)
         .as("Document should have JSON content")
         .isNotNull();
-    
+
     assertThat(doclingDocument.getName())
         .as("Document name should not be empty")
         .isNotEmpty();
   }
-  
+
   private void testConvertWithDifferentOptions(DoclingServeApi doclingClient) {
     var options = ConvertDocumentOptions.builder()
         .doOcr(true)
@@ -186,56 +184,56 @@ public class TagsTester {
         .build();
 
     var response = doclingClient.convertSource(request);
-    
+
     assertThat(response)
         .as("Response should not be null")
         .isNotNull();
-    
+
     assertThat(response.getResponseType())
         .as("Response type should be IN_BODY")
         .isEqualTo(ResponseType.IN_BODY);
-    
-    var inBodyResponse = (InBodyConvertDocumentResponse)response;
-    
+
+    var inBodyResponse = (InBodyConvertDocumentResponse) response;
+
     assertThat(inBodyResponse.getStatus())
         .as("Response status should not be empty")
         .isNotEmpty();
-    
+
     assertThat(inBodyResponse.getDocument())
         .as("Response should have a document")
         .isNotNull();
   }
-  
+
   private void testClearConverters(DoclingServeApi doclingClient) {
     var request = ClearConvertersRequest.builder().build();
     var response = doclingClient.clearConverters(request);
-    
+
     assertThat(response)
         .as("Clear converters response should not be null")
         .isNotNull();
-    
+
     assertThat(response.getStatus())
         .as("Clear converters status should be 'ok'")
         .isEqualTo("ok");
   }
-  
+
   private void testClearResults(DoclingServeApi doclingClient) {
     var request = ClearResultsRequest.builder().build();
     var response = doclingClient.clearResults(request);
-    
+
     assertThat(response)
         .as("Clear results response should not be null")
         .isNotNull();
-    
+
     assertThat(response.getStatus())
         .as("Clear results status should be 'ok'")
         .isEqualTo("ok");
   }
 
   private void checkDoclingResponse(ConvertDocumentResponse response) {
-    switch(response.getResponseType()) {
+    switch (response.getResponseType()) {
       case IN_BODY -> {
-        var inBodyResponse = (InBodyConvertDocumentResponse)response;
+        var inBodyResponse = (InBodyConvertDocumentResponse) response;
         Log.debugf("Response: %s", inBodyResponse);
 
         assertThat(inBodyResponse)
@@ -254,41 +252,31 @@ public class TagsTester {
             .as("Response should have a valid document")
             .isNotNull()
             .extracting(
-                DocumentResponse::getFilename,
-                DocumentResponse::getMarkdownContent,
-                DocumentResponse::getTextContent,
-                DocumentResponse::getJsonContent
+                DocumentResponse::getFilename, DocumentResponse::getMarkdownContent, DocumentResponse::getTextContent, DocumentResponse::getJsonContent
             )
-            .satisfies(o ->
-                    assertThat(o)
-                        .as("Document should have a filename")
-                        .asString()
-                        .isNotEmpty(),
-                atIndex(0)
+            .satisfies(o -> assertThat(o)
+                .as("Document should have a filename")
+                .asString()
+                .isNotEmpty(), atIndex(0)
             )
-            .satisfies(o ->
-                    assertThat(o)
-                        .as("Document should have markdown content")
-                        .asString()
-                        .isNotEmpty(),
-                atIndex(1)
+            .satisfies(o -> assertThat(o)
+                .as("Document should have markdown content")
+                .asString()
+                .isNotEmpty(), atIndex(1)
             )
-            .satisfies(o ->
-                    assertThat(o)
-                        .as("Document should have text content")
-                        .asString()
-                        .isNotEmpty(),
-                atIndex(2)
+            .satisfies(o -> assertThat(o)
+                .as("Document should have text content")
+                .asString()
+                .isNotEmpty(), atIndex(2)
             )
-            .satisfies(o ->
-                    assertThat(o)
-                        .as("Document should have JSON content")
-                        .asInstanceOf(InstanceOfAssertFactories.type(DoclingDocument.class))
-                        .isNotNull(),
-                atIndex(3)
+            .satisfies(o -> assertThat(o)
+                .as("Document should have JSON content")
+                .asInstanceOf(InstanceOfAssertFactories.type(DoclingDocument.class))
+                .isNotNull(), atIndex(3)
             );
       }
-      case PRE_SIGNED_URL, ZIP_ARCHIVE -> fail("Expected InBodyConvertDocumentResponse but got %s", response.getResponseType());
+      case PRE_SIGNED_URL, ZIP_ARCHIVE ->
+          fail("Expected InBodyConvertDocumentResponse but got %s", response.getResponseType());
     }
   }
 

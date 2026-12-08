@@ -1,12 +1,12 @@
 package ai.docling.client.tester.config;
 
+import picocli.CommandLine.ParseResult;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
 
 import ai.docling.client.tester.service.results.GithubIssueResultsHandler;
 import ai.docling.client.tester.service.results.MarkdownFileResultsHandler;
-
-import picocli.CommandLine.ParseResult;
 
 public class GithubResultsHandlerConfig {
   @Produces

@@ -1,0 +1,207 @@
+# AGENTS.md
+
+Guidance for coding agents (Claude Code, Codex, Copilot, and others) working in this repository. Human contributors should also read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Project overview
+
+`docling-java` is the Java API for [Docling](https://github.com/docling-project) and [Docling Serve](https://github.com/docling-project/docling-serve). It is published to Maven Central under the `ai.docling` group.
+
+- Multi-module Gradle build (Kotlin DSL). Convention plugins live in `buildSrc/`.
+- Java 17 is the baseline (`java.version=17` in `gradle.properties`). CI builds against 17, 21, 25 and 27.
+- The project version is read from `.github/project.yml` (`release.current-version`). Never set or bump a version in a build file.
+- All dependency versions live in the version catalog `gradle/libs.versions.toml`. Reference dependencies as `libs.*` and never hardcode a version in `build.gradle.kts`.
+
+## Repository layout
+
+Gradle project names do not always match directory paths. Always address a project by its Gradle name, e.g. `:docling-serve-client:test`.
+
+| Directory | Gradle project | Purpose |
+|---|---|---|
+| `docling-core` | `:docling-core` | Java model mirroring the [docling-core](https://github.com/docling-project/docling-core) Python library (`DoclingDocument` and friends). |
+| `docling-serve/docling-serve-api` | `:docling-serve-api` | Framework-agnostic API interfaces, request/response types and the client SPI. |
+| `docling-serve/docling-serve-client` | `:docling-serve-client` | Reference implementation using `java.net.http.HttpClient` with Jackson 2 or 3. |
+| `docling-testcontainers` | `:docling-testcontainers` | `DoclingServeContainer` for running Docling Serve in tests. |
+| `docling-bom` | `:docling-bom` | Maven BOM aligning all published modules. |
+| `docling-testing/docling-native-tests` | `:docling-native-tests` | GraalVM Native Image serialization and client smoke tests (not published). |
+| `docling-testing/docling-version-tests` | `:docling-version-tests` | Quarkus/Picocli CLI that checks compatibility across Docling Serve image versions (not published). **Only included when Gradle runs on JDK 21+.** |
+| `docs` | `:docs` | MkDocs Material documentation site. |
+| `test-report-aggregation` | `:test-report-aggregation` | Aggregated JaCoCo and JUnit reports. |
+| `buildSrc` | `:buildSrc` | Convention plugins and custom Spotless steps (has its own tests). |
+
+## Build and test commands
+
+Always pass `--no-daemon`.
+
+```bash
+# Full build (compile, test, Javadoc, Spotless)
+./gradlew --no-daemon build
+
+# Build or test one module (preferred while developing)
+./gradlew --no-daemon :docling-serve-client:build
+./gradlew --no-daemon :docling-serve-client:test
+
+# Run a single test class or method
+./gradlew --no-daemon :docling-serve-client:test --tests "ai.docling.serve.client.DoclingServeJackson3ClientTests"
+./gradlew --no-daemon :docling-core:test --tests "ai.docling.core.DoclingDocumentTests.shouldBuildEmptyDocument"
+
+# Build against a different Java version (toolchains are downloaded automatically)
+./gradlew --no-daemon -Pjava.version=21 :docling-serve-client:build
+
+# Formatting
+./gradlew --no-daemon spotlessCheck
+./gradlew --no-daemon spotlessApply
+
+# Tests for the build logic (not run by `build`)
+./gradlew --no-daemon :buildSrc:test
+
+# Docs site and aggregated reports
+./gradlew --no-daemon :docs:build
+./gradlew --no-daemon :test-report-aggregation:check
+
+# Native Image smoke tests (requires GraalVM via GRAALVM_HOME or JAVA_HOME; Jackson version 2 or 3)
+./gradlew --no-daemon -Pjava.version=25 -PnativeTestJacksonVersion=3 \
+  :docling-native-tests:test :docling-native-tests:nativeRun :docling-native-tests:nativeClientTest
+```
+
+Tests in `docling-serve-client`, `docling-testcontainers` and `docling-version-tests` start a real Docling Serve container through Testcontainers and need a container runtime (Docker or Podman). The image is large; the first pull can be slow. `docling-core` and `docling-serve-api` tests need no container runtime.
+
+## Architecture
+
+### SPI for client discovery
+
+`DoclingServeApi.builder()` returns a `DoclingServeApiBuilder` that collects an immutable `DoclingServeApiConfig`. `build()` uses `java.util.ServiceLoader` to discover a `DoclingServeApiProvider` and calls `create(config)`.
+
+- Exactly one provider must be on the classpath. Zero or more than one throws `IllegalStateException`.
+- If no provider is found, deprecated `DoclingServeApiBuilderFactory` implementations are adapted as a fallback.
+- Providers declare options they cannot honor through `unsupportedOptions()`.
+- **Adding a client option:** add it to `DoclingServeApiConfig` (a constant in `ALL_OPTIONS`, an accessor and a builder setter). `DoclingServeApiConfigTests` guards this. Never add options to the deprecated `DoclingApiBuilder`.
+- Every `DoclingServeApi` implements the abstract `config()`, which must report the effective value of every option. `DoclingServeApi.toBuilder()` is deprecated in favor of `config().toBuilder()`.
+- `docling-serve-client` registers `DoclingServeClientProvider`.
+
+`DoclingServeApi` extends `DoclingServeHealthApi`, `DoclingServeConvertApi`, `DoclingServeChunkApi`, `DoclingServeClearApi` and `DoclingServeTaskApi`. In `docling-serve-client`, the abstract `DoclingServeClient` holds all HTTP logic and `DoclingServeJackson2Client` / `DoclingServeJackson3Client` supply the JSON mapping.
+
+### Dual Jackson support
+
+Jackson 2 (`com.fasterxml.jackson`) and Jackson 3 (`tools.jackson`) are both supported through parallel implementations.
+
+- Jackson is `compileOnly` in production code. It must never become a transitive `api` dependency; consumers bring their own.
+- Annotate models with `com.fasterxml.jackson.annotation.*` (`@JsonProperty`, `@JsonInclude`, `@JsonSetter`, ...), which work with both versions.
+- Use `tools.jackson.*` only for Jackson 3-specific wiring, such as `@tools.jackson.databind.annotation.JsonDeserialize`.
+
+### Java modules (JPMS)
+
+Every published module has a `module-info.java`. When you add a package to a library module, export it there. Jackson and Lombok are `requires static`.
+
+### Native Image metadata
+
+`docling-core` and `docling-serve-api` apply `docling-native-image`, which generates GraalVM reachability metadata into `META-INF/native-image/ai.docling/<project>` at build time. `docling-native-tests` verifies it with `--exact-reachability-metadata`. New model types are picked up automatically; packages that must be skipped go in the module's `nativeImageMetadata { excludedPackages }` block.
+
+## Convention plugins (`buildSrc/src/main/kotlin`)
+
+| Plugin | What it does |
+|---|---|
+| `docling-shared` | Sets group and version from `.github/project.yml`. |
+| `docling-java-shared` | `java-library`, JaCoCo, Spotless, JUnit Jupiter + AssertJ, JSpecify as `api`, parallel test forks, verbose test logging, Javadoc and sources jars. |
+| `docling-lombok` | Applies `io.freefair.lombok`; temporarily renames `module-info.java` during `delombok`. |
+| `docling-native-image` | Generates Native Image reachability metadata (see above). |
+| `docling-release` | `maven-publish` setup for Maven Central (released with JReleaser, `jreleaser.yml`). |
+| `docling-sbom` | CycloneDX SBOM per module. |
+
+Custom Spotless steps live in `buildSrc/src/main/kotlin/ai/docling/gradle/spotless/` (`BlankLinesAroundBlockStatements`, `CompoundExpressionParentheses`), with tests in `buildSrc/src/test/kotlin`.
+
+## Code conventions
+
+### Formatting (enforced by Spotless)
+
+- Spotless uses `ratchetFrom("origin/main")`, so only files changed relative to `origin/main` are checked. Run `spotlessApply` before committing; CI fails on violations.
+- Eclipse formatter config: `.spotless/eclipse-java-formatter.xml`. Indent with 2 spaces (4 for continuation), max line length 180 (`.editorconfig`).
+- Import order (`.spotless/import-order.txt`): static imports, then `java`, `javax`, `jakarta`, `org`, `com`, `ai`, then everything else, each group separated by a blank line. Unused imports are removed.
+- Statements with a braced body (`if`, `for`, `while`, `do`, `try`, `switch`, `synchronized`, nested blocks) are separated from surrounding statements by a blank line, except at the start or end of the enclosing block.
+- Comparisons and `instanceof` checks used as operands of `&&`/`||`, or as ternary conditions, are wrapped in parentheses. A ternary whose condition combines predicates with `&&`/`||` gets the whole condition wrapped:
+
+  ```java
+  if ((index >= 0) && (index < size)) { ... }
+  var value = ((item != null) && enabled) ? item : fallback;
+  var other = enabled ? item : fallback;  // simple condition stays as written
+  ```
+
+- Formatting inside Javadoc comments (such as HTML list indentation) is preserved; block and line comments are not reformatted either.
+- LF line endings, no trailing whitespace, final newline in every file.
+
+### Model types and Lombok
+
+`docling-core` and `docling-serve-api` use Lombok. The standard immutable value type is:
+
+```java
+@lombok.Builder(toBuilder = true)
+@lombok.Getter
+@lombok.ToString
+@lombok.extern.jackson.Jacksonized
+public class MyType {
+  @Nullable
+  private String optionalField;
+
+  @lombok.Singular
+  private List<String> items;
+}
+```
+
+Use `@lombok.Singular` on collection fields. Each Lombok module has a `src/lombok.config`; do not remove it.
+
+### Nullability
+
+Use JSpecify. Everything is non-null by default; annotate with `org.jspecify.annotations.Nullable` where `null` is allowed.
+
+### Javadoc
+
+All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html` but does not fail on Javadoc errors (`isFailOnError = false`); treat warnings as errors anyway.
+
+### Dependencies
+
+- Add versions only to `gradle/libs.versions.toml`.
+- When adding a new published module, add it to `docling-bom/build.gradle.kts`.
+- Check for security advisories before introducing a new library.
+
+## Testing conventions
+
+- JUnit Jupiter and AssertJ only. Do not add other test or assertion libraries. Prefer fluent, chained AssertJ assertions.
+- WireMock mocks HTTP in `docling-serve-client` tests; Testcontainers (`DoclingServeContainer`) runs a real Docling Serve.
+- Name test classes `*Tests.java` (e.g. `DoclingServeJackson3ClientTests`). The `*Test` suffix is used only by the native smoke-test entry points in `docling-native-tests`.
+- Tests must pass on every Java version in the CI matrix. If a test you didn't touch fails, assume your change broke it.
+
+## Documentation
+
+- The documentation site is MkDocs Material in `docs/src/doc/docs/` (`index.md`, `getting-started.md`, `core.md`, `docling-serve/*.md`, `testcontainers.md`, `testing.md`, `whats-new.md`). `{{ gradle.project_version }}` and similar variables are substituted by the `:docs` build.
+- When you change public behavior or add API, update the relevant page and add an entry under the current version in `docs/src/doc/docs/whats-new.md`.
+- Keep `README.md`, `CONTRIBUTING.md` and this file accurate when you change build commands, modules or conventions. `CLAUDE.md` only imports this file. `.github/copilot-instructions.md` points here and repeats a short review checklist, so keep that checklist consistent with this file.
+
+## Commits and pull requests
+
+- Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for **every** commit message and PR title. `.github/semantic.yml` checks both.
+  - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore`, `revert`.
+  - Scopes (optional, only these): `api`, `client`, `testcontainers`, `deps`, `core`, `build`. Any other scope, such as `serve-client`, fails the check; omit the scope instead.
+  - Examples: `feat(client): add retry support`, `fix(core): handle empty text in DoclingDocument`, `build: enforce blank lines around block statements`, `chore(deps): bump jackson to 2.18.3`.
+- Never put issue-closing keywords (`fix`/`fixes`/`close`/`closes`/`resolve`/`resolves`, any tense) in a commit subject or PR title, apart from the `fix:` type prefix. Put issue references (`Fixes #123`) at the end of the commit body or in the PR body.
+- Every commit needs a DCO sign-off: `git commit -s`.
+- Keep commits focused on one issue. Squash fixup commits before merge (the project uses merge commits).
+- Branch from `main`. Contributions come through pull requests from forks.
+
+## CI (`.github/workflows`)
+
+| Workflow | Trigger | Purpose |
+|---|---|---|
+| `build.yml` | push/PR to `main` | Builds each module on Java 17/21/25/27, runs `:buildSrc:test`, native tests (Jackson 2 and 3) on PRs, and builds the docs. |
+| `spotless.yml` | PR to `main` | `spotlessCheck` on Java 25. |
+| `test-reporting.yml` | after `build.yml` | Publishes test and coverage reports. |
+| `docs.yml` | push to `main`, release | Publishes the docs site to GitHub Pages. |
+| `release.yml` | merged PR changing `.github/project.yml` | Releases to Maven Central with JReleaser. |
+| `version-tests.yml` | weekly / manual | Runs `docling-version-tests` against Docling Serve image tags. |
+| `dependabot-automerge.yml`, `dependency-submission.yml` | Dependabot / push | Dependency automation. |
+
+## Gotchas
+
+- **`delombok` and `module-info.java`:** the Lombok plugin cannot process `module-info.java`, so `docling-lombok` renames it to `module-info.java.bak` during `delombok` and restores it afterward. Do not remove this workaround. If a build is interrupted and a `.bak` file is left behind, restore it.
+- **`:docling-version-tests` is missing on JDK 17:** Quarkus needs Java 21+ at configuration time, so `settings.gradle.kts` includes the project only on JDK 21+. Run Gradle itself on JDK 21+ to build it.
+- **Configuration cache is on** (`org.gradle.configuration-cache=true`). Build logic must be configuration-cache compatible: use providers and lazy task configuration, and don't read project state at execution time.
+- **Container runtime:** Testcontainers tests fail without Docker or Podman. If the image pull times out, raise `TESTCONTAINERS_PULL_TIMEOUT` (CI uses 600 seconds).
+- **Unknown enum values:** upstream enums such as `FailureCategory` are extensible. The default mappers in `docling-serve-client` read unknown values as `UNKNOWN`; keep that behavior when adding enums mirrored from Docling Serve.

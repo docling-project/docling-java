@@ -33,7 +33,7 @@ The DCO text is also included verbatim in the [dco.txt](dco.txt) file in the roo
 This project uses GitHub issues to manage the issues. Open an issue directly in GitHub.
 
 If you believe you found a bug, please indicate a way to reproduce it, what you are seeing and what you would expect to see.
-Don't forget to indicate your Java version. We use Java 17 as the baseline for this project, but we test against all the latest LTS versions (17, 21, 25). 
+Don't forget to indicate your Java version. We use Java 17 as the baseline for this project, and we test against the current LTS versions (17, 21, 25) as well as the latest Java release (27).
 
 Run Gradle with JDK 21 or later to include the `docling-version-tests` module.
 
@@ -49,6 +49,8 @@ git config --global user.email your.email@example.com
 ```
 
 If you use different computers to contribute, please make sure the name is the same on all your computers.
+
+If you work with an AI coding agent, point it at [AGENTS.md](AGENTS.md), which describes the project layout, build commands and conventions for agents. The same rules apply to agent-written commits and pull requests.
 
 We may use this information to acknowledge your contributions in release announcements.
 

@@ -1046,6 +1046,50 @@ abstract class AbstractDoclingServeClientTests {
 
   @Nested
   class ConvertTests {
+    @Test
+    void convertSourceRetainsTracksInJsonContent() {
+      var source = URI.create("https://example.org/interview.mp3");
+      var request = ConvertDocumentRequest.builder()
+          .source(HttpSource.builder()
+              .url(source)
+              .build())
+          .options(ConvertDocumentOptions.builder()
+              .toFormat(OutputFormat.JSON)
+              .build())
+          .build();
+
+      getWiremockServer().stubFor(post(urlPathEqualTo("/v1/convert/source"))
+          .withRequestBody(matchingJsonPath("$.sources[0].url", equalTo(source.toString())))
+          .willReturn(okJson("""
+              {
+                "document": {
+                  "filename": "interview.mp3",
+                  "json_content": {
+                    "name": "interview",
+                    "body": {"self_ref": "#/body", "children": [{"$ref": "#/tracks/0"}]},
+                    "tracks": [{
+                      "self_ref": "#/tracks/0",
+                      "label": "track",
+                      "audio": {"mimetype": "audio/mpeg", "uri": "interview.mp3"}
+                    }]
+                  }
+                },
+                "status": "success"
+              }
+              """)));
+
+      var response = getDoclingClient(false, true)
+          .convertSource(request);
+
+      assertThat(response)
+          .asInstanceOf(InstanceOfAssertFactories.type(InBodyConvertDocumentResponse.class))
+          .extracting(result -> result.getDocument().getJsonContent().getTracks())
+          .asInstanceOf(InstanceOfAssertFactories.list(DoclingDocument.TrackItem.class))
+          .singleElement()
+          .extracting(DoclingDocument.TrackItem::getLabel, track -> track.getAudio().getUri())
+          .containsExactly(DocItemLabel.TRACK, "interview.mp3");
+    }
+
     static void assertConvertSingleHttpSourceWithDefaultTarget(ConvertDocumentResponse response) {
       assertThat(response).isNotNull();
       assertThat(response.getResponseType().equals(ResponseType.IN_BODY)).isTrue();

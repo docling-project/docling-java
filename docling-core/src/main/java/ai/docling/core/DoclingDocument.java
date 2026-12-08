@@ -64,6 +64,11 @@ public class DoclingDocument {
   @lombok.Singular
   private List<PictureItem> pictures;
 
+  @JsonProperty("tracks")
+  @JsonSetter(nulls = Nulls.AS_EMPTY)
+  @lombok.Singular
+  private List<TrackItem> tracks;
+
   @JsonProperty("tables")
   @JsonSetter(nulls = Nulls.AS_EMPTY)
   @lombok.Singular
@@ -729,7 +734,9 @@ public class DoclingDocument {
     @JsonProperty("field_hint")
     FIELD_HINT,
     @JsonProperty("marker")
-    MARKER
+    MARKER,
+    @JsonProperty("track")
+    TRACK
   }
 
   public enum Orientation {
@@ -802,7 +809,7 @@ public class DoclingDocument {
    * A document item that can have captions, references and footnotes, like {@code FloatingItem} in
    * Python docling-core.
    */
-  public sealed interface FloatingItem extends DocItem permits PictureItem, TableItem, KeyValueItem, FormItem, CodeItem {
+  public sealed interface FloatingItem extends DocItem permits PictureItem, TrackItem, TableItem, KeyValueItem, FormItem, CodeItem {
 
     /** {@code captions}: the references to the captions of the item. */
     List<RefItem> getCaptions();
@@ -1567,6 +1574,107 @@ public class DoclingDocument {
       return DoclingDocument.labelName(label, "picture");
     }
 
+    public static class Builder {
+    }
+  }
+
+  /** A time-aligned media transcript whose children are its cues. */
+  @JsonInclude(JsonInclude.Include.NON_EMPTY)
+  @lombok.extern.jackson.Jacksonized
+  @lombok.Builder(toBuilder = true)
+  @lombok.Getter
+  @lombok.ToString
+  public static final class TrackItem implements FloatingItem {
+    @JsonProperty("self_ref")
+    private String selfRef;
+
+    @JsonProperty("parent")
+    @Nullable
+    private RefItem parent;
+
+    @JsonProperty("children")
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular("child")
+    private List<RefItem> children;
+
+    @JsonProperty("content_layer")
+    private ContentLayer contentLayer;
+
+    @JsonProperty("meta")
+    @Nullable
+    private FloatingMeta meta;
+
+    @JsonProperty("label")
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.TRACK;
+
+    @JsonProperty("prov")
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular("prov")
+    private List<ProvenanceItem> prov;
+
+    @JsonProperty("captions")
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular
+    private List<RefItem> captions;
+
+    @JsonProperty("references")
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular
+    private List<RefItem> references;
+
+    @JsonProperty("footnotes")
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular
+    private List<RefItem> footnotes;
+
+    @JsonProperty("image")
+    @Nullable
+    private ImageRef image;
+
+    @JsonProperty("source")
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular("source")
+    private List<SourceType> source;
+
+    @JsonProperty("comments")
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
+    @lombok.Singular
+    private List<FineRef> comments;
+
+    @JsonProperty("audio")
+    @Nullable
+    private MediaRef audio;
+
+    @JsonProperty("video")
+    @Nullable
+    private MediaRef video;
+
+    @Override
+    @Deprecated
+    public String labelName() {
+      return DoclingDocument.labelName(label, "track");
+    }
+
+    /** Builds a track. */
+    public static class Builder {
+    }
+  }
+
+  /** A reference to an audio or video recording. */
+  @JsonInclude(JsonInclude.Include.NON_EMPTY)
+  @lombok.extern.jackson.Jacksonized
+  @lombok.Builder(toBuilder = true)
+  @lombok.Getter
+  @lombok.ToString
+  public static final class MediaRef {
+    @JsonProperty("mimetype")
+    private String mimetype;
+
+    @JsonProperty("uri")
+    private String uri;
+
+    /** Builds a media reference. */
     public static class Builder {
     }
   }

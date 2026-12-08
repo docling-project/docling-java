@@ -30,7 +30,7 @@ class DoclingDocumentExportTests {
 
   static Stream<String> goldenFiles() {
     return Stream
-        .of("2206.01062", "2408.09869v3_enriched", "activities", "barchart", "checkboxes", "constructed_doc", "cross_page_lists", "dummy_doc", "inline_and_formatting", "multi_captions_footnotes", "polymers", "rich_table", "table_footnotes_496");
+        .of("2206.01062", "2408.09869v3_enriched", "activities", "barchart", "checkboxes", "constructed_doc", "cross_page_lists", "dummy_doc", "inline_and_formatting", "multi_captions_footnotes", "polymers", "rich_table", "table_footnotes_496", "tracks");
   }
 
   @ParameterizedTest
@@ -52,6 +52,18 @@ class DoclingDocumentExportTests {
   void goldenFilesReadWithJackson3(String name) {
     DoclingDocument doc = JSON_MAPPER.readValue(resource(name + ".json"), DoclingDocument.class);
     assertThat(doc.toMarkdown()).isEqualTo(resource(name + ".md"));
+  }
+
+  @Test
+  void trackMediaReferencesSurviveJacksonRoundTrip() throws IOException {
+    var original = MAPPER.readValue(resource("tracks.json"), DoclingDocument.class);
+    var reloaded = JSON_MAPPER.readValue(MAPPER.writeValueAsString(original), DoclingDocument.class);
+
+    assertThat(reloaded.getTracks())
+        .extracting(DoclingDocument.TrackItem::getLabel)
+        .containsExactly(DoclingDocument.DocItemLabel.TRACK, DoclingDocument.DocItemLabel.TRACK);
+    assertThat(reloaded.getTracks().get(0).getVideo().getUri()).isEqualTo("interview.mp4");
+    assertThat(reloaded.getTracks().get(1).getAudio().getUri()).isEqualTo("closing.mp3");
   }
 
   @Test

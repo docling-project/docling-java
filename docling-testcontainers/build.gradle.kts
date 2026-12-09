@@ -13,6 +13,21 @@ extraJavaModuleInfo {
   automaticModule("org.rnorth.visible-assertions:visible-assertions", "org.rnorth.visibleassertions")
 }
 
+val generateDoclingImageVersion = tasks.register<ai.docling.gradle.testcontainers.GenerateDoclingImageVersion>("generateDoclingImageVersion") {
+  group = "build"
+  description = "Generates the package-private DoclingImageVersion constant from the doclingServeTag Gradle property."
+  doclingServeTag = providers.gradleProperty("doclingServeTag")
+  outputDirectory = layout.buildDirectory.dir("generated/sources/doclingImageVersion/java/main")
+}
+
+sourceSets.named("main") {
+  java.srcDir(generateDoclingImageVersion.flatMap { it.outputDirectory })
+}
+
+tasks.withType<Test>().configureEach {
+  systemProperty("docling.serve.tag", providers.gradleProperty("doclingServeTag").get())
+}
+
 dependencies {
   api(platform(libs.testcontainers.bom))
   api("org.testcontainers:testcontainers")

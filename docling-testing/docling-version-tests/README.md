@@ -62,7 +62,7 @@ This application leverages the following frameworks and libraries:
 
 #### 1. Command Initialization (`VersionTestsCommand`)
 
-The application starts via [Quarkus Picocli](https://quarkus.io/guides/picocli) integration. The [`VersionTestsCommand`](src/main/java/ai/docling/client/tester/VersionTestsCommand.java) class is annotated with `@Command` and implements `Runnable`. It defines CLI options:
+The application starts via [Quarkus Picocli](https://quarkus.io/guides/picocli) integration. The [`VersionTestsCommand`](src/main/java/ai/docling/client/tester/VersionTestsCommand.java) class is annotated with `@Command` and implements `Callable<Integer>`. It defines CLI options:
 
 - `-p, --parallelism`: Number of concurrent container tests (default: 1)
 - `-i, --image`: Docker image to test (default: `docling-project/docling-serve`)
@@ -70,8 +70,12 @@ The application starts via [Quarkus Picocli](https://quarkus.io/guides/picocli) 
 - `-o, --output`: Results output directory (default: `results/`)
 - `-t, --tags`: Explicit list of tags to test (fetches all if omitted)
 - `-e, --exclude-tags-regex`: Regex pattern to exclude tags
-- `-g, --create-github-issue`: Create GitHub issue on test failure
+- `-g, --create-github-issue`: Create GitHub issue on test failure (and a deduplicated metadata issue on candidate-tag lockfile lookup failures)
 - `-c, --cleanup-container-images`: Remove Docker images after testing
+- `--update-default-image` (negatable, default: `false`): Reconcile `doclingServeTag` and the tracked Python package versions in the root `gradle.properties` from the test results (official `ghcr.io/docling-project/docling-serve` image only)
+- `--properties-file`: Path to the root `gradle.properties` file (required when `--update-default-image` is enabled)
+- `--dry-run` (negatable, default: `false`): Compute and log the metadata update without modifying `--properties-file`, signaling PR eligibility, or opening a metadata GitHub issue
+- `--metadata-output`: Path to append machine-readable `key=value` metadata update outputs (`metadata-status`, `current-tag`, `selected-tag`, `update-type`, `updated`, `dry-run`, `newer-failed-tags`) for CI workflow steps (for example, `--metadata-output "$GITHUB_OUTPUT"`)
 
 #### 2. Tag Discovery (`GHCRClient`)
 
@@ -198,40 +202,77 @@ Run the CLI with specific arguments:
 
 ### Docling Serve Version Metadata
 
-The root [`gradle.properties`](../../gradle.properties) holds the Docling Serve image tag and the locked versions of a configurable list of Python packages, resolved from that tag's upstream [`uv.lock`](https://github.com/docling-project/docling-serve/blob/v1.41.0/uv.lock):
+The root [`gradle.properties`](../../gradle.properties) holds the one editable Docling Serve image tag (`doclingServeTag`), a list of Python packages to track (`doclingServeTrackedPackages`), and the versions of those packages as locked by that tag's upstream [`uv.lock`](https://github.com/docling-project/docling-serve/blob/v1.41.0/uv.lock):
 
 ```properties
 doclingServeTag=v1.41.0
 doclingServeTrackedPackages=docling-slim,docling-core,tabulate,wcwidth
 
+# BEGIN generated Docling Serve package versions
+# Do not edit these values by hand. The next run will overwrite them.
 doclingSlimVersion=2.155.0
 doclingCoreVersion=2.108.0
 tabulateVersion=0.10.0
 wcwidthVersion=0.9.5
+# END generated Docling Serve package versions
 ```
 
-Each tracked name is lower-cased, runs of `-`, `_` and `.` are treated as word separators, and the result is converted to lower camel case plus `Version` (`docling-slim` → `doclingSlimVersion`). Other Gradle modules read a value with `providers.gradleProperty("wcwidthVersion")`.
+The tag is the only version a maintainer or the tester selects. The package versions are derived from it. Each tracked name is lower-cased, runs of `-`, `_` and `.` are treated as word separators, and the result is converted to lower camel case plus `Version` (`docling-slim` → `doclingSlimVersion`).
 
-Maintainer commands (run Gradle on JDK 21 or later). Both look the versions up upstream on every invocation, are not part of `build`, and never start the compatibility tests or a container:
+The tag also drives the default image of `docling-testcontainers`. A Gradle task generates a package-private constant from `doclingServeTag` at build time, and `DoclingServeContainerConfig.DOCLING_IMAGE_VERSION` and `DOCLING_IMAGE` stay compile-time constants.
+
+#### Maintainer commands
+
+Run Gradle on JDK 21 or later. Both tasks look the versions up upstream on every invocation, are not part of `build`, and never start the compatibility tests or a container:
 
 ```bash
 # Refresh the tracked package versions for the current doclingServeTag.
-# To track or remove a package, edit doclingServeTrackedPackages and run this.
 ./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions
 
-# Report drift without writing. Fails if the tracked versions differ from the tag's uv.lock.
+# Report drift without writing. Fails if the file differs from the tag's uv.lock.
 ./gradlew --no-daemon :docling-version-tests:verifyDoclingServeVersions
 ```
+
+| To | Do |
+|---|---|
+| Change the pin | Edit `doclingServeTag`, then run the refresh task so the package versions follow the new tag. The weekly run does the same for the newest passing tag. |
+| Track another package | Add its name to `doclingServeTrackedPackages`, then run the refresh task. It adds `<name>Version`. |
+| Stop tracking a package | Remove its name from `doclingServeTrackedPackages`, run the refresh task, and delete its `<name>Version` line by hand. The refresh task does not remove generated properties that are no longer tracked. |
+| Check for drift | Run the verify task. CI runs it on every PR that changes `gradle.properties`. |
+| Read one version | Use `providers.gradleProperty("<name>Version")` in a build script, as shown below. |
 
 The tasks run the `serve-versions` subcommand of the Quarkus application (`java -jar build/quarkus-app/quarkus-run.jar serve-versions <refresh|verify> --properties-file <path>`) so the lockfile fetch goes through the same retried CDI bean for every caller. Exit codes: `0` success, `1` drift (verify only), `2` validation or lookup failure, `3` the lockfile stayed unavailable after the retries.
 
 Behavior to know about:
 
 - Nothing is written unless the whole candidate file validated and the lookup succeeded. A changed file is replaced atomically, and its line endings, comments, and unrelated properties are preserved.
+- Repeating a refresh with the same inputs produces no diff.
 - A tracked package that is missing from the lockfile fails the run.
 - A package locked at more than one version fails the run. `uv.lock` selects between versions with environment markers, so the newest version can be the wrong one and none is ever picked.
 - Duplicate or colliding package names and duplicate properties are rejected before any lookup or write.
 - Only transient failures (I/O errors, timeouts, HTTP 408, 429 and 5xx) are retried, three times with exponential backoff. A 404 is not retried.
+
+#### Reading a version from another module
+
+Other Gradle modules read a value with a lazy provider. Declaring it as a task input lets Gradle reuse the task's output when only the image tag changes and the package version stays the same:
+
+```kotlin
+abstract class GenerateWidthTables : DefaultTask() {
+  @get:Input
+  abstract val wcwidthVersion: Property<String>
+
+  @get:OutputDirectory
+  abstract val outputDir: DirectoryProperty
+  // ...
+}
+
+tasks.register<GenerateWidthTables>("generateWidthTables") {
+  wcwidthVersion.set(providers.gradleProperty("wcwidthVersion"))
+  outputDir.set(layout.buildDirectory.dir("generated/width-tables"))
+}
+```
+
+Ordinary builds only read the committed values. They never reach the network.
 
 ### CI/CD Integration
 
@@ -244,7 +285,10 @@ GitHub Actions workflow ([`version-tests.yml`](../../.github/workflows/version-t
     java -jar docling-testing/docling-version-tests/build/quarkus-app/quarkus-run.jar \
       --parallelism 2 \
       --output results \
-      --create-github-issue
+      --create-github-issue \
+      --update-default-image \
+      --properties-file "${{ github.workspace }}/gradle.properties" \
+      --metadata-output "$GITHUB_OUTPUT"
   env:
     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -257,7 +301,21 @@ When `--update-default-image` is enabled (the default for scheduled runs; manual
 - Writes machine-readable outputs (`metadata-status`, `current-tag`, `selected-tag`, `update-type`, `updated`, `dry-run`, `newer-failed-tags`) via `--metadata-output "$GITHUB_OUTPUT"`.
 - After publishing the compatibility table PR, the workflow opens a separate PR staging only `gradle.properties` when `metadata-status == 'ok'` and `updated == 'true'` — using branch `update-docling-serve-image/<version>` for a tag bump or `refresh-docling-serve-versions/<version>` for a same-tag dependency refresh.
 - On a lookup failure, the tester exits non-zero after writing the compatibility report so the compatibility PR can still publish while the version PR is suppressed and the workflow job ends red.
-- To try it locally without modifying `gradle.properties`, pass `--update-default-image --properties-file ../../gradle.properties --dry-run`.
+- To preview a weekly update locally without modifying `gradle.properties`, build the application and run it from the repository root. A dry run computes the candidate update, prints it, writes the outputs, and leaves the file untouched:
+
+  ```bash
+  ./gradlew --no-daemon -Pjava.version=21 :docling-version-tests:build
+
+  java -jar docling-testing/docling-version-tests/build/quarkus-app/quarkus-run.jar \
+    --tags v1.41.0 \
+    --output build/version-tests-results \
+    --update-default-image \
+    --properties-file gradle.properties \
+    --dry-run \
+    --metadata-output build/version-tests-metadata.txt
+  ```
+
+  Test only a few tags with `--tags` to keep the run short. The selection looks at the tags that were tested.
 
 ## Requirements
 
@@ -293,51 +351,6 @@ Example `results.md` excerpt:
 View detailed coverage reports for this module on [Codecov](https://codecov.io/gh/docling-project/docling-java/tree/main/docling-testing/docling-version-tests).
 
 ## Development
-
-### Project Structure
-
-```
-docling-version-tests/
-├── src/
-│   ├── main/
-│   │   ├── java/ai/docling/client/tester/
-│   │   │   ├── VersionTestsCommand.java         # CLI entrypoint
-│   │   │   ├── client/
-│   │   │   │   ├── RegistryClient.java          # Registry API interface
-│   │   │   │   ├── RegistryClientFactory.java   # Client factory
-│   │   │   │   └── ghcr/
-│   │   │   │       └── GHCRClient.java          # GHCR REST client
-│   │   │   ├── config/
-│   │   │   │   └── Config.java                  # Type-safe config
-│   │   │   ├── versions/                        # Docling Serve version metadata
-│   │   │   │   ├── command/                     # `serve-versions` picocli subcommand
-│   │   │   │   ├── client/                      # Jakarta REST client (`LockfileRestClient`), retried fetch (`LockfileClient`), and transport exceptions
-│   │   │   │   ├── domain/                      # uv.lock parsing, name mapping, properties block, exceptions
-│   │   │   │   └── service/                     # Resolver and the refresh/verify service
-│   │   │   ├── domain/
-│   │   │   │   ├── Tags.java                    # Tag domain model
-│   │   │   │   ├── TagsTestRequest.java         # Test request
-│   │   │   │   ├── TagsTestResults.java         # Test results
-│   │   │   │   └── TagTestResult.java           # Single tag result
-│   │   │   └── service/
-│   │   │       ├── TagsTester.java              # Core testing logic
-│   │   │       ├── WorkParallelizer.java        # Parallel execution
-│   │   │       └── results/
-│   │   │           ├── ResultsHandler.java      # Handler interface
-│   │   │           ├── ResultsHandlers.java     # Handler aggregator
-│   │   │           ├── MarkdownFileResultsHandler.java
-│   │   │           └── GithubIssueResultsHandler.java
-│   │   └── resources/
-│   │       ├── application.yml                  # Quarkus config
-│   │       └── templates/
-│   │           └── results/
-│   │               └── results.md               # Qute template
-│   └── test/
-│       ├── java/                                # Unit tests
-│       └── resources/
-│           └── wiremock/                        # WireMock stubs
-└── build.gradle.kts
-```
 
 ### Adding a New Registry Client
 

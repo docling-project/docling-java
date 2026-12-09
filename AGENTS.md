@@ -9,6 +9,7 @@ Guidance for coding agents (Claude Code, Codex, Copilot, and others) working in 
 - Multi-module Gradle build (Kotlin DSL). Convention plugins live in `buildSrc/`.
 - Java 17 is the baseline (`java.version=17` in `gradle.properties`). CI builds against 17, 21, 25 and 27.
 - The project version is read from `.github/project.yml` (`release.current-version`). Never set or bump a version in a build file.
+- The default Docling Serve image tag (`doclingServeTag`) and the locked versions of the tracked Python packages live in the root `gradle.properties`. Change them with the `:docling-version-tests` refresh task, not by hand, and read a version with `providers.gradleProperty("<name>Version")`.
 - All dependency versions live in the version catalog `gradle/libs.versions.toml`. Reference dependencies as `libs.*` and never hardcode a version in `build.gradle.kts`.
 
 ## Repository layout
@@ -20,10 +21,10 @@ Gradle project names do not always match directory paths. Always address a proje
 | `docling-core` | `:docling-core` | Java model mirroring the [docling-core](https://github.com/docling-project/docling-core) Python library (`DoclingDocument` and friends). |
 | `docling-serve/docling-serve-api` | `:docling-serve-api` | Framework-agnostic API interfaces, request/response types and the client SPI. |
 | `docling-serve/docling-serve-client` | `:docling-serve-client` | Reference implementation using `java.net.http.HttpClient` with Jackson 2 or 3. |
-| `docling-testcontainers` | `:docling-testcontainers` | `DoclingServeContainer` for running Docling Serve in tests. |
+| `docling-testcontainers` | `:docling-testcontainers` | `DoclingServeContainer` for running Docling Serve in tests. Its default image tag is generated from `doclingServeTag` in the root `gradle.properties`. |
 | `docling-bom` | `:docling-bom` | Maven BOM aligning all published modules. |
 | `docling-testing/docling-native-tests` | `:docling-native-tests` | GraalVM Native Image serialization and client smoke tests (not published). |
-| `docling-testing/docling-version-tests` | `:docling-version-tests` | Quarkus/Picocli CLI that checks compatibility across Docling Serve image versions (not published). **Only included when Gradle runs on JDK 21+.** |
+| `docling-testing/docling-version-tests` | `:docling-version-tests` | Quarkus/Picocli CLI that checks compatibility across Docling Serve image versions and maintains the pinned tag and locked package versions in the root `gradle.properties` (not published). **Only included when Gradle runs on JDK 21+.** |
 | `docs` | `:docs` | MkDocs Material documentation site. |
 | `test-report-aggregation` | `:test-report-aggregation` | Aggregated JaCoCo and JUnit reports. |
 | `buildSrc` | `:buildSrc` | Convention plugins and custom Spotless steps (has its own tests). |
@@ -205,7 +206,7 @@ All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html
 | `test-reporting.yml` | after `build.yml` | Publishes test and coverage reports. |
 | `docs.yml` | push to `main`, release | Publishes the docs site to GitHub Pages. |
 | `release.yml` | merged PR changing `.github/project.yml` | Releases to Maven Central with JReleaser. |
-| `version-tests.yml` | weekly / manual | Runs `docling-version-tests` against Docling Serve image tags. |
+| `version-tests.yml` | weekly / manual | Runs `docling-version-tests` against Docling Serve image tags and opens PRs for the compatibility report and for changes to the Docling Serve version properties. |
 | `dependabot-automerge.yml`, `dependency-submission.yml` | Dependabot / push | Dependency automation. |
 
 ## Gotchas

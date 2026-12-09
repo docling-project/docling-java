@@ -89,6 +89,20 @@ Examples:
   --no-create-github-issue
 ```
 
+## Docling Serve version metadata
+
+The root `gradle.properties` pins one Docling Serve image tag (`doclingServeTag`) and records the versions of a configurable list of Python packages (`doclingServeTrackedPackages`) as locked by that tag's upstream `uv.lock`. The default image of `docling-testcontainers` and those package versions both derive from the tag. Run Gradle on JDK 21 or later to use the maintainer tasks:
+
+```bash
+# Refresh the tracked package versions for the current doclingServeTag
+./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions
+
+# Report drift without writing
+./gradlew --no-daemon :docling-version-tests:verifyDoclingServeVersions
+```
+
+Other modules read a value, for example `providers.gradleProperty("wcwidthVersion")`. See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#docling-serve-version-metadata) for the details.
+
 ## What the tool verifies
 
 For each tag under test, the tool:

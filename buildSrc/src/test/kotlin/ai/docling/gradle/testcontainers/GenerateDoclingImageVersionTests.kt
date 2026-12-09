@@ -17,17 +17,18 @@ class GenerateDoclingImageVersionTests {
 
     task.generate()
 
-    val generatedFile = tempDir.resolve("out/ai/docling/testcontainers/serve/config/DoclingImageVersion.java")
+    val generatedFile = tempDir.resolve("out/ai/docling/testcontainers/serve/config/DoclingServeImageVersion.java")
     assertThat(generatedFile)
       .isRegularFile()
       .hasContent(
         """
         package ai.docling.testcontainers.serve.config;
 
-        final class DoclingImageVersion {
+        final class DoclingServeImageVersion {
+          // The docling-serve value
           static final String VALUE = "v1.41.0";
 
-          private DoclingImageVersion() {
+          private DoclingServeImageVersion() {
           }
         }
         """.trimIndent() + "\n"

@@ -9,7 +9,7 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 
 /**
- * Generates the package-private {@code DoclingImageVersion} constant class from the configured
+ * Generates the package-private {@code DoclingServeImageVersion} constant class from the configured
  * {@code doclingServeTag} Gradle property so {@code DoclingServeContainerConfig} keeps its
  * compile-time constant fields derived from a single pin.
  */

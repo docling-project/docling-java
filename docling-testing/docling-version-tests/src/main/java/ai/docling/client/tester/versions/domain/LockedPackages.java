@@ -32,10 +32,10 @@ public record LockedPackages(
       throw new MalformedLockfileException(tag, result.errors().getFirst().toString());
     }
 
-    var packages = Optional.ofNullable(result.getArray("package"))
-        .orElseThrow(() -> new MalformedLockfileException(tag, "there is no [[package]] table"));
-
     try {
+      var packages = Optional.ofNullable(result.getArray("package"))
+          .orElseThrow(() -> new MalformedLockfileException(tag, "there is no [[package]] table"));
+
       Map<String, SortedSet<String>> versions = IntStream.range(0, packages.size())
           .mapToObj(packages::getTable)
           .map(table -> toNameAndVersion(tag, table))
@@ -47,7 +47,7 @@ public record LockedPackages(
       return new LockedPackages(tag, versions);
     }
     catch (TomlInvalidTypeException e) {
-      throw new MalformedLockfileException(tag, "a [[package]] entry is not a table, or its name or version is not a string");
+      throw new MalformedLockfileException(tag, "package is not an array of tables, or a [[package]] entry's name or version is not a string");
     }
   }
 

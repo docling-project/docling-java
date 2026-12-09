@@ -24,7 +24,7 @@ on:
         type: string
         default: ghcr.io
       outputDir:
-        description: The output directory to write the results to
+        description: The output directory to write the results to, relative to a directory unique to the run under the runner temp directory
         required: true
         type: string
         default: results
@@ -112,7 +112,8 @@ jobs:
             echo "PARALLELISM=${{ inputs.parallelism || '2' }}"
             echo "IMAGE=${{ inputs.image || 'docling-project/docling-serve' }}"
             echo "REGISTRY=${{ inputs.registry || 'ghcr.io' }}"
-            echo "OUTPUT_DIR=${{ inputs.outputDir || 'results' }}"
+            # Keep reports out of the checkout so a results.md the build's tests left behind is never published
+            echo "OUTPUT_DIR=${{ runner.temp }}/version-tests-${{ github.run_id }}-${{ github.run_attempt }}/${{ inputs.outputDir || 'results' }}"
             echo "EXCLUDE_TAGS_REGEX=${{ inputs.excludeTagsRegex || '^v0.*' }}"
           } >> "$GITHUB_ENV"
 
@@ -155,8 +156,8 @@ jobs:
           fi
 
           RESULTS_FILE=""
-          if [ -d "docling-testing/docling-version-tests/${{ env.OUTPUT_DIR }}" ]; then
-            RESULTS_FILE="$(find "docling-testing/docling-version-tests/${{ env.OUTPUT_DIR }}" -name 'results.md' | sort | tail -n 1)"
+          if [ -d "${{ env.OUTPUT_DIR }}" ]; then
+            RESULTS_FILE="$(find "${{ env.OUTPUT_DIR }}" -name 'results.md' | sort | tail -n 1)"
           fi
 
           if [ -n "$RESULTS_FILE" ] && [ -f "$RESULTS_FILE" ]; then

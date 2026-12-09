@@ -239,7 +239,8 @@ public final class VersionProperties {
     try {
       properties.load(new StringReader(content));
     }
-    catch (IOException e) {
+    catch (IOException | IllegalArgumentException e) {
+      // Properties.load reports a malformed Unicode escape with an IllegalArgumentException
       throw new VersionPropertiesException("Failed to load properties: %s".formatted(e.getMessage()), e);
     }
 

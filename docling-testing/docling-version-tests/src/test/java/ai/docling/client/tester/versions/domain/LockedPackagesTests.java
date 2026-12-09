@@ -105,6 +105,13 @@ class LockedPackagesTests {
   }
 
   @Test
+  void failsWhenPackageIsNotAnArrayOfTables() {
+    assertThatThrownBy(() -> LockedPackages.parse(TAG, "package = 1\n"))
+        .isInstanceOf(MalformedLockfileException.class)
+        .hasMessageContaining("package is not an array of tables");
+  }
+
+  @Test
   void failsWhenAPackageHasNoNameOrANonStringName() {
     assertThatThrownBy(() -> LockedPackages.parse(TAG, "[[package]]\nversion = \"1.0.0\"\n"))
         .isInstanceOf(MalformedLockfileException.class)

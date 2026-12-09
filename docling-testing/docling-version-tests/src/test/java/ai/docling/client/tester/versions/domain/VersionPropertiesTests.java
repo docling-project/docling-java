@@ -164,6 +164,16 @@ class VersionPropertiesTests {
     }
 
     @Test
+    void failsForAMalformedUnicodeEscape() {
+      var content = VersionFixtures.expectedProperties() + "someOther=\\uZZZZ\n";
+
+      assertThatThrownBy(() -> VersionProperties.parse(content))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining("Failed to load properties")
+          .hasCauseInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void failsWhenAPropertyIsDuplicatedInFile() {
       var content = VersionFixtures.expectedProperties() + "wcwidthVersion=0.0.1\n";
 

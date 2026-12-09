@@ -204,10 +204,9 @@ public class DoclingDocument {
   }
 
   /**
-   * A group of nodes, like {@code GroupItem} in Python docling-core. Groups labelled {@code list}
-   * and {@code inline} are read as the subclasses {@link ListGroup} and {@link InlineGroup}, like
-   * Python's {@code ListGroup} and {@code InlineGroup}; any other label gives a plain
-   * {@code GroupItem}.
+   * A group of nodes, like {@code GroupItem} in Python docling-core. Groups labeled {@code list}
+   * and {@code inline} are read as {@link ListGroup} and {@link InlineGroup}, respectively.
+   * A missing label or any other recognized {@link GroupLabel} yields a plain {@code GroupItem}.
    */
   @JsonInclude(JsonInclude.Include.NON_EMPTY)
   @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "label", visible = true, defaultImpl = GroupItem.class)

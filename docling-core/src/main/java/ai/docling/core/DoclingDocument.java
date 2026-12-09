@@ -2,7 +2,6 @@ package ai.docling.core;
 
 import java.math.BigInteger;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
@@ -137,10 +136,6 @@ public class DoclingDocument {
    */
   public String toText() {
     return getCachedText();
-  }
-
-  private static String labelName(@Nullable DocItemLabel label, String fallback) {
-    return (label != null) ? label.name().toLowerCase(Locale.ROOT) : fallback;
   }
 
   // Inner classes for nested types
@@ -797,16 +792,6 @@ public class DoclingDocument {
      * for a text item, whose label is its type id and has to be in the JSON.
      */
     DocItemLabel getLabel();
-
-    /**
-     * {@code label}: the label as in the JSON, for example {@code "section_header"}. Falls back to
-     * the default label of the item type, like the Python class does, when the label is not set.
-     *
-     * @return the name of the label
-     * @deprecated use {@link #getLabel()}, which returns the {@link DocItemLabel}
-     */
-    @Deprecated(since = "0.7.4")
-    String labelName();
   }
 
   /**
@@ -972,12 +957,6 @@ public class DoclingDocument {
     @lombok.Singular
     private List<FineRef> comments;
 
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "title");
-    }
-
     public static class Builder {
     }
   }
@@ -1046,12 +1025,6 @@ public class DoclingDocument {
     @JsonProperty("level")
     private Integer level;
 
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "section_header");
-    }
-
     public static class Builder {
     }
   }
@@ -1119,12 +1092,6 @@ public class DoclingDocument {
 
     @JsonProperty("level")
     private Integer level;
-
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "field_heading");
-    }
 
     public static class Builder {
     }
@@ -1197,12 +1164,6 @@ public class DoclingDocument {
     @JsonProperty("marker")
     @Nullable
     private String marker;
-
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "list_item");
-    }
 
     public static class Builder {
     }
@@ -1292,12 +1253,6 @@ public class DoclingDocument {
     @Nullable
     private String codeLanguage;
 
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "code");
-    }
-
     public static class Builder {
     }
   }
@@ -1363,12 +1318,6 @@ public class DoclingDocument {
     @lombok.Singular
     private List<FineRef> comments;
 
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "formula");
-    }
-
     public static class Builder {
     }
   }
@@ -1433,12 +1382,6 @@ public class DoclingDocument {
     @JsonSetter(nulls = Nulls.AS_EMPTY)
     @lombok.Singular
     private List<FineRef> comments;
-
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "text");
-    }
 
     public static class Builder {
     }
@@ -1508,12 +1451,6 @@ public class DoclingDocument {
     @JsonProperty("kind")
     @Nullable
     private String kind;
-
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "field_value");
-    }
 
     public static class Builder {
     }
@@ -1588,12 +1525,6 @@ public class DoclingDocument {
     @JsonSetter(nulls = Nulls.AS_EMPTY)
     @lombok.Singular
     private List<Map<String, Object>> annotations;
-
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "picture");
-    }
 
     public static class Builder {
     }
@@ -1672,12 +1603,6 @@ public class DoclingDocument {
     @JsonProperty("video")
     @Nullable
     private MediaRef video;
-
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "track");
-    }
 
     /** Builds a track. */
     public static class Builder {
@@ -2060,12 +1985,6 @@ public class DoclingDocument {
     @lombok.Singular
     private List<Map<String, Object>> annotations;
 
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "table");
-    }
-
     public static class Builder {
     }
   }
@@ -2266,12 +2185,6 @@ public class DoclingDocument {
     @lombok.Singular
     private List<FineRef> comments;
 
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "key_value_region");
-    }
-
     public static class Builder {
     }
   }
@@ -2439,12 +2352,6 @@ public class DoclingDocument {
     @lombok.Singular
     private List<FineRef> comments;
 
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "form");
-    }
-
     public static class Builder {
     }
   }
@@ -2498,12 +2405,6 @@ public class DoclingDocument {
     @JsonSetter(nulls = Nulls.AS_EMPTY)
     @lombok.Singular
     private List<FineRef> comments;
-
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "field_region");
-    }
 
     public static class Builder {
     }
@@ -2559,12 +2460,6 @@ public class DoclingDocument {
     @JsonSetter(nulls = Nulls.AS_EMPTY)
     @lombok.Singular
     private List<FineRef> comments;
-
-    @Override
-    @Deprecated
-    public String labelName() {
-      return DoclingDocument.labelName(label, "field_item");
-    }
 
     public static class Builder {
     }

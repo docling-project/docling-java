@@ -81,29 +81,6 @@ class NodeItemTests {
   }
 
   @Test
-  @SuppressWarnings("deprecation")
-  void labelNameIsTheNameInTheJson() {
-    assertThat(TitleItem.builder().build().labelName()).isEqualTo("title");
-    assertThat(SectionHeaderItem.builder().build().labelName()).isEqualTo("section_header");
-    assertThat(ListItem.builder().build().labelName()).isEqualTo("list_item");
-    assertThat(CodeItem.builder().build().labelName()).isEqualTo("code");
-    assertThat(FormulaItem.builder().build().labelName()).isEqualTo("formula");
-    assertThat(FieldHeadingItem.builder().build().labelName()).isEqualTo("field_heading");
-    assertThat(FieldValueItem.builder().build().labelName()).isEqualTo("field_value");
-    assertThat(TextItem.builder().build().labelName()).isEqualTo("text");
-    assertThat(PictureItem.builder().build().labelName()).isEqualTo("picture");
-    assertThat(TableItem.builder().build().labelName()).isEqualTo("table");
-    assertThat(KeyValueItem.builder().build().labelName()).isEqualTo("key_value_region");
-    assertThat(FormItem.builder().build().labelName()).isEqualTo("form");
-    assertThat(FieldRegionItem.builder().build().labelName()).isEqualTo("field_region");
-    assertThat(FieldItem.builder().build().labelName()).isEqualTo("field_item");
-
-    assertThat(SectionHeaderItem.builder().label(DocItemLabel.SECTION_HEADER).build().labelName()).isEqualTo("section_header");
-    assertThat(TextItem.builder().label(DocItemLabel.CHECKBOX_SELECTED).build().labelName()).isEqualTo("checkbox_selected");
-    assertThat(PictureItem.builder().label(DocItemLabel.CHART).build().labelName()).isEqualTo("chart");
-  }
-
-  @Test
   void everyDocItemTypeDefaultsToItsLabel() throws Exception {
     assertThat(leafTypes(DocItem.class)).containsExactlyInAnyOrderElementsOf(DEFAULT_LABELS.keySet());
 

@@ -2,6 +2,7 @@ package ai.docling.core;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
 
+import ai.docling.core.DoclingDocument.BaseMeta;
 import ai.docling.core.DoclingDocument.BaseTextItem;
 import ai.docling.core.DoclingDocument.CodeItem;
 import ai.docling.core.DoclingDocument.ContentLayer;
@@ -28,7 +30,7 @@ import ai.docling.core.DoclingDocument.DocItemLabel;
 import ai.docling.core.DoclingDocument.FieldItem;
 import ai.docling.core.DoclingDocument.FieldRegionItem;
 import ai.docling.core.DoclingDocument.FloatingItem;
-import ai.docling.core.DoclingDocument.FloatingNodeMeta;
+import ai.docling.core.DoclingDocument.FloatingMeta;
 import ai.docling.core.DoclingDocument.FormItem;
 import ai.docling.core.DoclingDocument.Formatting;
 import ai.docling.core.DoclingDocument.FormulaItem;
@@ -39,7 +41,6 @@ import ai.docling.core.DoclingDocument.KeywordsMetaField;
 import ai.docling.core.DoclingDocument.ListItem;
 import ai.docling.core.DoclingDocument.MoleculeMetaField;
 import ai.docling.core.DoclingDocument.NodeItem;
-import ai.docling.core.DoclingDocument.NodeMeta;
 import ai.docling.core.DoclingDocument.PictureClassificationMetaField;
 import ai.docling.core.DoclingDocument.PictureClassificationPrediction;
 import ai.docling.core.DoclingDocument.PictureItem;
@@ -74,9 +75,11 @@ import ai.docling.core.MarkdownTables.TableGrid;
  */
 final class MarkdownSerializer {
 
-  /** {@code DOCUMENT_TOKENS_EXPORT_LABELS} of Python docling-core: the labels exported by default. */
-  private static final Set<String> EXPORT_LABELS = Set
-      .of("title", "document_index", "section_header", "paragraph", "table", "picture", "formula", "checkbox_unselected", "checkbox_selected", "text", "list_item", "code", "reference", "page_header", "page_footer", "key_value_region", "empty_value", "field_region", "field_item", "field_key", "field_value", "field_heading", "field_hint", "marker", "handwritten_text", "track", "footnote", "caption", "form");
+  /**
+   * {@code DOCUMENT_TOKENS_EXPORT_LABELS} of Python docling-core: the labels exported by default.
+   */
+  private static final Set<DocItemLabel> EXPORT_LABELS = EnumSet.of(
+      DocItemLabel.TITLE, DocItemLabel.DOCUMENT_INDEX, DocItemLabel.SECTION_HEADER, DocItemLabel.PARAGRAPH, DocItemLabel.TABLE, DocItemLabel.PICTURE, DocItemLabel.FORMULA, DocItemLabel.CHECKBOX_UNSELECTED, DocItemLabel.CHECKBOX_SELECTED, DocItemLabel.TEXT, DocItemLabel.LIST_ITEM, DocItemLabel.CODE, DocItemLabel.REFERENCE, DocItemLabel.PAGE_HEADER, DocItemLabel.PAGE_FOOTER, DocItemLabel.KEY_VALUE_REGION, DocItemLabel.EMPTY_VALUE, DocItemLabel.FIELD_REGION, DocItemLabel.FIELD_ITEM, DocItemLabel.FIELD_KEY, DocItemLabel.FIELD_VALUE, DocItemLabel.FIELD_HEADING, DocItemLabel.FIELD_HINT, DocItemLabel.MARKER, DocItemLabel.HANDWRITTEN_TEXT, DocItemLabel.TRACK, DocItemLabel.FOOTNOTE, DocItemLabel.CAPTION, DocItemLabel.FORM);
 
   private static final Set<String> SAFE_HYPERLINK_SCHEMES = Set.of("http", "https", "ftp", "ftps", "sftp", "mailto", "tel", "file");
 
@@ -438,7 +441,7 @@ final class MarkdownSerializer {
   private Set<String> excludedRefs() {
     Set<String> refs = new HashSet<>();
     walk(null, true, true, node -> {
-      if ((node instanceof DocItem docItem) && (!EXPORT_LABELS.contains(docItem.labelName()) || (layer(node) != ContentLayer.BODY))) {
+      if ((node instanceof DocItem docItem) && (!EXPORT_LABELS.contains(docItem.getLabel()) || (layer(node) != ContentLayer.BODY))) {
         refs.add(selfRef(node));
       }
     });
@@ -933,7 +936,7 @@ final class MarkdownSerializer {
       return isDocItem ? of("", item) : Result.EMPTY;
     }
 
-    NodeMeta meta = item.getMeta();
+    BaseMeta meta = item.getMeta();
     List<Map<String, Object>> annotations = annotations(item);
     List<String> texts = new ArrayList<>();
 
@@ -942,7 +945,7 @@ final class MarkdownSerializer {
       addMetaText(texts, values(meta.getKeywords()));
       addMetaText(texts, values(meta.getTopics()));
 
-      if (meta instanceof FloatingNodeMeta floating) {
+      if (meta instanceof FloatingMeta floating) {
         addMetaText(texts, description(floating.getDescription(), annotations));
       }
 

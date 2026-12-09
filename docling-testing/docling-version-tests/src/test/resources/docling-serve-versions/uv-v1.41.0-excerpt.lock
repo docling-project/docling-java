@@ -1,0 +1,37 @@
+# Excerpt of https://github.com/docling-project/docling-serve/blob/v1.41.0/uv.lock
+# Only the [[package]] tables used by the version-metadata tests are kept, and the
+# dependencies, sdist and wheels entries are removed. Names and versions are verbatim.
+# accelerate appears at two versions in the real lockfile and is used for the ambiguity case.
+version = 1
+revision = 5
+requires-python = ">=3.10"
+
+[[package]]
+name = "accelerate"
+version = "1.15.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "accelerate"
+version = "1.16.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "docling-core"
+version = "2.108.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "docling-slim"
+version = "2.155.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "tabulate"
+version = "0.10.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "wcwidth"
+version = "0.9.5"
+source = { registry = "https://pypi.org/simple" }

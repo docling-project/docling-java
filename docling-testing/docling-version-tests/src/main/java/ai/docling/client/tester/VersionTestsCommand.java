@@ -20,11 +20,14 @@ import ai.docling.client.tester.domain.TagsTestResults;
 import ai.docling.client.tester.service.NamedThreadFactory;
 import ai.docling.client.tester.service.TagsTester;
 import ai.docling.client.tester.service.results.ResultsHandlers;
+import ai.docling.client.tester.versions.command.DoclingServeVersionsCommand;
 import ai.docling.testcontainers.serve.config.DoclingServeContainerConfig;
 
 import io.quarkus.logging.Log;
+import io.quarkus.picocli.runtime.annotations.TopCommand;
 
-@Command(name = "docling-serve-version-tests", mixinStandardHelpOptions = true)
+@TopCommand
+@Command(name = "docling-serve-version-tests", mixinStandardHelpOptions = true, subcommands = DoclingServeVersionsCommand.class)
 public class VersionTestsCommand implements Runnable {
   @Option(names = {
       "-p",

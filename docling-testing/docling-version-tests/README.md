@@ -33,6 +33,7 @@ This application leverages the following frameworks and libraries:
 | [SmallRye Config](https://quarkus.io/guides/config-reference)               | Type-safe configuration mapping (`@ConfigMapping`)                         | [Quarkus Configuration Guide](https://quarkus.io/guides/config-reference)                     |
 | [REST Client Jackson](https://quarkus.io/guides/rest-client)                | Reactive REST client with Jackson serialization (for registry API calls)   | [Quarkus REST Client Guide](https://quarkus.io/guides/rest-client)                            |
 | [Qute](https://quarkus.io/guides/qute)                                      | Server-side template engine (generates markdown reports)                   | [Quarkus Qute Guide](https://quarkus.io/guides/qute)                                          |
+| [SmallRye Fault Tolerance](https://quarkus.io/guides/smallrye-fault-tolerance) | Retries transient failures when reading an upstream `uv.lock` (`@Retry`, `@ExponentialBackoff`) | [Quarkus Fault Tolerance Guide](https://quarkus.io/guides/smallrye-fault-tolerance) |
 | [JUnit 5](https://quarkus.io/guides/getting-started-testing)                | Testing framework with Quarkus extensions                                  | [Quarkus Testing Guide](https://quarkus.io/guides/getting-started-testing)                    |
 | [WireMock](https://docs.quarkiverse.io/quarkus-wiremock/dev/index.html)     | HTTP mocking for integration tests                                         | [Quarkus WireMock Extension](https://docs.quarkiverse.io/quarkus-wiremock/dev/index.html)     |
 | [GitHub API](https://docs.quarkiverse.io/quarkus-github-api/dev/index.html) | GitHub REST API client (for automated issue creation)                      | [Quarkus GitHub API Extension](https://docs.quarkiverse.io/quarkus-github-api/dev/index.html) |
@@ -42,6 +43,7 @@ This application leverages the following frameworks and libraries:
 - **[AssertJ](https://assertj.github.io/doc/)** - Fluent assertions for validation and testing
 - **[Docling Testcontainers](https://testcontainers.com/modules/docling/)** - Spins up ephemeral Docling Serve Docker containers for each version test
 - **[Semver4j](https://github.com/vdurmont/semver4j)** - Semantic versioning parsing and filtering
+- **[Tomlj](https://github.com/tomlj/tomlj)** - TOML parser used to read the `[[package]]` tables of Docling Serve's `uv.lock`
 - **[SmallRye Mutiny](https://smallrye.io/smallrye-mutiny/)** - Reactive programming for parallel test execution
 
 ### Internal Dependencies
@@ -163,6 +165,8 @@ The application uses **Quarkus Config** with YAML support ([`application.yml`](s
   - `%dev,test`: Uses WireMock on `localhost`
   - `%no-wiremock`: Disables WireMock for real registry calls
 
+- **Lockfile client**: Reads `uv.lock` via the `docling-serve-lockfile` REST client, configured with standard `quarkus.rest-client.docling-serve-lockfile.url` (default `https://raw.githubusercontent.com`). Retry settings for the fetch can be overridden with `quarkus.fault-tolerance."ai.docling.client.tester.versions.client.LockfileClient/fetchLockfile".retry.*`.
+
 ### Testing
 
 The application includes unit tests for:
@@ -170,6 +174,7 @@ The application includes unit tests for:
 - **Command Options**: Validates Picocli argument parsing ([`VersionTestsCommandOptionTests`](src/test/java/ai/docling/client/tester/VersionTestsCommandOptionTests.java))
 - **Domain Models**: Tests `TagTestResult` serialization ([`TagTestResultTests`](src/test/java/ai/docling/client/tester/domain/TagTestResultTests.java))
 - **GHCR Client**: Mocks registry API with WireMock ([`GHCRClientTests`](src/test/java/ai/docling/client/tester/client/ghcr/GHCRClientTests.java))
+- **Version metadata**: Name normalization, `uv.lock` resolution, the generated properties block, and the refresh and verify service (`src/test/java/ai/docling/client/tester/versions/`). The lockfile client's retry behavior (503 twice then 200, a persistent 503, and a 404 without retry) is tested with WireMock ([`LockfileClientTests`](src/test/java/ai/docling/client/tester/versions/client/LockfileClientTests.java)).
 
 Tests use:
 - [**Quarkus JUnit**](https://quarkus.io/guides/getting-started-testing) (`@QuarkusTest`)
@@ -190,6 +195,43 @@ Run the CLI with specific arguments:
 # Test all tags from GHCR
 ./gradlew :docling-version-tests:quarkusDev -Dquarkus.args="-p 4 --exclude-tags-regex '.*rc.*'"
 ```
+
+### Docling Serve Version Metadata
+
+The root [`gradle.properties`](../../gradle.properties) holds the Docling Serve image tag and the locked versions of a configurable list of Python packages, resolved from that tag's upstream [`uv.lock`](https://github.com/docling-project/docling-serve/blob/v1.41.0/uv.lock):
+
+```properties
+doclingServeTag=v1.41.0
+doclingServeTrackedPackages=docling-slim,docling-core,tabulate,wcwidth
+
+doclingSlimVersion=2.155.0
+doclingCoreVersion=2.108.0
+tabulateVersion=0.10.0
+wcwidthVersion=0.9.5
+```
+
+Each tracked name is lower-cased, runs of `-`, `_` and `.` are treated as word separators, and the result is converted to lower camel case plus `Version` (`docling-slim` → `doclingSlimVersion`). Other Gradle modules read a value with `providers.gradleProperty("wcwidthVersion")`.
+
+Maintainer commands (run Gradle on JDK 21 or later). Both look the versions up upstream on every invocation, are not part of `build`, and never start the compatibility tests or a container:
+
+```bash
+# Refresh the tracked package versions for the current doclingServeTag.
+# To track or remove a package, edit doclingServeTrackedPackages and run this.
+./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions
+
+# Report drift without writing. Fails if the tracked versions differ from the tag's uv.lock.
+./gradlew --no-daemon :docling-version-tests:verifyDoclingServeVersions
+```
+
+The tasks run the `serve-versions` subcommand of the Quarkus application (`java -jar build/quarkus-app/quarkus-run.jar serve-versions <refresh|verify> --properties-file <path>`) so the lockfile fetch goes through the same retried CDI bean for every caller. Exit codes: `0` success, `1` drift (verify only), `2` validation or lookup failure, `3` the lockfile stayed unavailable after the retries.
+
+Behavior to know about:
+
+- Nothing is written unless the whole candidate file validated and the lookup succeeded. A changed file is replaced atomically, and its line endings, comments, and unrelated properties are preserved.
+- A tracked package that is missing from the lockfile fails the run.
+- A package locked at more than one version fails the run. `uv.lock` selects between versions with environment markers, so the newest version can be the wrong one and none is ever picked.
+- Duplicate or colliding package names and duplicate properties are rejected before any lookup or write.
+- Only transient failures (I/O errors, timeouts, HTTP 408, 429 and 5xx) are retried, three times with exponential backoff. A 404 is not retried.
 
 ### CI/CD Integration
 
@@ -271,6 +313,11 @@ docling-version-tests/
 │   │   │   │       └── GHCRClient.java          # GHCR REST client
 │   │   │   ├── config/
 │   │   │   │   └── Config.java                  # Type-safe config
+│   │   │   ├── versions/                        # Docling Serve version metadata
+│   │   │   │   ├── command/                     # `serve-versions` picocli subcommand
+│   │   │   │   ├── client/                      # Jakarta REST client (`LockfileRestClient`), retried fetch (`LockfileClient`), and transport exceptions
+│   │   │   │   ├── domain/                      # uv.lock parsing, name mapping, properties block, exceptions
+│   │   │   │   └── service/                     # Resolver and the refresh/verify service
 │   │   │   ├── domain/
 │   │   │   │   ├── Tags.java                    # Tag domain model
 │   │   │   │   ├── TagsTestRequest.java         # Test request

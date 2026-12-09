@@ -51,6 +51,10 @@ Always pass `--no-daemon`.
 ./gradlew --no-daemon spotlessCheck
 ./gradlew --no-daemon spotlessApply
 
+# Docling Serve version metadata in the root gradle.properties (needs Gradle on JDK 21+; each does an upstream uv.lock lookup)
+./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions
+./gradlew --no-daemon :docling-version-tests:verifyDoclingServeVersions
+
 # Tests for the build logic (not run by `build`)
 ./gradlew --no-daemon :buildSrc:test
 

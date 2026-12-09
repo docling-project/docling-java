@@ -69,6 +69,8 @@ import ai.docling.core.DoclingDocument.BaseMeta;
 import ai.docling.core.DoclingDocument.BaseTextItem;
 import ai.docling.core.DoclingDocument.DocItem;
 import ai.docling.core.DoclingDocument.DocItemLabel;
+import ai.docling.core.DoclingDocument.FieldItem;
+import ai.docling.core.DoclingDocument.FieldRegionItem;
 import ai.docling.core.DoclingDocument.FloatingMeta;
 import ai.docling.core.DoclingDocument.FormItem;
 import ai.docling.core.DoclingDocument.FormulaItem;
@@ -78,12 +80,12 @@ import ai.docling.core.DoclingDocument.InlineGroup;
 import ai.docling.core.DoclingDocument.KeyValueItem;
 import ai.docling.core.DoclingDocument.ListGroup;
 import ai.docling.core.DoclingDocument.ListItem;
-import ai.docling.core.DoclingDocument.PictureClassificationPrediction;
 import ai.docling.core.DoclingDocument.PictureItem;
 import ai.docling.core.DoclingDocument.PictureMeta;
 import ai.docling.core.DoclingDocument.SectionHeaderItem;
 import ai.docling.core.DoclingDocument.TableCell;
 import ai.docling.core.DoclingDocument.TableItem;
+import ai.docling.core.DoclingDocument.TrackItem;
 import ai.docling.serve.api.DoclingServeApi;
 import ai.docling.serve.api.DoclingServeApiConfig;
 import ai.docling.serve.api.chunk.request.HierarchicalChunkDocumentRequest;
@@ -2436,8 +2438,9 @@ abstract class AbstractDoclingServeClientTests {
           .withMessage("request cannot be null");
     }
 
-    // #864 types the labels of pictures, tables, key-value items and forms as DocItemLabel, adds the group
-    // subclasses ListGroup and InlineGroup, and makes PictureMeta extend FloatingMeta, which extends BaseMeta.
+    // #864 types the labels of pictures, tables, key-value items and forms as DocItemLabel, gives every document
+    // item a default label, adds the group subclasses ListGroup and InlineGroup, and makes PictureMeta extend
+    // FloatingMeta, which extends BaseMeta.
     // These tests read a stubbed conversion response through json_content, so both Jackson clients exercise them.
     @Nested
     class TypedLabelAndModelInheritanceTests {
@@ -2467,11 +2470,27 @@ abstract class AbstractDoclingServeClientTests {
               "form_items": [
                 {"self_ref": "#/form_items/0", "label": "form"},
                 {"self_ref": "#/form_items/1", "label": null}
+              ],
+              "tracks": [
+                {"self_ref": "#/tracks/0", "label": "track"},
+                {"self_ref": "#/tracks/1"},
+                {"self_ref": "#/tracks/2", "label": null}
+              ],
+              "field_regions": [
+                {"self_ref": "#/field_regions/0", "label": "field_region"},
+                {"self_ref": "#/field_regions/1"},
+                {"self_ref": "#/field_regions/2", "label": null}
+              ],
+              "field_items": [
+                {"self_ref": "#/field_items/0", "label": "field_item"},
+                {"self_ref": "#/field_items/1"},
+                {"self_ref": "#/field_items/2", "label": null}
               ]
             }
             """);
 
-        // a missing or null label takes the default label of the item type, like in Python
+        // a missing label takes the default label of the item type, like in Python. A null label does too,
+        // which is more lenient than Python, where "label": null is rejected.
         assertThat(document.getPictures())
             .extracting(PictureItem::getLabel)
             .containsExactly(DocItemLabel.PICTURE, DocItemLabel.CHART, DocItemLabel.PICTURE, DocItemLabel.PICTURE);
@@ -2487,6 +2506,18 @@ abstract class AbstractDoclingServeClientTests {
         assertThat(document.getFormItems())
             .extracting(FormItem::getLabel)
             .containsExactly(DocItemLabel.FORM, DocItemLabel.FORM);
+
+        assertThat(document.getTracks())
+            .extracting(TrackItem::getLabel)
+            .containsExactly(DocItemLabel.TRACK, DocItemLabel.TRACK, DocItemLabel.TRACK);
+
+        assertThat(document.getFieldRegions())
+            .extracting(FieldRegionItem::getLabel)
+            .containsExactly(DocItemLabel.FIELD_REGION, DocItemLabel.FIELD_REGION, DocItemLabel.FIELD_REGION);
+
+        assertThat(document.getFieldItems())
+            .extracting(FieldItem::getLabel)
+            .containsExactly(DocItemLabel.FIELD_ITEM, DocItemLabel.FIELD_ITEM, DocItemLabel.FIELD_ITEM);
 
         // DocItem.getLabel() is the same typed label on every document item
         assertThat(document.getPictures())
@@ -2506,11 +2537,12 @@ abstract class AbstractDoclingServeClientTests {
                 {"self_ref": "#/groups/1", "name": "inline", "label": "inline"},
                 {"self_ref": "#/groups/2", "name": "ordered", "label": "ordered_list"},
                 {"self_ref": "#/groups/3", "name": "section", "label": "section"},
-                {"self_ref": "#/groups/4", "name": "unlabelled"}
+                {"self_ref": "#/groups/4", "name": "unlabeled"}
               ]
             }
             """);
 
+        // like ordered_list, a group without a label stays a GroupItem, where Python reads a ListGroup
         assertThat(document.getGroups())
             .hasExactlyElementsOfTypes(ListGroup.class, InlineGroup.class, GroupItem.class, GroupItem.class, GroupItem.class)
             .extracting(GroupItem::getLabel)
@@ -2554,36 +2586,36 @@ abstract class AbstractDoclingServeClientTests {
             }
             """);
 
-        var textMeta = document.getTexts().get(0).getMeta();
-        assertThat(textMeta).isExactlyInstanceOf(BaseMeta.class);
-        assertThat(textMeta.getSummary().getText()).isEqualTo("text summary");
-        assertThat(textMeta.getKeywords().getValues()).containsExactly("one", "two");
+        assertThat(document.getTexts().get(0).getMeta())
+            .isExactlyInstanceOf(BaseMeta.class)
+            .extracting(meta -> meta.getSummary().getText(), meta -> meta.getKeywords().getValues())
+            .containsExactly("text summary", List.of("one", "two"));
 
         // FloatingMeta extends BaseMeta, so a table meta has the BaseMeta fields and a description
-        var tableMeta = document.getTables().get(0).getMeta();
-        assertThat(tableMeta).isExactlyInstanceOf(FloatingMeta.class);
-        assertThat(tableMeta.getSummary().getText()).isEqualTo("table summary");
-        assertThat(tableMeta.getDescription().getText()).isEqualTo("table description");
+        assertThat(document.getTables().get(0).getMeta())
+            .isExactlyInstanceOf(FloatingMeta.class)
+            .extracting(meta -> meta.getSummary().getText(), meta -> meta.getDescription().getText())
+            .containsExactly("table summary", "table description");
 
         // PictureMeta extends FloatingMeta, so a picture meta also has the classification
-        var pictureMeta = document.getPictures().get(0).getMeta();
-        assertThat(pictureMeta).isExactlyInstanceOf(PictureMeta.class);
-        assertThat(pictureMeta.getSummary().getText()).isEqualTo("picture summary");
-        assertThat(pictureMeta.getDescription().getText()).isEqualTo("picture description");
-        assertThat(pictureMeta.getClassification().getPredictions())
-            .extracting(PictureClassificationPrediction::getClassName)
-            .containsExactly("bar_chart");
+        assertThat(document.getPictures().get(0).getMeta())
+            .isExactlyInstanceOf(PictureMeta.class)
+            .extracting(meta -> meta.getSummary().getText(), meta -> meta.getDescription().getText(), meta -> meta.getClassification().getPredictions().get(0).getClassName())
+            .containsExactly("picture summary", "picture description", "bar_chart");
       }
 
       @ParameterizedTest
       @ValueSource(strings = {
           "pictures",
+          "tracks",
           "tables",
           "key_value_items",
-          "form_items"
+          "form_items",
+          "field_regions",
+          "field_items"
       })
       void convertSourceRejectsAnUnknownLabel(String collection) {
-        var response = convertResponse("""
+        stubConvert("""
             {
               "schema_name": "DoclingDocument",
               "version": "1.8.0",
@@ -2592,18 +2624,15 @@ abstract class AbstractDoclingServeClientTests {
             }
             """.formatted(collection, collection));
 
-        getWiremockServer().stubFor(
-            post(urlPathEqualTo("/v1/convert/source"))
-                .willReturn(okJson(response))
-        );
-
         assertThatThrownBy(() -> getDoclingClient(false, true).convertSource(jsonConvertRequest()))
-            .isInstanceOf(JsonReadException.class);
+            .isInstanceOf(JsonReadException.class)
+            .hasMessageContaining("DocItemLabel")
+            .hasMessageContaining("not_a_label");
       }
 
       @Test
       void convertSourceRejectsAnUnknownGroupLabel() {
-        var response = convertResponse("""
+        stubConvert("""
             {
               "schema_name": "DoclingDocument",
               "version": "1.8.0",
@@ -2612,20 +2641,35 @@ abstract class AbstractDoclingServeClientTests {
             }
             """);
 
-        getWiremockServer().stubFor(
-            post(urlPathEqualTo("/v1/convert/source"))
-                .willReturn(okJson(response))
-        );
+        assertThatThrownBy(() -> getDoclingClient(false, true).convertSource(jsonConvertRequest()))
+            .isInstanceOf(JsonReadException.class)
+            .hasMessageContaining("GroupLabel")
+            .hasMessageContaining("not_a_label");
+      }
+
+      // the label of a text item is its type id, so unlike other items, a text item needs its label
+      @ParameterizedTest
+      @ValueSource(strings = {
+          "",
+          ", \"label\": null"
+      })
+      void convertSourceRejectsATextItemWithoutALabel(String label) {
+        stubConvert("""
+            {
+              "schema_name": "DoclingDocument",
+              "version": "1.8.0",
+              "name": "text without a label",
+              "texts": [{"self_ref": "#/texts/0", "orig": "text", "text": "text"%s}]
+            }
+            """.formatted(label));
 
         assertThatThrownBy(() -> getDoclingClient(false, true).convertSource(jsonConvertRequest()))
-            .isInstanceOf(JsonReadException.class);
+            .isInstanceOf(JsonReadException.class)
+            .hasMessageContaining("missing type id property 'label'");
       }
 
       private DoclingDocument convertWithJsonContent(String jsonContent) {
-        getWiremockServer().stubFor(
-            post(urlPathEqualTo("/v1/convert/source"))
-                .willReturn(okJson(convertResponse(jsonContent)))
-        );
+        stubConvert(jsonContent);
 
         var response = getDoclingClient(false, true)
             .convertSource(jsonConvertRequest());
@@ -2635,6 +2679,13 @@ abstract class AbstractDoclingServeClientTests {
             .extracting(inBodyResponse -> inBodyResponse.getDocument().getJsonContent())
             .isNotNull()
             .actual();
+      }
+
+      private void stubConvert(String jsonContent) {
+        getWiremockServer().stubFor(
+            post(urlPathEqualTo("/v1/convert/source"))
+                .willReturn(okJson(convertResponse(jsonContent)))
+        );
       }
 
       private String convertResponse(String jsonContent) {

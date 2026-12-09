@@ -243,6 +243,50 @@ class NodeItemTests {
   }
 
   @Test
+  void listAndInlineGroupsRejectAnotherLabel() {
+    assertThatThrownBy(() -> ListGroup.builder().label(GroupLabel.INLINE))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("The label of a ListGroup must be LIST, not INLINE");
+    assertThatThrownBy(() -> InlineGroup.builder().label(GroupLabel.LIST))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("The label of an InlineGroup must be INLINE, not LIST");
+    assertThatThrownBy(() -> ListGroup.builder().label(null))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("The label of a ListGroup must be LIST, not null");
+
+    ListGroup list = ListGroup.builder().selfRef("#/groups/0").build();
+    InlineGroup inline = InlineGroup.builder().selfRef("#/groups/1").build();
+
+    assertThatThrownBy(() -> list.toBuilder().label(GroupLabel.ORDERED_LIST))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("The label of a ListGroup must be LIST, not ORDERED_LIST");
+    assertThatThrownBy(() -> inline.toBuilder().label(GroupLabel.SECTION))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("The label of an InlineGroup must be INLINE, not SECTION");
+    assertThat(list.toBuilder().label(GroupLabel.LIST).build().getLabel()).isEqualTo(GroupLabel.LIST);
+
+    // a plain GroupItem takes any label
+    assertThat(GroupItem.builder().label(GroupLabel.INLINE).build().getLabel()).isEqualTo(GroupLabel.INLINE);
+  }
+
+  @Test
+  void listAndInlineGroupsKeepTheirTypeInARoundTrip() throws Exception {
+    for (GroupItem group : List.of(ListGroup.builder().selfRef("#/groups/0").name("list").build(), InlineGroup.builder().selfRef("#/groups/1").name("inline").build())) {
+      GroupItem group2 = MAPPER.readValue(MAPPER.writeValueAsString(group), GroupItem.class);
+      GroupItem group3 = MAPPER3.readValue(MAPPER3.writeValueAsString(group), GroupItem.class);
+
+      assertThat(group2)
+          .isExactlyInstanceOf(group.getClass())
+          .usingRecursiveComparison()
+          .isEqualTo(group);
+      assertThat(group3)
+          .isExactlyInstanceOf(group.getClass())
+          .usingRecursiveComparison()
+          .isEqualTo(group);
+    }
+  }
+
+  @Test
   void metaClassesFormTheChainOfPython() throws Exception {
     PictureMeta picture = PictureMeta.builder()
         .summary(SummaryMetaField.builder().text("a chart").build())

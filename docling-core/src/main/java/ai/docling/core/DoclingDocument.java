@@ -249,7 +249,8 @@ public class DoclingDocument {
 
   /**
    * A list of items, like {@code ListGroup} in Python docling-core. The label is always
-   * {@link GroupLabel#LIST}.
+   * {@link GroupLabel#LIST}: the builder starts with it and rejects any other label. A plain
+   * {@link GroupItem} can have any label.
    */
   @JsonInclude(JsonInclude.Include.NON_EMPTY)
   @lombok.extern.jackson.Jacksonized
@@ -311,8 +312,18 @@ public class DoclingDocument {
         return super.name(name);
       }
 
+      /**
+       * Sets the label, which can only be {@link GroupLabel#LIST}, like the {@code Literal} label of
+       * the Python class.
+       *
+       * @throws IllegalArgumentException if the label is not {@link GroupLabel#LIST}
+       */
       @Override
       public B label(final GroupLabel label) {
+        if (label != GroupLabel.LIST) {
+          throw new IllegalArgumentException("The label of a ListGroup must be LIST, not " + label);
+        }
+
         return super.label(label);
       }
     }
@@ -320,7 +331,8 @@ public class DoclingDocument {
 
   /**
    * A group of items that are rendered inline, like {@code InlineGroup} in Python docling-core. The
-   * label is always {@link GroupLabel#INLINE}.
+   * label is always {@link GroupLabel#INLINE}: the builder starts with it and rejects any other
+   * label. A plain {@link GroupItem} can have any label.
    */
   @JsonInclude(JsonInclude.Include.NON_EMPTY)
   @lombok.extern.jackson.Jacksonized
@@ -382,8 +394,18 @@ public class DoclingDocument {
         return super.name(name);
       }
 
+      /**
+       * Sets the label, which can only be {@link GroupLabel#INLINE}, like the {@code Literal} label of
+       * the Python class.
+       *
+       * @throws IllegalArgumentException if the label is not {@link GroupLabel#INLINE}
+       */
       @Override
       public B label(final GroupLabel label) {
+        if (label != GroupLabel.INLINE) {
+          throw new IllegalArgumentException("The label of an InlineGroup must be INLINE, not " + label);
+        }
+
         return super.label(label);
       }
     }

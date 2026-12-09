@@ -488,6 +488,15 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#074" class="md-nav__link">
+    <span class="md-ellipsis">
+      0.7.4
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#052" class="md-nav__link">
     <span class="md-ellipsis">
       0.5.2
@@ -967,6 +976,15 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#074" class="md-nav__link">
+    <span class="md-ellipsis">
+      0.7.4
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#052" class="md-nav__link">
     <span class="md-ellipsis">
       0.5.2
@@ -1150,6 +1168,18 @@
 <p>Docling Java 0.8.0 includes important breaking changes, along with new features, enhancements, and bug fixes. This page includes the highlights of the release, but you can also check out the full <a href="https://github.com/docling-project/docling-java/releases">release notes</a> for more details about each change.</p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">#</a></h2>
 <h3 id="080">0.8.0<a class="headerlink" href="#080" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Typed labels on all document items in <code>docling-core</code></strong> — <strong>Breaking:</strong> <code>PictureItem</code>, <code>TableItem</code>, <code>KeyValueItem</code> and <code>FormItem</code> now type <code>label</code> as <code>DocItemLabel</code> instead of <code>String</code>, like Python docling-core does. <code>getLabel()</code> returns a <code>DocItemLabel</code>, and the builders take one: <code>PictureItem.builder().label(DocItemLabel.CHART)</code> replaces <code>.label("chart")</code>. A JSON label that is not a <code>DocItemLabel</code> is rejected, as it is for text items.</li>
+<li><strong><code>DocItem.getLabel()</code> is never <code>null</code></strong> — Every document item type now has a default label, such as <code>title</code> for <code>TitleItem</code>, <code>text</code> for <code>TextItem</code>, <code>picture</code> for <code>PictureItem</code> and <code>field_item</code> for <code>FieldItem</code>, so an item built without a label has its default label, and <code>.label(null)</code> on a builder throws <code>IllegalArgumentException</code>. A picture, track, table, key-value item, form, field region or field item that is read from JSON without a label gets its default label, as in Python, and writes it when it is serialized. Text items still need their label in the JSON, because it is their type id. This is more lenient than Python in two ways: an explicit <code>"label": null</code> is also read as the default label, where Python rejects it, and these items accept any <code>DocItemLabel</code>, where Python only allows <code>picture</code> or <code>chart</code> for a picture and <code>table</code> or <code>document_index</code> for a table. For example, <code>{"label": "table"}</code> is a valid <code>PictureItem</code> here, but not in Python.</li>
+<li><strong>Class inheritance for meta and group types in <code>docling-core</code></strong> — <strong>Breaking:</strong> <code>PictureMeta</code> now extends <code>FloatingMeta</code>, which extends <code>BaseMeta</code>, like in Python docling-core, and <code>GroupItem</code> has the subclasses <code>ListGroup</code> and <code>InlineGroup</code>. Groups labeled <code>list</code> and <code>inline</code> are read as these subclasses, and the JSON is unchanged. The <code>ListGroup</code> and <code>InlineGroup</code> builders, including <code>toBuilder()</code>, start with their own label and throw <code>IllegalArgumentException</code> for any other label, while <code>GroupItem.builder()</code> takes any label and builds a plain <code>GroupItem</code>. To keep the JSON as it is, two kinds of groups are read differently from Python docling-core 2.108.0: a group labeled <code>ordered_list</code> stays a plain <code>GroupItem</code> labeled <code>ordered_list</code>, and a group without a label stays a plain <code>GroupItem</code> without a label, where Python reads both as a <code>ListGroup</code> labeled <code>list</code>. These classes now use Lombok's <code>@SuperBuilder</code>, so their builders are generic types (<code>BaseMeta.Builder&lt;?, ?&gt;</code> instead of <code>BaseMeta.Builder</code>), and a raw or non-generic reference to a builder type needs to change. <code>GroupItem</code> is now <code>sealed</code> and permits only these two subclasses, instead of being <code>final</code>.</li>
+<li><strong><code>DocItem.labelName()</code>, <code>NodeMeta</code> and <code>FloatingNodeMeta</code> are removed</strong> — <strong>Breaking:</strong> these were added in 0.7.4, and the typed labels and the meta classes above replace them:<ul>
+<li><code>DocItem.labelName()</code> → <code>DocItem.getLabel()</code></li>
+<li><code>NodeMeta</code> → <code>BaseMeta</code>, which <code>NodeItem.getMeta()</code> now returns</li>
+<li><code>FloatingNodeMeta</code> → <code>FloatingMeta</code>, which <code>FloatingItem.getMeta()</code> now returns</li>
+</ul>
+</li>
+</ul>
+<h3 id="074">0.7.4<a class="headerlink" href="#074" title="Permanent link">#</a></h3>
 <ul>
 <li><strong>Media tracks</strong> — <code>DoclingDocument.getTracks()</code> exposes media transcripts. Markdown export includes track captions, a placeholder for the cover image when present, and child cues. Plain text includes the captions and cues.</li>
 <li><strong>Export a <code>DoclingDocument</code> to Markdown and plain text</strong> — <code>DoclingDocument.toMarkdown()</code> and <code>DoclingDocument.toText()</code> export a document the way <code>export_to_markdown()</code> and <code>export_to_text()</code> of Python docling-core 2.108.0 do with their default options. The result is computed on the first call and cached. See <a href="../core/#exporting-to-markdown-and-plain-text">Exporting to Markdown and plain text</a>.</li>

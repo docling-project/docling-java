@@ -45,7 +45,7 @@ on:
         type: boolean
         default: true
       updateDefaultImage:
-        description: Open a PR bumping the default docling-serve image version to the newest passing tag
+        description: Open a PR updating the default docling-serve image version and tracked package versions
         required: true
         type: boolean
         default: true
@@ -93,21 +93,28 @@ jobs:
         run: |
           INPUT="${{ inputs.tags }}"
           TAGS=${INPUT:+$(echo "$INPUT" | tr -d ' ' | sed 's/,/ -t /g' | sed 's/^/-t /')}
-          echo "TAGS=$TAGS" >> $GITHUB_ENV
-      
+
           CREATE_GITHUB_ISSUE_FLAG="--create-github-issue"
           if [ "${{ inputs.createGithubIssue }}" == "false" ]; then
             CREATE_GITHUB_ISSUE_FLAG="--no-create-github-issue"
           fi
-      
-          echo "CREATE_GITHUB_ISSUE_FLAG=$CREATE_GITHUB_ISSUE_FLAG" >> $GITHUB_ENV
-          
+
+          UPDATE_DEFAULT_IMAGE_FLAG="--update-default-image"
+          if [ "${{ inputs.updateDefaultImage }}" == "false" ]; then
+            UPDATE_DEFAULT_IMAGE_FLAG="--no-update-default-image"
+          fi
+
           # Set defaults for scheduled runs
-          echo "PARALLELISM=${{ inputs.parallelism || '2' }}" >> $GITHUB_ENV
-          echo "IMAGE=${{ inputs.image || 'docling-project/docling-serve' }}" >> $GITHUB_ENV
-          echo "REGISTRY=${{ inputs.registry || 'ghcr.io' }}" >> $GITHUB_ENV
-          echo "OUTPUT_DIR=${{ inputs.outputDir || 'results' }}" >> $GITHUB_ENV
-          echo "EXCLUDE_TAGS_REGEX=${{ inputs.excludeTagsRegex || '^v0.*' }}" >> $GITHUB_ENV
+          {
+            echo "TAGS=$TAGS"
+            echo "CREATE_GITHUB_ISSUE_FLAG=$CREATE_GITHUB_ISSUE_FLAG"
+            echo "UPDATE_DEFAULT_IMAGE_FLAG=$UPDATE_DEFAULT_IMAGE_FLAG"
+            echo "PARALLELISM=${{ inputs.parallelism || '2' }}"
+            echo "IMAGE=${{ inputs.image || 'docling-project/docling-serve' }}"
+            echo "REGISTRY=${{ inputs.registry || 'ghcr.io' }}"
+            echo "OUTPUT_DIR=${{ inputs.outputDir || 'results' }}"
+            echo "EXCLUDE_TAGS_REGEX=${{ inputs.excludeTagsRegex || '^v0.*' }}"
+          } >> "$GITHUB_ENV"
 
       - name: Set up Java ${{ env.JAVA_VERSION }}
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -122,27 +129,46 @@ jobs:
         run: ./gradlew --no-daemon -Pjava.version=${{ env.JAVA_VERSION }} :docling-version-tests:build
 
       - name: Run version tester
+        id: run-tester
         working-directory: docling-testing/docling-version-tests
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           java -jar build/quarkus-app/quarkus-run.jar \
-            -p ${{ env.PARALLELISM }} \
-            -i ${{ env.IMAGE }} \
-            -r ${{ env.REGISTRY }} \
-            -o ${{ env.OUTPUT_DIR }} \
-            -e ${{ env.EXCLUDE_TAGS_REGEX }} \
+            -p "${{ env.PARALLELISM }}" \
+            -i "${{ env.IMAGE }}" \
+            -r "${{ env.REGISTRY }}" \
+            -o "${{ env.OUTPUT_DIR }}" \
+            -e "${{ env.EXCLUDE_TAGS_REGEX }}" \
             --cleanup-container-images \
-            ${{ env.TAGS }} ${{ env.CREATE_GITHUB_ISSUE_FLAG }}
+            --properties-file "${{ github.workspace }}/gradle.properties" \
+            --metadata-output "$GITHUB_OUTPUT" \
+            ${{ env.TAGS }} ${{ env.CREATE_GITHUB_ISSUE_FLAG }} ${{ env.UPDATE_DEFAULT_IMAGE_FLAG }}
 
       - name: Copy output markdown to docs
         id: copy-results
+        if: "!cancelled()"
         run: |
-          RESULTS_FILE="$(find docling-testing/docling-version-tests/${{ env.OUTPUT_DIR }} -name 'results.md' | sort | tail -n 1)"
-          echo "results-file=$RESULTS_FILE" >> "$GITHUB_OUTPUT"
-          cp "$RESULTS_FILE" docs/src/doc/docs/includes/docling-serve/serve-compatibility.md
+          if ! git diff --quiet -- gradle.properties; then
+            cp gradle.properties "${{ runner.temp }}/gradle.properties.updated"
+            git checkout -- gradle.properties
+          fi
+
+          RESULTS_FILE=""
+          if [ -d "docling-testing/docling-version-tests/${{ env.OUTPUT_DIR }}" ]; then
+            RESULTS_FILE="$(find "docling-testing/docling-version-tests/${{ env.OUTPUT_DIR }}" -name 'results.md' | sort | tail -n 1)"
+          fi
+
+          if [ -n "$RESULTS_FILE" ] && [ -f "$RESULTS_FILE" ]; then
+            echo "results-file=$RESULTS_FILE" >> "$GITHUB_OUTPUT"
+            echo "has-results=true" >> "$GITHUB_OUTPUT"
+            cp "$RESULTS_FILE" docs/src/doc/docs/includes/docling-serve/serve-compatibility.md
+          else
+            echo "has-results=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Generate fresh token for PR
+        if: "!cancelled() && ((steps.copy-results.outputs.has-results == 'true') || ((steps.run-tester.outputs.metadata-status == 'ok') && (steps.run-tester.outputs.updated == 'true')))"
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: pr-token
         with:
@@ -153,6 +179,7 @@ jobs:
 
       - name: Create docs PR
         id: create-pr
+        if: "!cancelled() && (steps.copy-results.outputs.has-results == 'true')"
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           token: ${{ steps.pr-token.outputs.token }}
@@ -172,35 +199,72 @@ jobs:
             area:docling-serve
 
       - name: Merge PR
-        if: (steps.create-pr.outputs.pull-request-operation == 'created') && steps.create-pr.outputs.pull-request-number
+        if: "!cancelled() && (steps.create-pr.outputs.pull-request-operation == 'created') && steps.create-pr.outputs.pull-request-number"
         env:
           GH_TOKEN: ${{ steps.pr-token.outputs.token }}
         run: gh pr merge --merge --admin --delete-branch "${{ steps.create-pr.outputs.pull-request-url }}"
 
-      - name: Bump default docling-serve image version
-        id: bump-image
-        if: (inputs.updateDefaultImage != false) && (env.IMAGE == 'docling-project/docling-serve') && (env.REGISTRY == 'ghcr.io')
-        run: ./.github/scripts/docling-serve-image-bump.sh "${{ steps.copy-results.outputs.results-file }}"
+      - name: Prepare version metadata PR
+        id: version-pr
+        if: "(steps.run-tester.outputs.metadata-status == 'ok') && (steps.run-tester.outputs.updated == 'true')"
+        env:
+          CURRENT_TAG: ${{ steps.run-tester.outputs.current-tag }}
+          SELECTED_TAG: ${{ steps.run-tester.outputs.selected-tag }}
+          UPDATE_TYPE: ${{ steps.run-tester.outputs.update-type }}
+          NEWER_FAILED_TAGS: ${{ steps.run-tester.outputs.newer-failed-tags }}
+          WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMPAT_TABLE_URL: ${{ github.server_url }}/${{ github.repository }}/blob/main/docs/src/doc/docs/includes/docling-serve/serve-compatibility.md
+        run: |
+          cp "${{ runner.temp }}/gradle.properties.updated" gradle.properties
 
-      - name: Create image bump PR
-        if: steps.bump-image.outputs.updated == 'true'
+          SKIPPED="${NEWER_FAILED_TAGS:-none}"
+
+          if [ "$UPDATE_TYPE" == "bump" ]; then
+            BRANCH="update-docling-serve-image/${SELECTED_TAG}"
+            TITLE="chore(testcontainers): bump default docling-serve image to ${SELECTED_TAG}"
+            BODY=$(cat <<EOF
+          Bumps the default docling-serve image version from \`${CURRENT_TAG}\` to \`${SELECTED_TAG}\` and updates the tracked Docling Serve package versions in \`gradle.properties\`.
+
+          \`${SELECTED_TAG}\` is the newest tag that passed the version tests in [${{ github.workflow }} run # ${{ github.run_number }}](${WORKFLOW_RUN_URL}). See the [compatibility table](${COMPAT_TABLE_URL}).
+
+          Newer tags that did not pass: ${SKIPPED}
+          EOF
+          )
+          else
+            BRANCH="refresh-docling-serve-versions/${SELECTED_TAG}"
+            TITLE="chore(deps): refresh docling-serve package versions for ${SELECTED_TAG}"
+            BODY=$(cat <<EOF
+          Refreshes the tracked Docling Serve package versions in \`gradle.properties\` from the \`uv.lock\` of \`${SELECTED_TAG}\` (the current \`doclingServeTag\` is unchanged).
+
+          Generated by [${{ github.workflow }} run # ${{ github.run_number }}](${WORKFLOW_RUN_URL}). See the [compatibility table](${COMPAT_TABLE_URL}).
+
+          Newer tags that did not pass: ${SKIPPED}
+          EOF
+          )
+          fi
+
+          {
+            echo "branch=${BRANCH}"
+            echo "title=${TITLE}"
+            echo "body<<EOF_PR_BODY"
+            echo "${BODY}"
+            echo "EOF_PR_BODY"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create version metadata PR
+        if: "(steps.run-tester.outputs.metadata-status == 'ok') && (steps.run-tester.outputs.updated == 'true')"
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           token: ${{ steps.pr-token.outputs.token }}
-          add-paths: docling-testcontainers/src/main/java/ai/docling/testcontainers/serve/config/DoclingServeContainerConfig.java
-          commit-message: "chore(testcontainers): bump default docling-serve image to ${{ steps.bump-image.outputs.new }}"
-          branch: update-docling-serve-image/${{ steps.bump-image.outputs.new }}
+          add-paths: gradle.properties
+          commit-message: ${{ steps.version-pr.outputs.title }}
+          branch: ${{ steps.version-pr.outputs.branch }}
           delete-branch: true
           base: main
           signoff: true
           sign-commits: true
-          title: "chore(testcontainers): bump default docling-serve image to ${{ steps.bump-image.outputs.new }}"
-          body: |
-            Bumps the default docling-serve image version from `${{ steps.bump-image.outputs.current }}` to `${{ steps.bump-image.outputs.new }}`.
-
-            `${{ steps.bump-image.outputs.new }}` is the newest tag that passed the version tests in [${{ github.workflow }} run # ${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). See the [compatibility table](${{ github.server_url }}/${{ github.repository }}/blob/main/docs/src/doc/docs/includes/docling-serve/serve-compatibility.md).
-
-            Newer tags that did not pass: ${{ steps.bump-image.outputs.skipped || 'none' }}
+          title: ${{ steps.version-pr.outputs.title }}
+          body: ${{ steps.version-pr.outputs.body }}
           labels: |
             automation
             version-upgrade

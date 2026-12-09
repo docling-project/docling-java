@@ -249,19 +249,15 @@ GitHub Actions workflow ([`version-tests.yml`](../../.github/workflows/version-t
     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-#### Automatic default image bump
+#### Automatic default image and package version updates
 
-After the compatibility table PR, the workflow runs
-[`.github/scripts/docling-serve-image-bump.sh`](../../.github/scripts/docling-serve-image-bump.sh)
-against the generated `results.md`. It picks the newest stable `vX.Y.Z` tag that passed
-(`✅ SUCCESS`) within the current major version of `DoclingServeContainerConfig.DOCLING_IMAGE_VERSION`
-and, if it is newer, opens a PR (branch `update-docling-serve-image/<version>`) for human review
-that updates the constant. Tags that failed are listed in the PR description.
+When `--update-default-image` is enabled (the default for scheduled runs; manual runs can disable it with the `updateDefaultImage` input), the tester selects the newest passing stable `vX.Y.Z` tag within the pinned major version of `doclingServeTag` in root `gradle.properties` (or keeps the current pin) and reconciles all tracked package versions from that tag's `uv.lock`.
 
-- Scheduled runs always bump; manual runs can disable it with the `updateDefaultImage` input
-  (default `true`).
-- The bump only runs for the `ghcr.io/docling-project/docling-serve` image.
-- To try it locally: `DRY_RUN=true .github/scripts/docling-serve-image-bump.sh path/to/results.md`
+- Only runs for the official `ghcr.io/docling-project/docling-serve` image.
+- Writes machine-readable outputs (`metadata-status`, `current-tag`, `selected-tag`, `update-type`, `updated`, `dry-run`, `newer-failed-tags`) via `--metadata-output "$GITHUB_OUTPUT"`.
+- After publishing the compatibility table PR, the workflow opens a separate PR staging only `gradle.properties` when `metadata-status == 'ok'` and `updated == 'true'` — using branch `update-docling-serve-image/<version>` for a tag bump or `refresh-docling-serve-versions/<version>` for a same-tag dependency refresh.
+- On a lookup failure, the tester exits non-zero after writing the compatibility report so the compatibility PR can still publish while the version PR is suppressed and the workflow job ends red.
+- To try it locally without modifying `gradle.properties`, pass `--update-default-image --properties-file ../../gradle.properties --dry-run`.
 
 ## Requirements
 

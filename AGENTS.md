@@ -201,6 +201,7 @@ All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html
 |---|---|---|
 | `build.yml` | push/PR to `main` | Builds each module on Java 17/21/25/27, runs `:buildSrc:test`, native tests (Jackson 2 and 3) on PRs, and builds the docs. |
 | `spotless.yml` | PR to `main` | `spotlessCheck` on Java 25. |
+| `verify-docling-serve-versions.yml` | PR to `main` / manual | Verifies tracked Docling Serve package versions against `uv.lock` when `gradle.properties` changed (no-op otherwise, safe as a required check). |
 | `test-reporting.yml` | after `build.yml` | Publishes test and coverage reports. |
 | `docs.yml` | push to `main`, release | Publishes the docs site to GitHub Pages. |
 | `release.yml` | merged PR changing `.github/project.yml` | Releases to Maven Central with JReleaser. |

@@ -1081,7 +1081,7 @@
 <h3 id="defaults">Defaults<a class="headerlink" href="#defaults" title="Permanent link">#</a></h3>
 <ul>
 <li>Default internal port: <code>5001</code> (exposed and mapped automatically)</li>
-<li>Default image: <code>ghcr.io/docling-project/docling-serve:&lt;version&gt;</code></li>
+<li>Default image: <code>ghcr.io/docling-project/docling-serve:&lt;version&gt;</code>, available as the compile-time constants <code>DoclingServeContainerConfig.DOCLING_IMAGE_VERSION</code> and <code>DoclingServeContainerConfig.DOCLING_IMAGE</code>. The version is the <code>doclingServeTag</code> that the project pins in its root <code>gradle.properties</code>, which the weekly version tests keep up to date with the newest passing release within the same major version.</li>
 <li>Default startup timeout: 1 minute</li>
 </ul>
 <h2 id="tips-and-caveats">Tips and caveats<a class="headerlink" href="#tips-and-caveats" title="Permanent link">#</a></h2>

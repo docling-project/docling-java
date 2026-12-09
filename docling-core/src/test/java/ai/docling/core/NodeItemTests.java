@@ -2,16 +2,23 @@ package ai.docling.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import tools.jackson.databind.json.JsonMapper;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -41,6 +48,7 @@ import ai.docling.core.DoclingDocument.SummaryMetaField;
 import ai.docling.core.DoclingDocument.TableItem;
 import ai.docling.core.DoclingDocument.TextItem;
 import ai.docling.core.DoclingDocument.TitleItem;
+import ai.docling.core.DoclingDocument.TrackItem;
 
 /**
  * Tests for the common node interfaces, which mirror {@code NodeItem}, {@code DocItem} and
@@ -50,6 +58,27 @@ class NodeItemTests {
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   private static final JsonMapper MAPPER3 = JsonMapper.builder().build();
+
+  /** The default label of every concrete {@link DocItem} type. */
+  private static final Map<Class<?>, DocItemLabel> DEFAULT_LABELS = new LinkedHashMap<>();
+
+  static {
+    DEFAULT_LABELS.put(TitleItem.class, DocItemLabel.TITLE);
+    DEFAULT_LABELS.put(SectionHeaderItem.class, DocItemLabel.SECTION_HEADER);
+    DEFAULT_LABELS.put(FieldHeadingItem.class, DocItemLabel.FIELD_HEADING);
+    DEFAULT_LABELS.put(ListItem.class, DocItemLabel.LIST_ITEM);
+    DEFAULT_LABELS.put(CodeItem.class, DocItemLabel.CODE);
+    DEFAULT_LABELS.put(FormulaItem.class, DocItemLabel.FORMULA);
+    DEFAULT_LABELS.put(TextItem.class, DocItemLabel.TEXT);
+    DEFAULT_LABELS.put(FieldValueItem.class, DocItemLabel.FIELD_VALUE);
+    DEFAULT_LABELS.put(PictureItem.class, DocItemLabel.PICTURE);
+    DEFAULT_LABELS.put(TrackItem.class, DocItemLabel.TRACK);
+    DEFAULT_LABELS.put(TableItem.class, DocItemLabel.TABLE);
+    DEFAULT_LABELS.put(KeyValueItem.class, DocItemLabel.KEY_VALUE_REGION);
+    DEFAULT_LABELS.put(FormItem.class, DocItemLabel.FORM);
+    DEFAULT_LABELS.put(FieldRegionItem.class, DocItemLabel.FIELD_REGION);
+    DEFAULT_LABELS.put(FieldItem.class, DocItemLabel.FIELD_ITEM);
+  }
 
   @Test
   @SuppressWarnings("deprecation")
@@ -75,19 +104,36 @@ class NodeItemTests {
   }
 
   @Test
-  void getLabelIsTheTypedLabelOfEveryDocItem() {
-    assertThat(PictureItem.builder().build().getLabel()).isEqualTo(DocItemLabel.PICTURE);
-    assertThat(TableItem.builder().build().getLabel()).isEqualTo(DocItemLabel.TABLE);
-    assertThat(KeyValueItem.builder().build().getLabel()).isEqualTo(DocItemLabel.KEY_VALUE_REGION);
-    assertThat(FormItem.builder().build().getLabel()).isEqualTo(DocItemLabel.FORM);
+  void everyDocItemTypeDefaultsToItsLabel() throws Exception {
+    assertThat(leafTypes(DocItem.class)).containsExactlyInAnyOrderElementsOf(DEFAULT_LABELS.keySet());
 
+    for (var entry : DEFAULT_LABELS.entrySet()) {
+      assertThat(build(builder(entry.getKey())).getLabel())
+          .as(entry.getKey().getSimpleName())
+          .isEqualTo(entry.getValue());
+    }
+  }
+
+  @Test
+  void builderKeepsTheLabelItIsGiven() {
+    assertThat(SectionHeaderItem.builder().label(DocItemLabel.SECTION_HEADER).build().getLabel()).isEqualTo(DocItemLabel.SECTION_HEADER);
+    assertThat(TextItem.builder().label(DocItemLabel.CHECKBOX_SELECTED).build().getLabel()).isEqualTo(DocItemLabel.CHECKBOX_SELECTED);
     assertThat(PictureItem.builder().label(DocItemLabel.CHART).build().getLabel()).isEqualTo(DocItemLabel.CHART);
     assertThat(TableItem.builder().label(DocItemLabel.DOCUMENT_INDEX).build().getLabel()).isEqualTo(DocItemLabel.DOCUMENT_INDEX);
+    assertThat(TitleItem.builder().build().toBuilder().build().getLabel()).isEqualTo(DocItemLabel.TITLE);
+  }
 
-    DocItem text = TextItem.builder().label(DocItemLabel.PARAGRAPH).build();
-    assertThat(text.getLabel()).isEqualTo(DocItemLabel.PARAGRAPH);
-    assertThat(FieldRegionItem.builder().label(DocItemLabel.FIELD_REGION).build().getLabel()).isEqualTo(DocItemLabel.FIELD_REGION);
-    assertThat(FieldItem.builder().label(DocItemLabel.FIELD_ITEM).build().getLabel()).isEqualTo(DocItemLabel.FIELD_ITEM);
+  @Test
+  void builderRejectsANullLabel() throws Exception {
+    for (Class<?> type : DEFAULT_LABELS.keySet()) {
+      Object builder = builder(type);
+      Method label = builder.getClass().getMethod("label", DocItemLabel.class);
+
+      assertThatThrownBy(() -> invoke(label, builder, (Object) null))
+          .as(type.getSimpleName())
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessage("label is marked non-null but is null");
+    }
   }
 
   @Test
@@ -95,19 +141,66 @@ class NodeItemTests {
     String json = """
         {"self_ref": "#/pictures/0", "label": "chart"}""";
     PictureItem chart = MAPPER.readValue(json, PictureItem.class);
+
     assertThat(chart.getLabel()).isEqualTo(DocItemLabel.CHART);
     assertThat(MAPPER.valueToTree(chart).get("label").asText()).isEqualTo("chart");
     assertThat(MAPPER3.readValue(json, PictureItem.class).getLabel()).isEqualTo(DocItemLabel.CHART);
 
     String index = """
         {"self_ref": "#/tables/0", "label": "document_index"}""";
+
     assertThat(MAPPER.readValue(index, TableItem.class).getLabel()).isEqualTo(DocItemLabel.DOCUMENT_INDEX);
     assertThat(MAPPER3.readValue(index, TableItem.class).getLabel()).isEqualTo(DocItemLabel.DOCUMENT_INDEX);
+  }
 
-    // a missing or null label takes the default label of the type, like in Python
-    assertThat(MAPPER.readValue("{\"self_ref\": \"#/forms/0\"}", FormItem.class).getLabel()).isEqualTo(DocItemLabel.FORM);
-    assertThat(MAPPER.readValue("{\"label\": null}", KeyValueItem.class).getLabel()).isEqualTo(DocItemLabel.KEY_VALUE_REGION);
-    assertThat(MAPPER3.readValue("{\"label\": null}", KeyValueItem.class).getLabel()).isEqualTo(DocItemLabel.KEY_VALUE_REGION);
+  /**
+   * A missing label takes the default label of the type, like in Python. A {@code null} label does
+   * too, which is more lenient than Python, where {@code "label": null} is rejected.
+   */
+  @ParameterizedTest
+  @ValueSource(classes = {
+      PictureItem.class,
+      TrackItem.class,
+      TableItem.class,
+      KeyValueItem.class,
+      FormItem.class,
+      FieldRegionItem.class,
+      FieldItem.class
+  })
+  void missingOrNullLabelInTheJsonIsTheDefaultLabel(Class<? extends DocItem> type) throws Exception {
+    DocItemLabel label = DEFAULT_LABELS.get(type);
+    String missing = """
+        {"self_ref": "#/items/0"}""";
+    String nullLabel = """
+        {"self_ref": "#/items/0", "label": null}""";
+
+    for (String json : List.of(missing, nullLabel)) {
+      DocItem item2 = MAPPER.readValue(json, type);
+      DocItem item3 = MAPPER3.readValue(json, type);
+
+      assertThat(item2.getLabel()).as(json).isEqualTo(label);
+      assertThat(item3.getLabel()).as(json).isEqualTo(label);
+      assertThat(tree2(item2).get("label").asText()).isEqualTo(label.name().toLowerCase(Locale.ROOT));
+      assertThat(tree3(item3).get("label").asString()).isEqualTo(label.name().toLowerCase(Locale.ROOT));
+    }
+  }
+
+  /** The label of a text item is its type id, so a text item has to carry its label in the JSON. */
+  @ParameterizedTest
+  @ValueSource(strings = {
+      "",
+      ", \"label\": null"
+  })
+  void textItemWithoutALabelIsRejected(String label) {
+    String json = """
+        {"texts": [{"self_ref": "#/texts/0", "orig": "a", "text": "a"%s}]}""".formatted(label);
+
+    assertThatThrownBy(() -> MAPPER.readValue(json, DoclingDocument.class))
+        .isInstanceOf(com.fasterxml.jackson.databind.exc.InvalidTypeIdException.class)
+        .hasMessageContaining("missing type id property 'label'");
+    assertThatThrownBy(() -> MAPPER3.readValue(json, DoclingDocument.class))
+        .isInstanceOf(tools.jackson.databind.exc.InvalidTypeIdException.class)
+        .hasMessageContaining("missing type id property 'label'");
   }
 
   @Test
@@ -212,6 +305,28 @@ class NodeItemTests {
       Object builderInstance = builder.invoke(null);
       NodeItem node = (NodeItem) builder.getReturnType().getMethod("build").invoke(builderInstance);
       assertThatCode(() -> MarkdownSerializer.serializeNode(doc, node)).as(type.getSimpleName()).doesNotThrowAnyException();
+    }
+  }
+
+  private static Object builder(Class<?> type) throws ReflectiveOperationException {
+    return type.getMethod("builder").invoke(null);
+  }
+
+  private static DocItem build(Object builder) throws ReflectiveOperationException {
+    return (DocItem) invoke(builder.getClass().getMethod("build"), builder);
+  }
+
+  /** Invokes the method and throws what it throws, instead of an {@link InvocationTargetException}. */
+  private static Object invoke(Method method, Object target, Object... args) throws ReflectiveOperationException {
+    try {
+      return method.invoke(target, args);
+    }
+    catch (InvocationTargetException e) {
+      if (e.getCause() instanceof RuntimeException cause) {
+        throw cause;
+      }
+
+      throw e;
     }
   }
 

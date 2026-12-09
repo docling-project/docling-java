@@ -791,7 +791,11 @@ public class DoclingDocument {
     /** {@code comments}: the references to the comments on this item. */
     List<FineRef> getComments();
 
-    /** {@code label}: the label of the item. */
+    /**
+     * {@code label}: the label of the item. It is never {@code null}: an item built without a label
+     * has the default label of its type, and so has an item read from JSON without a label, except
+     * for a text item, whose label is its type id and has to be in the JSON.
+     */
     DocItemLabel getLabel();
 
     /**
@@ -933,7 +937,9 @@ public class DoclingDocument {
     private BaseMeta meta;
 
     @JsonProperty("label")
-    private DocItemLabel label;
+    @lombok.NonNull
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.TITLE;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -1002,7 +1008,9 @@ public class DoclingDocument {
     private BaseMeta meta;
 
     @JsonProperty("label")
-    private DocItemLabel label;
+    @lombok.NonNull
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.SECTION_HEADER;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -1074,7 +1082,9 @@ public class DoclingDocument {
     private BaseMeta meta;
 
     @JsonProperty("label")
-    private DocItemLabel label;
+    @lombok.NonNull
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.FIELD_HEADING;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -1146,7 +1156,9 @@ public class DoclingDocument {
     private BaseMeta meta;
 
     @JsonProperty("label")
-    private DocItemLabel label;
+    @lombok.NonNull
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.LIST_ITEM;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -1222,7 +1234,9 @@ public class DoclingDocument {
     private FloatingMeta meta;
 
     @JsonProperty("label")
-    private DocItemLabel label;
+    @lombok.NonNull
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.CODE;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -1314,7 +1328,9 @@ public class DoclingDocument {
     private BaseMeta meta;
 
     @JsonProperty("label")
-    private DocItemLabel label;
+    @lombok.NonNull
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.FORMULA;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -1383,7 +1399,9 @@ public class DoclingDocument {
     private BaseMeta meta;
 
     @JsonProperty("label")
-    private DocItemLabel label;
+    @lombok.NonNull
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.TEXT;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -1452,7 +1470,9 @@ public class DoclingDocument {
     private BaseMeta meta;
 
     @JsonProperty("label")
-    private DocItemLabel label;
+    @lombok.NonNull
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.FIELD_VALUE;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -1526,6 +1546,7 @@ public class DoclingDocument {
 
     @JsonProperty("label")
     @JsonSetter(nulls = Nulls.SKIP)
+    @lombok.NonNull
     @lombok.Builder.Default
     private DocItemLabel label = DocItemLabel.PICTURE;
 
@@ -1605,6 +1626,8 @@ public class DoclingDocument {
     private FloatingMeta meta;
 
     @JsonProperty("label")
+    @JsonSetter(nulls = Nulls.SKIP)
+    @lombok.NonNull
     @lombok.Builder.Default
     private DocItemLabel label = DocItemLabel.TRACK;
 
@@ -1991,6 +2014,7 @@ public class DoclingDocument {
 
     @JsonProperty("label")
     @JsonSetter(nulls = Nulls.SKIP)
+    @lombok.NonNull
     @lombok.Builder.Default
     private DocItemLabel label = DocItemLabel.TABLE;
 
@@ -2201,6 +2225,7 @@ public class DoclingDocument {
 
     @JsonProperty("label")
     @JsonSetter(nulls = Nulls.SKIP)
+    @lombok.NonNull
     @lombok.Builder.Default
     private DocItemLabel label = DocItemLabel.KEY_VALUE_REGION;
 
@@ -2373,6 +2398,7 @@ public class DoclingDocument {
 
     @JsonProperty("label")
     @JsonSetter(nulls = Nulls.SKIP)
+    @lombok.NonNull
     @lombok.Builder.Default
     private DocItemLabel label = DocItemLabel.FORM;
 
@@ -2453,7 +2479,10 @@ public class DoclingDocument {
     private BaseMeta meta;
 
     @JsonProperty("label")
-    private DocItemLabel label;
+    @JsonSetter(nulls = Nulls.SKIP)
+    @lombok.NonNull
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.FIELD_REGION;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)
@@ -2511,7 +2540,10 @@ public class DoclingDocument {
     private BaseMeta meta;
 
     @JsonProperty("label")
-    private DocItemLabel label;
+    @JsonSetter(nulls = Nulls.SKIP)
+    @lombok.NonNull
+    @lombok.Builder.Default
+    private DocItemLabel label = DocItemLabel.FIELD_ITEM;
 
     @JsonProperty("prov")
     @JsonSetter(nulls = Nulls.AS_EMPTY)

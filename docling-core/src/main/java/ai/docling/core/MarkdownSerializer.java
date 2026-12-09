@@ -441,7 +441,7 @@ final class MarkdownSerializer {
   private Set<String> excludedRefs() {
     Set<String> refs = new HashSet<>();
     walk(null, true, true, node -> {
-      if ((node instanceof DocItem docItem) && (!EXPORT_LABELS.contains(labelOf(docItem)) || (layer(node) != ContentLayer.BODY))) {
+      if ((node instanceof DocItem docItem) && (!EXPORT_LABELS.contains(docItem.getLabel()) || (layer(node) != ContentLayer.BODY))) {
         refs.add(selfRef(node));
       }
     });
@@ -1310,14 +1310,6 @@ final class MarkdownSerializer {
           null;
     };
     return ((items != null) && (index >= 0) && (index < items.size())) ? items.get(index) : null;
-  }
-
-  /** The label of an item, or the default label of its type when the label is not set, like in Python. */
-  @SuppressWarnings("deprecation")
-  private static DocItemLabel labelOf(DocItem item) {
-    DocItemLabel label = item.getLabel();
-
-    return (label != null) ? label : DocItemLabel.valueOf(item.labelName().toUpperCase(Locale.ROOT));
   }
 
   private static boolean isGroup(@Nullable NodeItem item, GroupLabel label) {

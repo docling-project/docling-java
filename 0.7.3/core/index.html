@@ -587,6 +587,24 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#walking-a-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      Walking a document
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exporting-to-markdown-and-plain-text" class="md-nav__link">
+    <span class="md-ellipsis">
+      Exporting to Markdown and plain text
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -842,6 +860,24 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#walking-a-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      Walking a document
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exporting-to-markdown-and-plain-text" class="md-nav__link">
+    <span class="md-ellipsis">
+      Exporting to Markdown and plain text
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -897,6 +933,32 @@ reflection hints for these models are unnecessary.</p>
 <h2 id="core-concepts">Core concepts<a class="headerlink" href="#core-concepts" title="Permanent link">#</a></h2>
 <p>The <code>DoclingDocument</code> class is the primary representation of a document in Docling. It can be retrieved as the result of a document conversion process against a Docling Serve backend via the <a href="../docling-serve/serve-api/"><code>docling-serve-api</code></a> or <a href="../docling-serve/serve-client/"><code>docling-serve-client</code></a> modules.</p>
 <p>To learn more about the <code>DoclingDocument</code> model and related types, refer to the Docling documentation: <a href="https://docling-project.github.io/docling/concepts/docling_document/">Docling Document</a>.</p>
+<h2 id="walking-a-document">Walking a document<a class="headerlink" href="#walking-a-document" title="Permanent link">#</a></h2>
+<p>The nodes of a <code>DoclingDocument</code> share the interfaces <code>NodeItem</code>, <code>DocItem</code> and <code>FloatingItem</code>, which mirror the classes of the same names in Python docling-core. <code>NodeItem</code> gives access to <code>getSelfRef()</code>, <code>getParent()</code>, <code>getChildren()</code>, <code>getContentLayer()</code> and <code>getMeta()</code> for groups and all items, so you can walk the tree without checking the concrete type:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="n">DoclingDocument</span><span class="p">.</span><span class="na">NodeItem</span><span class="w"> </span><span class="n">node</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">node</span><span class="p">.</span><span class="na">getSelfRef</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; has &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">node</span><span class="p">.</span><span class="na">getChildren</span><span class="p">().</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; children&quot;</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">node</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">DoclingDocument</span><span class="p">.</span><span class="na">FloatingItem</span><span class="w"> </span><span class="n">floating</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;  and &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">floating</span><span class="p">.</span><span class="na">getCaptions</span><span class="p">().</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; captions&quot;</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>DocItem</code> adds <code>getProv()</code>, <code>getSource()</code>, <code>getComments()</code> and <code>labelName()</code>, and <code>FloatingItem</code> adds <code>getCaptions()</code>, <code>getReferences()</code>, <code>getFootnotes()</code> and <code>getImage()</code>. Media transcripts are available through <code>getTracks()</code>. Each <code>TrackItem</code> holds its cue references as children and can include captions, a cover image, and audio or video references. The interfaces are sealed, so the set of node types is known.</p>
+<h2 id="exporting-to-markdown-and-plain-text">Exporting to Markdown and plain text<a class="headerlink" href="#exporting-to-markdown-and-plain-text" title="Permanent link">#</a></h2>
+<p><code>DoclingDocument</code> can export itself to Markdown and to plain text, like the <code>export_to_markdown()</code> and <code>export_to_text()</code> methods of Python docling-core:</p>
+<div class="highlight"><pre><span></span><code><span class="n">DoclingDocument</span><span class="w"> </span><span class="n">doc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">...;</span><span class="w"> </span><span class="c1">// for example, the result of a conversion with Docling Serve</span>
+
+<span class="n">String</span><span class="w"> </span><span class="n">markdown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="na">toMarkdown</span><span class="p">();</span>
+<span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="na">toText</span><span class="p">();</span>
+</code></pre></div>
+<p>The output matches <code>export_to_markdown()</code> and <code>export_to_text()</code> of Python docling-core 2.108.0 with their default options: all body content, picture placeholders (<code>&lt;!-- image --&gt;</code>), no page breaks and no text wrapping. <code>toText()</code> is the Markdown export without Markdown syntax. Both results are computed on the first call and cached; the document is treated as Docling's immutable result.</p>
+<p>Not covered:</p>
+<ul>
+<li>Non-default export options (page breaks, page/label/range filters, embedded or referenced images, text wrapping, compact tables, layout caption placement)</li>
+<li>Custom meta fields (e.g. <code>docling_legacy__misc</code>) and the language, entities and code meta fields, which Python prints as raw object text such as <code>{'foo': 'bar'}</code></li>
+<li>tabulate's multi-line mode, which a cell containing <code>\r</code> switches on</li>
+<li>Python's load-time repairs: inline-group spacing for documents older than schema 1.11.0, misplaced list items, table children from rich cells (documents exported by docling-core/docling-serve already include these)</li>
+<li>Complex emoji sequences may not be measured exactly like wcwidth</li>
+</ul>
 
 
 

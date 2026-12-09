@@ -96,6 +96,18 @@ public final class VersionProperties {
    * after the last existing version property (or immediately after {@code doclingServeTrackedPackages} if none exist yet).
    */
   public String render(List<ResolvedPackage> resolved) {
+    return render(this.tag, resolved);
+  }
+
+  /**
+   * Renders the complete file with {@code doclingServeTag} set to {@code targetTag} and the tracked package versions
+   * updated or inserted in the file. When {@code targetTag} matches the current tag, the existing tag line is preserved byte for byte.
+   */
+  public String render(String targetTag, List<ResolvedPackage> resolved) {
+    if ((targetTag == null) || !TAG.matcher(targetTag).matches()) {
+      throw new VersionPropertiesException("'%s' is not a valid value for %s".formatted(targetTag, TAG_KEY));
+    }
+
     var expectedValues = resolved.stream()
         .collect(Collectors.toMap(ResolvedPackage::propertyName, ResolvedPackage::version, (first, duplicate) -> first, LinkedHashMap::new));
 
@@ -128,7 +140,10 @@ public final class VersionProperties {
       var line = lines[i];
       var key = extractKey(line);
 
-      if ((key != null) && expectedValues.containsKey(key)) {
+      if (TAG_KEY.equals(key) && !this.tag.equals(targetTag)) {
+        resultLines.add(TAG_KEY + "=" + targetTag);
+      }
+      else if ((key != null) && expectedValues.containsKey(key)) {
         resultLines.add(key + "=" + expectedValues.get(key));
         keysWritten.add(key);
       }

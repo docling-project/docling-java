@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.Callable;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
@@ -21,6 +22,8 @@ import ai.docling.client.tester.service.NamedThreadFactory;
 import ai.docling.client.tester.service.TagsTester;
 import ai.docling.client.tester.service.results.ResultsHandlers;
 import ai.docling.client.tester.versions.command.DoclingServeVersionsCommand;
+import ai.docling.client.tester.versions.service.VersionMetadataUpdater;
+import ai.docling.client.tester.versions.service.VersionMetadataUpdater.UpdateOptions;
 import ai.docling.testcontainers.serve.config.DoclingServeContainerConfig;
 
 import io.quarkus.logging.Log;
@@ -28,7 +31,7 @@ import io.quarkus.picocli.runtime.annotations.TopCommand;
 
 @TopCommand
 @Command(name = "docling-serve-version-tests", mixinStandardHelpOptions = true, subcommands = DoclingServeVersionsCommand.class)
-public class VersionTestsCommand implements Runnable {
+public class VersionTestsCommand implements Callable<Integer> {
   @Option(names = {
       "-p",
       "--parallelism"
@@ -85,18 +88,44 @@ public class VersionTestsCommand implements Runnable {
   }, description = "Cleanup the container images after the tests are complete.", negatable = true, defaultValue = "false")
   boolean cleanupContainerImages;
 
+  @Option(names = {
+      "--update-default-image"
+  }, description = "Update the default Docling Serve tag and tracked package versions in the root gradle.properties.", negatable = true, defaultValue = "false")
+  boolean updateDefaultImage;
+
+  @Option(names = {
+      "--properties-file"
+  }, description = "Path to the root gradle.properties file to update when --update-default-image is enabled.")
+  Path propertiesFile;
+
+  @Option(names = {
+      "--dry-run"
+  }, description = "Compute the metadata update without modifying the properties file or signaling PR eligibility.", negatable = true, defaultValue = "false")
+  boolean dryRun;
+
+  @Option(names = {
+      "--metadata-output"
+  }, description = {
+      "Path to append machine-readable metadata update results as key=value lines for CI/workflow steps (for example, --metadata-output \"$GITHUB_OUTPUT\").",
+      "Writes metadata-status, current-tag, selected-tag, update-type, updated, dry-run, and newer-failed-tags so downstream steps can act on the result without parsing logs or results.md."
+  })
+  Path metadataOutput;
+
   private final RegistryClientFactory clientFactory;
   private final TagsTester versionTester;
   private final ResultsHandlers resultsHandlers;
+  private final VersionMetadataUpdater versionMetadataUpdater;
 
-  public VersionTestsCommand(RegistryClientFactory clientFactory, TagsTester versionTester, ResultsHandlers resultsHandlers) {
+  public VersionTestsCommand(
+                             RegistryClientFactory clientFactory, TagsTester versionTester, ResultsHandlers resultsHandlers, VersionMetadataUpdater versionMetadataUpdater) {
     this.clientFactory = clientFactory;
     this.versionTester = versionTester;
     this.resultsHandlers = resultsHandlers;
+    this.versionMetadataUpdater = versionMetadataUpdater;
   }
 
   @Override
-  public void run() {
+  public Integer call() {
     var executor = Executors.newFixedThreadPool(this.parallelism, new NamedThreadFactory("VersionTester"));
 
     try {
@@ -108,6 +137,14 @@ public class VersionTestsCommand implements Runnable {
 
       var runOutputDir = getAndCreateOutputDirectory(results);
       this.resultsHandlers.handleResults(executor, results, runOutputDir);
+
+      var metadataOutcome = this.versionMetadataUpdater.update(
+          results, new UpdateOptions(
+              this.updateDefaultImage, this.propertiesFile, this.dryRun, this.createGithubIssue, this.metadataOutput
+          )
+      );
+
+      return metadataOutcome.exitCode();
     }
     finally {
       executor.shutdown();

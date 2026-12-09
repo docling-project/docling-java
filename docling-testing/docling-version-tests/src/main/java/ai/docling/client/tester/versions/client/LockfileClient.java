@@ -14,7 +14,7 @@ import io.smallrye.faulttolerance.api.ExponentialBackoff;
 public class LockfileClient {
   private final LockfileRestClient restClient;
 
-  LockfileClient(@RestClient LockfileRestClient restClient) {
+  protected LockfileClient(@RestClient LockfileRestClient restClient) {
     this.restClient = restClient;
   }
 

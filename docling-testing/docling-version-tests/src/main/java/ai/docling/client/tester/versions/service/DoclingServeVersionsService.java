@@ -64,6 +64,29 @@ public class DoclingServeVersionsService {
     return new VerificationResult(properties.tag(), differences);
   }
 
+  LoadedVersionProperties load(Path propertiesFile) {
+    var path = propertiesFile.toAbsolutePath();
+    var original = read(path);
+    var properties = VersionProperties.parse(original);
+
+    return new LoadedVersionProperties(path, original, properties);
+  }
+
+  ReconcileResult reconcile(LoadedVersionProperties loaded, String targetTag, boolean dryRun) {
+    var properties = loaded.properties();
+    var resolved = this.resolver.resolve(targetTag, properties.trackedPackages());
+    var differences = properties.differences(resolved);
+    var candidate = properties.render(targetTag, resolved);
+    var isChanged = !candidate.equals(loaded.originalContent());
+    var isTagChanged = !targetTag.equals(properties.tag());
+
+    if (isChanged && !dryRun) {
+      writeAtomically(loaded.path(), candidate);
+    }
+
+    return new ReconcileResult(properties.tag(), targetTag, resolved, differences, isChanged, isTagChanged, dryRun);
+  }
+
   private static String read(Path path) {
     try {
       return Files.readString(path, CHARSET);
@@ -113,5 +136,21 @@ public class DoclingServeVersionsService {
     public boolean isCurrent() {
       return this.differences.isEmpty();
     }
+  }
+
+  record LoadedVersionProperties(
+      Path path,
+      String originalContent,
+      VersionProperties properties) {
+  }
+
+  record ReconcileResult(
+      String currentTag,
+      String selectedTag,
+      List<ResolvedPackage> packages,
+      List<String> packageDifferences,
+      boolean isChanged,
+      boolean isTagChanged,
+      boolean isDryRun) {
   }
 }

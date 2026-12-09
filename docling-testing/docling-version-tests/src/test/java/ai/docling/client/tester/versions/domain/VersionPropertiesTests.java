@@ -70,6 +70,23 @@ class VersionPropertiesTests {
       assertThat(VersionProperties.parse(content).tag())
           .isEqualTo("v1.41.0");
     }
+
+    @Test
+    void updatesTagAndPackageVersionsTogetherWhilePreservingEverythingElse() {
+      var properties = VersionProperties.parse(VersionFixtures.staleProperties());
+
+      assertThat(properties.render("v1.42.0", BASELINE))
+          .isEqualTo(VersionFixtures.expectedProperties().replace("doclingServeTag=v1.41.0", "doclingServeTag=v1.42.0"));
+    }
+
+    @Test
+    void rejectsInvalidTargetTagWhenRendering() {
+      var properties = VersionProperties.parse(VersionFixtures.expectedProperties());
+
+      assertThatThrownBy(() -> properties.render("../main", BASELINE))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining("'../main' is not a valid value for doclingServeTag");
+    }
   }
 
   @Nested

@@ -7,6 +7,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import ai.docling.client.tester.versions.client.LockfileClient;
 import ai.docling.client.tester.versions.domain.LockedPackages;
 import ai.docling.client.tester.versions.domain.ResolvedPackage;
+import ai.docling.client.tester.versions.domain.TrackedPackage;
 import ai.docling.client.tester.versions.domain.VersionProperties;
 
 /**
@@ -21,8 +22,12 @@ class PackageVersionResolver {
   }
 
   List<ResolvedPackage> resolve(VersionProperties properties) {
-    var lockfile = this.lockfileClient.fetchLockfile(properties.tag());
+    return resolve(properties.tag(), properties.trackedPackages());
+  }
 
-    return LockedPackages.parse(properties.tag(), lockfile).resolve(properties.trackedPackages());
+  List<ResolvedPackage> resolve(String tag, List<TrackedPackage> trackedPackages) {
+    var lockfile = this.lockfileClient.fetchLockfile(tag);
+
+    return LockedPackages.parse(tag, lockfile).resolve(trackedPackages);
   }
 }

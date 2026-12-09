@@ -64,7 +64,11 @@ These map to the Picocli command `docling-serve-version-tests`.
 - `-r, --registry` (string, default `ghcr.io`): Which registry to query for tags and pull from.
 - `-o, --output` (path, default `results`): Output directory. A timestamped subfolder is created per run.
 - `-t, --tags` (multiple): Explicit list of tags to test. If omitted, the tool fetches all available version tags from the registry.
-- `-g, --create-github-issue` (boolean, default `true`): When enabled, and if configured with credentials, creates/updates a GitHub issue on failures.
+- `-g, --create-github-issue` (boolean, default `false`): When enabled, and if configured with credentials, creates a GitHub issue on test failures and opens/comments on a deduplicated metadata issue on candidate-tag lockfile lookup failures.
+- `--update-default-image` (boolean, negatable, default `false`): Reconciles `doclingServeTag` and the tracked Python package versions in the root `gradle.properties` from the in-memory test results (only runs for the official `ghcr.io/docling-project/docling-serve` image).
+- `--properties-file` (path): Path to the root `gradle.properties` file. Required when `--update-default-image` is enabled.
+- `--dry-run` (boolean, negatable, default `false`): Computes and logs the candidate metadata update without modifying `--properties-file`, signaling PR eligibility, or opening a metadata GitHub issue.
+- `--metadata-output` (path): Appends machine-readable `key=value` lines summarizing the metadata update for CI/workflow steps (for example, `--metadata-output "$GITHUB_OUTPUT"` in GitHub Actions). Writes `metadata-status` (`ok`, `skipped`, `lookup-failed`, `lookup-transient`), `current-tag`, `selected-tag`, `update-type` (`bump`, `refresh`, `none`), `updated` (`true`/`false`), `dry-run` (`true`/`false`), and `newer-failed-tags` (comma-separated). Downstream workflow steps read these keys directly without parsing logs or `results.md`.
 
 Examples:
 

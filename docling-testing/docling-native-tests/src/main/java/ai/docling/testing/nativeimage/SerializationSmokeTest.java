@@ -7,7 +7,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import ai.docling.core.DoclingDocument.DescriptionMetaField;
+import ai.docling.core.DoclingDocument.DocItemLabel;
+import ai.docling.core.DoclingDocument.GroupItem;
+import ai.docling.core.DoclingDocument.GroupLabel;
+import ai.docling.core.DoclingDocument.InlineGroup;
+import ai.docling.core.DoclingDocument.ListGroup;
+import ai.docling.core.DoclingDocument.PictureMeta;
 import ai.docling.core.DoclingDocument.SectionHeaderItem;
+import ai.docling.core.DoclingDocument.SummaryMetaField;
 import ai.docling.serve.api.chunk.request.HybridChunkDocumentRequest;
 import ai.docling.serve.api.chunk.response.ChunkDocumentResponse;
 import ai.docling.serve.api.convert.request.ConvertDocumentRequest;
@@ -34,6 +42,7 @@ public abstract class SerializationSmokeTest {
     verifyDuration();
     verifyPollResponse();
     verifyConvertResponse();
+    verifyDocumentBuilders();
     verifyChunk();
     verifyArtifacts();
     verifyValidationError();
@@ -81,15 +90,51 @@ public abstract class SerializationSmokeTest {
         {"document":{"filename":"document.pdf","json_content":{
           "name":"document.pdf","texts":[{
             "self_ref":"#/texts/0","label":"section_header","text":"Introduction","level":1
-          }]}},"status":"success","processing_time":0.25}
+          }],
+          "groups":[{"self_ref":"#/groups/0","name":"list","label":"list"},
+            {"self_ref":"#/groups/1","name":"inline","label":"inline"}],
+          "pictures":[{"self_ref":"#/pictures/0","label":"picture","meta":{
+            "summary":{"text":"A chart"},"description":{"text":"Bars"},
+            "classification":{"predictions":[{"class_name":"bar_chart","confidence":0.9}]}}}]
+        }},"status":"success","processing_time":0.25}
         """, ConvertDocumentResponse.class);
     var document = response.getDocument().getJsonContent();
     equal("document.pdf", document.getName());
     var heading = (SectionHeaderItem) document.getTexts().get(0);
     equal("Introduction", heading.getText());
     equal(1, heading.getLevel());
+    equal(ListGroup.class, document.getGroups().get(0).getClass());
+    equal(InlineGroup.class, document.getGroups().get(1).getClass());
+    var meta = document.getPictures().get(0).getMeta();
+    equal(DocItemLabel.PICTURE, document.getPictures().get(0).getLabel());
+    equal("A chart", meta.getSummary().getText());
+    equal("Bars", meta.getDescription().getText());
+    equal("bar_chart", meta.getClassification().getPredictions().get(0).getClassName());
     var restored = (InBodyConvertDocumentResponse) read(write(response), ConvertDocumentResponse.class);
-    equal("Introduction", ((SectionHeaderItem) restored.getDocument().getJsonContent().getTexts().get(0)).getText());
+    var restoredDocument = restored.getDocument().getJsonContent();
+    equal("Introduction", ((SectionHeaderItem) restoredDocument.getTexts().get(0)).getText());
+    equal(InlineGroup.class, restoredDocument.getGroups().get(1).getClass());
+    equal("Bars", restoredDocument.getPictures().get(0).getMeta().getDescription().getText());
+  }
+
+  // the builders of PictureMeta and ListGroup redeclare their inherited methods for --link-at-build-time
+  private void verifyDocumentBuilders() throws Exception {
+    var meta = PictureMeta.builder()
+        .summary(SummaryMetaField.builder().text("A chart").build())
+        .description(DescriptionMetaField.builder().text("Bars").build())
+        .build();
+    var restoredMeta = read(write(meta), PictureMeta.class);
+    equal("A chart", restoredMeta.getSummary().getText());
+    equal("Bars", restoredMeta.getDescription().getText());
+
+    var list = ListGroup.builder()
+        .selfRef("#/groups/0")
+        .name("list")
+        .build();
+    equal(GroupLabel.LIST, list.getLabel());
+    var restoredList = read(write(list), GroupItem.class);
+    equal(ListGroup.class, restoredList.getClass());
+    equal("#/groups/0", restoredList.getSelfRef());
   }
 
   private void verifyChunk() throws Exception {

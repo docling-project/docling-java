@@ -12,7 +12,9 @@ dependencies {
   implementation("io.quarkus:quarkus-info")
   implementation("io.quarkus:quarkus-rest-client-jackson")
   implementation("io.quarkus:quarkus-qute")
+  implementation("io.quarkus:quarkus-smallrye-fault-tolerance")
   implementation(libs.semver4j)
+  implementation(libs.tomlj)
   implementation(libs.assertj.core)
   implementation(libs.quarkus.github.api)
   implementation(project(":docling-serve-client"))
@@ -43,3 +45,30 @@ tasks.withType<JavaCompile> {
   options.encoding = "UTF-8"
   options.compilerArgs.add("-parameters")
 }
+
+// Metadata-only maintainer tasks. They run the Quarkus application's `serve-versions` subcommand, so the lockfile fetch goes through the same
+// retried CDI bean as the weekly run. They are not wired into any ordinary build task and do an upstream lookup on every invocation.
+val rootPropertiesPath = rootProject.layout.projectDirectory.file("gradle.properties").asFile.absolutePath
+
+fun registerServeVersionsTask(taskName: String, operation: String, taskDescription: String) =
+  tasks.register<JavaExec>(taskName) {
+    group = "docling serve versions"
+    description = taskDescription
+    dependsOn(tasks.named("quarkusBuild"))
+    classpath(layout.buildDirectory.file("quarkus-app/quarkus-run.jar"))
+    mainClass = "io.quarkus.bootstrap.runner.QuarkusEntryPoint"
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    args("serve-versions", operation, "--properties-file", rootPropertiesPath)
+  }
+
+registerServeVersionsTask(
+  "refreshDoclingServeVersions",
+  "refresh",
+  "Rewrites the generated Docling Serve package versions in the root gradle.properties for the current doclingServeTag."
+)
+
+registerServeVersionsTask(
+  "verifyDoclingServeVersions",
+  "verify",
+  "Fails if the generated Docling Serve package versions in the root gradle.properties differ from the current doclingServeTag's uv.lock."
+)

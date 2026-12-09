@@ -152,7 +152,7 @@ DoclingServeContainer container = new DoclingServeContainer(config);
 ### Defaults
 
 - Default internal port: `5001` (exposed and mapped automatically)
-- Default image: `ghcr.io/docling-project/docling-serve:<version>`
+- Default image: `ghcr.io/docling-project/docling-serve:<version>`, available as the compile-time constants `DoclingServeContainerConfig.DOCLING_IMAGE_VERSION` and `DoclingServeContainerConfig.DOCLING_IMAGE`. The version is the `doclingServeTag` that the project pins in its root `gradle.properties`, which the weekly version tests keep up to date with the newest passing release within the same major version.
 - Default startup timeout: 1 minute
 
 ## Tips and caveats

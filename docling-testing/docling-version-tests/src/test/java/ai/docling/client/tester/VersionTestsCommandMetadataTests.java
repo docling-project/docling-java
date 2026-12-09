@@ -1,0 +1,181 @@
+package ai.docling.client.tester;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+
+import jakarta.enterprise.inject.Alternative;
+import jakarta.inject.Singleton;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import ai.docling.client.tester.VersionTestsCommandMetadataTests.MetadataTestProfile;
+import ai.docling.client.tester.domain.TagTestResult;
+import ai.docling.client.tester.domain.TagTestResult.Result;
+import ai.docling.client.tester.domain.TagsTestRequest;
+import ai.docling.client.tester.domain.TagsTestResults;
+import ai.docling.client.tester.service.TagsTester;
+import ai.docling.client.tester.versions.VersionFixtures;
+import ai.docling.client.tester.versions.client.LockfileClient;
+import ai.docling.client.tester.versions.client.LockfileRejectedException;
+import ai.docling.client.tester.versions.client.LockfileUnavailableException;
+import ai.docling.client.tester.versions.domain.VersionMetadataExitCodes;
+
+import io.quarkus.test.junit.QuarkusTestProfile;
+import io.quarkus.test.junit.TestProfile;
+import io.quarkus.test.junit.main.QuarkusMainLauncher;
+import io.quarkus.test.junit.main.QuarkusMainTest;
+
+@QuarkusMainTest
+@TestProfile(MetadataTestProfile.class)
+class VersionTestsCommandMetadataTests {
+  @Test
+  void runsCompatibilityHandlersBeforeExitingNonZeroOnLookupFailure(QuarkusMainLauncher launcher, @TempDir Path tempDir) throws IOException {
+    var outputDir = tempDir.resolve("results");
+    var propertiesFile = tempDir.resolve("gradle.properties");
+    var metadataOutput = tempDir.resolve("metadata-output.txt");
+    Files.writeString(propertiesFile, VersionFixtures.expectedProperties(), StandardCharsets.ISO_8859_1);
+    var originalBytes = Files.readAllBytes(propertiesFile);
+
+    var result = launcher.launch(
+        "-t", "v1.42.0", "-t", "v1.43.0", "-o", outputDir.toString(), "--update-default-image", "--properties-file", propertiesFile.toString(), "--metadata-output", metadataOutput
+            .toString()
+    );
+
+    assertThat(result.exitCode())
+        .isEqualTo(VersionMetadataExitCodes.FAILED);
+
+    assertThat(propertiesFile)
+        .hasBinaryContent(originalBytes);
+
+    assertThat(findResultsMarkdown(outputDir))
+        .isPresent()
+        .get()
+        .satisfies(md -> assertThat(md).content().contains("v1.42.0").contains("v1.43.0"));
+
+    assertThat(Files.readString(metadataOutput))
+        .contains("metadata-status=lookup-failed\n")
+        .contains("current-tag=v1.41.0\n")
+        .contains("selected-tag=v1.43.0\n")
+        .contains("updated=false\n");
+  }
+
+  @Test
+  void runsCompatibilityHandlersBeforeExitingWithUnavailableCodeOnTransientFailure(QuarkusMainLauncher launcher, @TempDir Path tempDir) throws IOException {
+    var outputDir = tempDir.resolve("results");
+    var propertiesFile = tempDir.resolve("gradle.properties");
+    var metadataOutput = tempDir.resolve("metadata-output.txt");
+    Files.writeString(propertiesFile, VersionFixtures.expectedProperties(), StandardCharsets.ISO_8859_1);
+    var originalBytes = Files.readAllBytes(propertiesFile);
+
+    var result = launcher.launch(
+        "-t", "v1.44.0", "-o", outputDir.toString(), "--update-default-image", "--properties-file", propertiesFile.toString(), "--metadata-output", metadataOutput.toString()
+    );
+
+    assertThat(result.exitCode())
+        .isEqualTo(VersionMetadataExitCodes.UNAVAILABLE);
+
+    assertThat(propertiesFile)
+        .hasBinaryContent(originalBytes);
+
+    assertThat(findResultsMarkdown(outputDir))
+        .isPresent();
+
+    assertThat(Files.readString(metadataOutput))
+        .contains("metadata-status=lookup-transient\n")
+        .contains("selected-tag=v1.44.0\n")
+        .contains("updated=false\n");
+  }
+
+  @Test
+  void bumpsPropertiesFileAndWritesOutputsOnSuccess(QuarkusMainLauncher launcher, @TempDir Path tempDir) throws IOException {
+    var outputDir = tempDir.resolve("results");
+    var propertiesFile = tempDir.resolve("gradle.properties");
+    var metadataOutput = tempDir.resolve("metadata-output.txt");
+    Files.writeString(propertiesFile, VersionFixtures.expectedProperties(), StandardCharsets.ISO_8859_1);
+
+    var result = launcher.launch(
+        "-t", "v1.42.0", "-o", outputDir.toString(), "--update-default-image", "--properties-file", propertiesFile.toString(), "--metadata-output", metadataOutput.toString()
+    );
+
+    assertThat(result.exitCode())
+        .isEqualTo(VersionMetadataExitCodes.OK);
+
+    assertThat(Files.readString(propertiesFile, StandardCharsets.ISO_8859_1))
+        .isEqualTo(VersionFixtures.expectedProperties().replace("doclingServeTag=v1.41.0", "doclingServeTag=v1.42.0"));
+
+    assertThat(Files.readString(metadataOutput))
+        .isEqualTo("""
+            metadata-status=ok
+            current-tag=v1.41.0
+            selected-tag=v1.42.0
+            update-type=bump
+            updated=true
+            dry-run=false
+            newer-failed-tags=
+            """);
+
+    assertThat(findResultsMarkdown(outputDir))
+        .isPresent();
+  }
+
+  private static java.util.Optional<Path> findResultsMarkdown(Path outputDir) throws IOException {
+    try (var stream = Files.walk(outputDir)) {
+      return stream
+          .filter(path -> path.getFileName().toString().equals("results.md"))
+          .findFirst();
+    }
+  }
+
+  public static class MetadataTestProfile implements QuarkusTestProfile {
+    @Override
+    public Set<Class<?>> getEnabledAlternatives() {
+      return Set.of(StubTagsTester.class, StubLockfileClient.class);
+    }
+  }
+
+  @Singleton
+  @Alternative
+  public static class StubTagsTester extends TagsTester {
+    @Override
+    public TagsTestResults testTags(TagsTestRequest request) {
+      var results = request.tags().stream()
+          .map(tag -> TagTestResult.builder()
+              .tag(tag)
+              .result(Result.success("Passed"))
+              .build())
+          .toList();
+
+      return TagsTestResults.from(request)
+          .setResults(results)
+          .build();
+    }
+  }
+
+  @Singleton
+  @Alternative
+  public static class StubLockfileClient extends LockfileClient {
+    StubLockfileClient() {
+      super(null);
+    }
+
+    @Override
+    public String fetchLockfile(String tag) {
+      return switch (tag) {
+        case "v1.42.0" ->
+            VersionFixtures.lockfile();
+        case "v1.43.0" ->
+            throw new LockfileRejectedException(tag, 404);
+        case "v1.44.0" ->
+            throw new LockfileUnavailableException(tag, "HTTP 503", null);
+        default ->
+            VersionFixtures.lockfile();
+      };
+    }
+  }
+}

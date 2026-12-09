@@ -8,6 +8,9 @@ quarkus:
       logging:
         scope: request-response
       follow-redirects: true
+    docling-serve-lockfile:
+      url: https://raw.githubusercontent.com
+      follow-redirects: true
   qute:
     suffixes:
       - md
@@ -43,6 +46,8 @@ quarkus:
       github-container-registry:
         enable-local-proxy: false
         url: http://localhost:${quarkus.wiremock.devservices.port}
+      docling-serve-lockfile:
+        url: http://localhost:${quarkus.wiremock.devservices.port}
     wiremock:
       devservices:
         files-mapping: src/test/resources/wiremock
@@ -58,6 +63,12 @@ quarkus:
           level: ERROR
         "io.quarkiverse.wiremock.devservice.WireMockServer":
           level: ERROR
+    fault-tolerance:
+      "ai.docling.client.tester.versions.client.LockfileClient/fetchLockfile":
+        retry:
+          delay: 1
+          delay-unit: millis
+          jitter: 0
   docling-client-tester:
     log-requests: true
     log-responses: true

@@ -206,7 +206,7 @@ jobs:
 
       - name: Prepare version metadata PR
         id: version-pr
-        if: "(steps.run-tester.outputs.metadata-status == 'ok') && (steps.run-tester.outputs.updated == 'true')"
+        if: "!cancelled() && (steps.run-tester.outputs.metadata-status == 'ok') && (steps.run-tester.outputs.updated == 'true')"
         env:
           CURRENT_TAG: ${{ steps.run-tester.outputs.current-tag }}
           SELECTED_TAG: ${{ steps.run-tester.outputs.selected-tag }}
@@ -219,7 +219,10 @@ jobs:
 
           SKIPPED="${NEWER_FAILED_TAGS:-none}"
 
+          LABELS="automation version-upgrade area:docling-serve"
+
           if [ "$UPDATE_TYPE" == "bump" ]; then
+            LABELS="${LABELS} module:docling-testcontainers"
             BRANCH="update-docling-serve-image/${SELECTED_TAG}"
             TITLE="chore(testcontainers): bump default docling-serve image to ${SELECTED_TAG}"
             BODY=$(cat <<EOF
@@ -249,10 +252,13 @@ jobs:
             echo "body<<EOF_PR_BODY"
             echo "${BODY}"
             echo "EOF_PR_BODY"
+            echo "labels<<EOF_PR_LABELS"
+            echo "${LABELS}" | tr ' ' '\n'
+            echo "EOF_PR_LABELS"
           } >> "$GITHUB_OUTPUT"
 
       - name: Create version metadata PR
-        if: "(steps.run-tester.outputs.metadata-status == 'ok') && (steps.run-tester.outputs.updated == 'true')"
+        if: "!cancelled() && (steps.run-tester.outputs.metadata-status == 'ok') && (steps.run-tester.outputs.updated == 'true')"
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           token: ${{ steps.pr-token.outputs.token }}
@@ -265,8 +271,4 @@ jobs:
           sign-commits: true
           title: ${{ steps.version-pr.outputs.title }}
           body: ${{ steps.version-pr.outputs.body }}
-          labels: |
-            automation
-            version-upgrade
-            module:docling-testcontainers
-            area:docling-serve
+          labels: ${{ steps.version-pr.outputs.labels }}

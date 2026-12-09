@@ -7,11 +7,20 @@ import java.util.List;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import ai.docling.client.tester.versions.VersionFixtures;
 
 class VersionPropertiesTests {
   private static final List<ResolvedPackage> BASELINE = VersionFixtures.resolve(VersionFixtures.lockfile(), VersionFixtures.BASELINE_PACKAGES);
+  private static final String LIST_LINE = "doclingServeTrackedPackages=docling-slim,docling-core,tabulate,wcwidth";
+  private static final String GENERATED_LINES = "(?m)^[A-Za-z]+Version=.*\\R";
+
+  private static String withTrackedList(String content, List<String> names) {
+    return content.replace(LIST_LINE, "doclingServeTrackedPackages=" + String.join(",", names));
+  }
 
   @Nested
   class Rendering {
@@ -92,18 +101,28 @@ class VersionPropertiesTests {
   @Nested
   class Validation {
     @Test
-    void failsWhenTheTagOrTheListIsMissingOrDuplicated() {
-      var expected = VersionFixtures.expectedProperties();
+    void failsWhenTheTagIsMissing() {
+      var content = VersionFixtures.expectedProperties().replace("doclingServeTag=v1.41.0\n", "");
 
-      assertThatThrownBy(() -> VersionProperties.parse(expected.replace("doclingServeTag=v1.41.0\n", "")))
+      assertThatThrownBy(() -> VersionProperties.parse(content))
           .isInstanceOf(VersionPropertiesException.class)
           .hasMessageContaining("Expected 'doclingServeTag'");
+    }
 
-      assertThatThrownBy(() -> VersionProperties.parse(expected + "doclingServeTag=v1.42.0\n"))
+    @Test
+    void failsWhenTheTagIsDuplicated() {
+      var content = VersionFixtures.expectedProperties() + "doclingServeTag=v1.42.0\n";
+
+      assertThatThrownBy(() -> VersionProperties.parse(content))
           .isInstanceOf(VersionPropertiesException.class)
           .hasMessageContaining("defined more than once");
+    }
 
-      assertThatThrownBy(() -> VersionProperties.parse(expected.replace("doclingServeTrackedPackages=docling-slim,docling-core,tabulate,wcwidth\n", "")))
+    @Test
+    void failsWhenTheTrackedListIsMissing() {
+      var content = VersionFixtures.expectedProperties().replace(LIST_LINE + "\n", "");
+
+      assertThatThrownBy(() -> VersionProperties.parse(content))
           .isInstanceOf(VersionPropertiesException.class)
           .hasMessageContaining("Expected 'doclingServeTrackedPackages'");
     }
@@ -156,6 +175,178 @@ class VersionPropertiesTests {
   }
 
   @Nested
+  class GeneratedBlock {
+    @Test
+    void removesPropertiesOfPackagesNoLongerTracked() {
+      var names = List.of("docling-slim", "docling-core", "tabulate");
+      var content = withTrackedList(VersionFixtures.expectedProperties(), names);
+
+      assertThat(VersionProperties.parse(content).render(VersionFixtures.resolve(VersionFixtures.lockfile(), names)))
+          .isEqualTo(content.replace("wcwidthVersion=0.9.5\n", ""));
+    }
+
+    @Test
+    void writesTheBlockInTrackedListOrder() {
+      var names = List.of("wcwidth", "docling-slim", "docling-core", "tabulate");
+      var content = withTrackedList(VersionFixtures.expectedProperties(), names);
+
+      assertThat(VersionProperties.parse(content).render(VersionFixtures.resolve(VersionFixtures.lockfile(), names)))
+          .contains("""
+              # BEGIN generated Docling Serve package versions
+              # Do not edit these values by hand. The next run will overwrite them.
+              wcwidthVersion=0.9.5
+              doclingSlimVersion=2.155.0
+              doclingCoreVersion=2.108.0
+              tabulateVersion=0.10.0
+              # END generated Docling Serve package versions
+              """);
+    }
+
+    @Test
+    void insertsIntoAnEmptyBlockBetweenTheMarkers() {
+      var content = VersionFixtures.expectedProperties().replaceAll(GENERATED_LINES, "");
+
+      assertThat(VersionProperties.parse(content).render(BASELINE))
+          .isEqualTo(VersionFixtures.expectedProperties());
+    }
+
+    @Test
+    void restoresAnEditedNoticeComment() {
+      var content = VersionFixtures.expectedProperties().replace(VersionProperties.BLOCK_NOTICE, "# hand edited");
+
+      assertThat(VersionProperties.parse(content).render(BASELINE))
+          .isEqualTo(VersionFixtures.expectedProperties());
+    }
+
+    @Test
+    void toleratesExtraWhitespaceAroundTheMarkersAndKeepsThem() {
+      var content = VersionFixtures.expectedProperties()
+          .replace(VersionProperties.BLOCK_BEGIN, "  #  BEGIN generated Docling Serve package versions  ")
+          .replace(VersionProperties.BLOCK_END, "#END generated Docling Serve package versions\t");
+      var properties = VersionProperties.parse(content);
+
+      assertThat(properties.render(BASELINE))
+          .isEqualTo(content);
+
+      assertThat(properties.differences(BASELINE))
+          .isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "'# BEGIN generated Docling Serve package versions', found 0 and 1",
+        "'# END generated Docling Serve package versions', found 1 and 0"
+    })
+    void failsWhenAMarkerIsMissing(String marker, String counts) {
+      var content = VersionFixtures.expectedProperties().replace(marker + "\n", "");
+
+      assertThatThrownBy(() -> VersionProperties.parse(content))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining(counts)
+          .hasMessageContaining("Restore both marker lines");
+    }
+
+    @Test
+    void failsWhenAMarkerIsDuplicated() {
+      var content = VersionFixtures.expectedProperties() + VersionProperties.BLOCK_BEGIN + "\n";
+
+      assertThatThrownBy(() -> VersionProperties.parse(content))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining("found 2 and 1");
+    }
+
+    @Test
+    void failsWhenTheMarkersAreReversed() {
+      var content = VersionFixtures.expectedProperties()
+          .replace(VersionProperties.BLOCK_BEGIN, "@@")
+          .replace(VersionProperties.BLOCK_END, VersionProperties.BLOCK_BEGIN)
+          .replace("@@", VersionProperties.BLOCK_END);
+
+      assertThatThrownBy(() -> VersionProperties.parse(content))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining("followed by exactly one");
+    }
+
+    @Test
+    void failsBeforeAnyLookupWhenAGeneratedPropertyAlsoExistsOutsideTheBlock() {
+      var content = "pydanticVersion=pinned-elsewhere\n" + withTrackedList(VersionFixtures.expectedProperties(), List
+          .of("docling-slim", "docling-core", "tabulate", "wcwidth", "pydantic"));
+
+      assertThatThrownBy(() -> VersionProperties.parse(content))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining("'pydanticVersion', derived from tracked package 'pydantic', is already defined outside the generated block");
+    }
+
+    @Test
+    void failsWhenTheTagIsDefinedInsideTheBlock() {
+      var content = VersionFixtures.expectedProperties()
+          .replace("doclingServeTag=v1.41.0\n", "")
+          .replace(VersionProperties.BLOCK_NOTICE + "\n", VersionProperties.BLOCK_NOTICE + "\ndoclingServeTag=v1.41.0\n");
+
+      assertThatThrownBy(() -> VersionProperties.parse(content))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining("'doclingServeTag' must be defined outside the generated block");
+    }
+  }
+
+  @Nested
+  class PropertySyntax {
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "doclingServeTag v1.41.0",
+        "doclingServeTag\tv1.41.0"
+    })
+    void rejectsAWhitespaceSeparatedTag(String tagLine) {
+      var content = VersionFixtures.expectedProperties().replace("doclingServeTag=v1.41.0", tagLine);
+
+      assertThatThrownBy(() -> VersionProperties.parse(content))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining("must be written on a single line as doclingServeTag=<tag>");
+    }
+
+    @Test
+    void rejectsATagSplitAcrossLines() {
+      var content = VersionFixtures.expectedProperties().replace("doclingServeTag=v1.41.0", "doclingServeTag=v1.41.\\\n    0");
+
+      assertThatThrownBy(() -> VersionProperties.parse(content))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining("must be written on a single line");
+    }
+
+    @Test
+    void keepsAColonSeparatorWhenBumpingTheTag() {
+      var content = VersionFixtures.expectedProperties().replace("doclingServeTag=v1.41.0", "doclingServeTag : v1.41.0");
+
+      assertThat(VersionProperties.parse(content).render("v1.42.0", BASELINE))
+          .isEqualTo(content.replace("doclingServeTag : v1.41.0", "doclingServeTag : v1.42.0"));
+    }
+
+    @Test
+    void reportsAndReplacesAWhitespaceSeparatedGeneratedProperty() {
+      var properties = VersionProperties.parse(VersionFixtures.expectedProperties().replace("wcwidthVersion=0.9.5", "wcwidthVersion 0.9.4"));
+
+      assertThat(properties.differences(BASELINE))
+          .containsExactly("stale wcwidthVersion=0.9.4, expected 0.9.5");
+
+      assertThat(properties.render(BASELINE))
+          .isEqualTo(VersionFixtures.expectedProperties());
+    }
+
+    @Test
+    void acceptsATrackedListSplitAcrossLines() {
+      var content = VersionFixtures.expectedProperties().replace(LIST_LINE, "doclingServeTrackedPackages=docling-slim,docling-core,\\\n    tabulate,wcwidth");
+      var properties = VersionProperties.parse(content);
+
+      assertThat(properties.trackedPackages())
+          .extracting(TrackedPackage::name)
+          .containsExactlyElementsOf(VersionFixtures.BASELINE_PACKAGES);
+
+      assertThat(properties.render(BASELINE))
+          .isEqualTo(content);
+    }
+  }
+
+  @Nested
   class Differences {
     @Test
     void isEmptyForTheCorrectedBaseline() {
@@ -177,6 +368,24 @@ class VersionPropertiesTests {
 
       assertThat(VersionProperties.parse(content).differences(BASELINE))
           .containsExactly("missing wcwidthVersion=0.9.5");
+    }
+
+    @Test
+    void reportsPropertiesOfPackagesNoLongerTracked() {
+      var names = List.of("docling-slim", "docling-core", "tabulate");
+      var content = withTrackedList(VersionFixtures.expectedProperties(), names);
+
+      assertThat(VersionProperties.parse(content).differences(VersionFixtures.resolve(VersionFixtures.lockfile(), names)))
+          .containsExactly("unexpected wcwidthVersion=0.9.5 (no longer tracked)");
+    }
+
+    @Test
+    void reportsABlockThatIsNotInTrackedListOrder() {
+      var names = List.of("wcwidth", "docling-slim", "docling-core", "tabulate");
+      var content = withTrackedList(VersionFixtures.expectedProperties(), names);
+
+      assertThat(VersionProperties.parse(content).differences(VersionFixtures.resolve(VersionFixtures.lockfile(), names)))
+          .containsExactly("the generated block is not in tracked-list order or was edited by hand");
     }
 
     @Test

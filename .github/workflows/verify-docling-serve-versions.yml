@@ -58,7 +58,6 @@ jobs:
         if: steps.detect.outputs.should-verify == 'true'
         run: |
           if ! ./gradlew --no-daemon -Pjava.version=25 :docling-version-tests:verifyDoclingServeVersions; then
-            echo "::error title=Docling Serve version verification failed::The Docling Serve package versions in gradle.properties do not match the pinned tag's uv.lock."
-            echo "Run: ./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions"
+            echo "::error title=Docling Serve version verification failed::See the log of this step for the cause. If it lists differences in the generated versions, run ./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions on JDK 21+ and commit gradle.properties."
             exit 1
           fi

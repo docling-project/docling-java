@@ -3,6 +3,7 @@ package ai.docling.client.tester.versions.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -19,6 +20,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.kohsuke.github.GHException;
 
 import ai.docling.client.tester.domain.TagTestResult;
 import ai.docling.client.tester.domain.TagTestResult.Result;
@@ -27,6 +29,7 @@ import ai.docling.client.tester.versions.VersionFixtures;
 import ai.docling.client.tester.versions.client.LockfileClient;
 import ai.docling.client.tester.versions.client.LockfileUnavailableException;
 import ai.docling.client.tester.versions.domain.LockedPackageNotFoundException;
+import ai.docling.client.tester.versions.domain.VersionMetadataExitCodes;
 import ai.docling.client.tester.versions.service.VersionMetadataUpdater.MetadataStatus;
 import ai.docling.client.tester.versions.service.VersionMetadataUpdater.UpdateOptions;
 import ai.docling.client.tester.versions.service.VersionMetadataUpdater.UpdateOutcome;
@@ -65,7 +68,7 @@ class VersionMetadataUpdaterTests {
 
     assertThat(outcome)
         .extracting(UpdateOutcome::status, UpdateOutcome::updateType, UpdateOutcome::updated, UpdateOutcome::exitCode)
-        .containsExactly(MetadataStatus.SKIPPED, UpdateType.NONE, false, VersionMetadataUpdater.EXIT_OK);
+        .containsExactly(MetadataStatus.SKIPPED, UpdateType.NONE, false, VersionMetadataExitCodes.OK);
 
     assertThat(this.propertiesFile)
         .hasBinaryContent(originalBytes);
@@ -112,7 +115,7 @@ class VersionMetadataUpdaterTests {
         .extracting(
             UpdateOutcome::status, UpdateOutcome::currentTag, UpdateOutcome::selectedTag, UpdateOutcome::updateType, UpdateOutcome::updated, UpdateOutcome::dryRun, UpdateOutcome::newerFailedTags, UpdateOutcome::exitCode
         )
-        .containsExactly(MetadataStatus.OK, "v1.41.0", "v1.42.0", UpdateType.BUMP, true, false, List.of("v1.43.0"), VersionMetadataUpdater.EXIT_OK);
+        .containsExactly(MetadataStatus.OK, "v1.41.0", "v1.42.0", UpdateType.BUMP, true, false, List.of("v1.43.0"), VersionMetadataExitCodes.OK);
 
     assertThat(Files.readString(this.propertiesFile, StandardCharsets.ISO_8859_1))
         .isEqualTo(
@@ -145,7 +148,7 @@ class VersionMetadataUpdaterTests {
 
     assertThat(outcome)
         .extracting(UpdateOutcome::status, UpdateOutcome::currentTag, UpdateOutcome::selectedTag, UpdateOutcome::updateType, UpdateOutcome::updated, UpdateOutcome::exitCode)
-        .containsExactly(MetadataStatus.OK, "v1.41.0", "v1.41.0", UpdateType.REFRESH, true, VersionMetadataUpdater.EXIT_OK);
+        .containsExactly(MetadataStatus.OK, "v1.41.0", "v1.41.0", UpdateType.REFRESH, true, VersionMetadataExitCodes.OK);
 
     assertThat(Files.readString(this.propertiesFile, StandardCharsets.ISO_8859_1))
         .isEqualTo(VersionFixtures.expectedProperties());
@@ -178,7 +181,7 @@ class VersionMetadataUpdaterTests {
 
     assertThat(second)
         .extracting(UpdateOutcome::status, UpdateOutcome::updateType, UpdateOutcome::updated, UpdateOutcome::exitCode)
-        .containsExactly(MetadataStatus.OK, UpdateType.NONE, false, VersionMetadataUpdater.EXIT_OK);
+        .containsExactly(MetadataStatus.OK, UpdateType.NONE, false, VersionMetadataExitCodes.OK);
 
     assertThat(this.propertiesFile)
         .hasBinaryContent(bytesAfterFirst);
@@ -203,7 +206,7 @@ class VersionMetadataUpdaterTests {
 
     assertThat(outcome)
         .extracting(UpdateOutcome::status, UpdateOutcome::currentTag, UpdateOutcome::selectedTag, UpdateOutcome::updateType, UpdateOutcome::updated, UpdateOutcome::dryRun, UpdateOutcome::exitCode)
-        .containsExactly(MetadataStatus.OK, "v1.41.0", "v1.42.0", UpdateType.BUMP, false, true, VersionMetadataUpdater.EXIT_OK);
+        .containsExactly(MetadataStatus.OK, "v1.41.0", "v1.42.0", UpdateType.BUMP, false, true, VersionMetadataExitCodes.OK);
 
     assertThat(this.propertiesFile)
         .hasBinaryContent(originalBytes);
@@ -227,7 +230,7 @@ class VersionMetadataUpdaterTests {
 
     assertThat(outcome)
         .extracting(UpdateOutcome::status, UpdateOutcome::currentTag, UpdateOutcome::selectedTag, UpdateOutcome::updateType, UpdateOutcome::updated, UpdateOutcome::exitCode)
-        .containsExactly(MetadataStatus.LOOKUP_FAILED, "v1.41.0", "v1.43.0", UpdateType.NONE, false, VersionMetadataUpdater.EXIT_FAILED);
+        .containsExactly(MetadataStatus.LOOKUP_FAILED, "v1.41.0", "v1.43.0", UpdateType.NONE, false, VersionMetadataExitCodes.FAILED);
 
     assertThat(this.propertiesFile)
         .hasBinaryContent(originalBytes);
@@ -247,7 +250,7 @@ class VersionMetadataUpdaterTests {
 
     assertThat(outcome)
         .extracting(UpdateOutcome::status, UpdateOutcome::exitCode)
-        .containsExactly(MetadataStatus.LOOKUP_FAILED, VersionMetadataUpdater.EXIT_FAILED);
+        .containsExactly(MetadataStatus.LOOKUP_FAILED, VersionMetadataExitCodes.FAILED);
 
     verifyNoInteractions(this.issueReporter);
   }
@@ -263,7 +266,7 @@ class VersionMetadataUpdaterTests {
 
     assertThat(outcome)
         .extracting(UpdateOutcome::status, UpdateOutcome::currentTag, UpdateOutcome::selectedTag, UpdateOutcome::exitCode)
-        .containsExactly(MetadataStatus.LOOKUP_FAILED, "v1.41.0", "v1.41.0", VersionMetadataUpdater.EXIT_FAILED);
+        .containsExactly(MetadataStatus.LOOKUP_FAILED, "v1.41.0", "v1.41.0", VersionMetadataExitCodes.FAILED);
 
     assertThat(this.propertiesFile)
         .hasBinaryContent(originalBytes);
@@ -281,7 +284,7 @@ class VersionMetadataUpdaterTests {
 
     assertThat(outcome)
         .extracting(UpdateOutcome::status, UpdateOutcome::currentTag, UpdateOutcome::selectedTag, UpdateOutcome::updated, UpdateOutcome::exitCode)
-        .containsExactly(MetadataStatus.LOOKUP_TRANSIENT, "v1.41.0", "v1.42.0", false, VersionMetadataUpdater.EXIT_UNAVAILABLE);
+        .containsExactly(MetadataStatus.LOOKUP_TRANSIENT, "v1.41.0", "v1.42.0", false, VersionMetadataExitCodes.UNAVAILABLE);
 
     assertThat(this.propertiesFile)
         .hasBinaryContent(originalBytes);
@@ -294,12 +297,47 @@ class VersionMetadataUpdaterTests {
   }
 
   @Test
+  void stillWritesOutputsWhenIssueReportingFailsWithARuntimeException() throws IOException {
+    givenProperties(VersionFixtures.expectedProperties());
+    var lockfileMissingWcwidth = VersionFixtures.lockfile().replace("name = \"wcwidth\"", "name = \"other-pkg\"");
+    when(this.lockfileClient.fetchLockfile("v1.42.0")).thenReturn(lockfileMissingWcwidth);
+    doThrow(new GHException("paging failed")).when(this.issueReporter).reportCandidateFailure(eq("v1.42.0"), any());
+
+    var outcome = this.updater.update(officialResults(passed("v1.42.0")), options(true, false, true));
+
+    assertThat(outcome)
+        .extracting(UpdateOutcome::status, UpdateOutcome::exitCode)
+        .containsExactly(MetadataStatus.LOOKUP_FAILED, VersionMetadataExitCodes.FAILED);
+
+    assertThat(Files.readString(this.metadataOutput))
+        .contains("metadata-status=lookup-failed\n")
+        .contains("updated=false\n");
+  }
+
+  @Test
+  void neverReportsABumpWhenTheTagLineCannotBeRewritten() throws IOException {
+    var original = VersionFixtures.expectedProperties().replace("doclingServeTag=v1.41.0", "doclingServeTag v1.41.0");
+    givenProperties(original);
+
+    var outcome = this.updater.update(officialResults(passed("v1.42.0")), options(true, false, true));
+
+    assertThat(outcome)
+        .extracting(UpdateOutcome::status, UpdateOutcome::updateType, UpdateOutcome::updated, UpdateOutcome::exitCode)
+        .containsExactly(MetadataStatus.LOOKUP_FAILED, UpdateType.NONE, false, VersionMetadataExitCodes.FAILED);
+
+    assertThat(Files.readString(this.propertiesFile, StandardCharsets.ISO_8859_1))
+        .isEqualTo(original);
+
+    verifyNoInteractions(this.lockfileClient, this.issueReporter);
+  }
+
+  @Test
   void failsWhenPropertiesFileIsOmittedForEnabledRun() throws IOException {
     var outcome = this.updater.update(officialResults(passed("v1.42.0")), new UpdateOptions(true, null, false, true, this.metadataOutput));
 
     assertThat(outcome)
         .extracting(UpdateOutcome::status, UpdateOutcome::exitCode)
-        .containsExactly(MetadataStatus.LOOKUP_FAILED, VersionMetadataUpdater.EXIT_FAILED);
+        .containsExactly(MetadataStatus.LOOKUP_FAILED, VersionMetadataExitCodes.FAILED);
 
     verifyNoInteractions(this.lockfileClient, this.issueReporter);
   }

@@ -15,7 +15,7 @@ extraJavaModuleInfo {
 
 val generateDoclingImageVersion = tasks.register<ai.docling.gradle.testcontainers.GenerateDoclingImageVersion>("generateDoclingImageVersion") {
   group = "build"
-  description = "Generates the package-private DoclingImageVersion constant from the doclingServeTag Gradle property."
+  description = "Generates the package-private DoclingServeImageVersion constant from the doclingServeTag Gradle property."
   doclingServeTag = providers.gradleProperty("doclingServeTag")
   outputDirectory = layout.buildDirectory.dir("generated/sources/doclingImageVersion/java/main")
 }
@@ -25,7 +25,9 @@ sourceSets.named("main") {
 }
 
 tasks.withType<Test>().configureEach {
-  systemProperty("docling.serve.tag", providers.gradleProperty("doclingServeTag").get())
+  val doclingServeTag = providers.gradleProperty("doclingServeTag")
+  inputs.property("doclingServeTag", doclingServeTag)
+  jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Ddocling.serve.tag=${doclingServeTag.get()}") })
 }
 
 dependencies {

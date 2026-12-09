@@ -24,7 +24,7 @@ import ai.docling.client.tester.versions.VersionFixtures;
 import ai.docling.client.tester.versions.client.LockfileClient;
 import ai.docling.client.tester.versions.client.LockfileRejectedException;
 import ai.docling.client.tester.versions.client.LockfileUnavailableException;
-import ai.docling.client.tester.versions.service.VersionMetadataUpdater;
+import ai.docling.client.tester.versions.domain.VersionMetadataExitCodes;
 
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
@@ -48,7 +48,7 @@ class VersionTestsCommandMetadataTests {
     );
 
     assertThat(result.exitCode())
-        .isEqualTo(VersionMetadataUpdater.EXIT_FAILED);
+        .isEqualTo(VersionMetadataExitCodes.FAILED);
 
     assertThat(propertiesFile)
         .hasBinaryContent(originalBytes);
@@ -78,7 +78,7 @@ class VersionTestsCommandMetadataTests {
     );
 
     assertThat(result.exitCode())
-        .isEqualTo(VersionMetadataUpdater.EXIT_UNAVAILABLE);
+        .isEqualTo(VersionMetadataExitCodes.UNAVAILABLE);
 
     assertThat(propertiesFile)
         .hasBinaryContent(originalBytes);
@@ -104,7 +104,7 @@ class VersionTestsCommandMetadataTests {
     );
 
     assertThat(result.exitCode())
-        .isEqualTo(VersionMetadataUpdater.EXIT_OK);
+        .isEqualTo(VersionMetadataExitCodes.OK);
 
     assertThat(Files.readString(propertiesFile, StandardCharsets.ISO_8859_1))
         .isEqualTo(VersionFixtures.expectedProperties().replace("doclingServeTag=v1.41.0", "doclingServeTag=v1.42.0"));

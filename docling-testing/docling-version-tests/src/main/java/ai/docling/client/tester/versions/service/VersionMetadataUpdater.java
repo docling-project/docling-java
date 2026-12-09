@@ -15,6 +15,8 @@ import ai.docling.client.tester.domain.TagsTestResults;
 import ai.docling.client.tester.versions.client.LockfileUnavailableException;
 import ai.docling.client.tester.versions.domain.TagSelection;
 import ai.docling.client.tester.versions.domain.VersionMetadataException;
+import ai.docling.client.tester.versions.domain.VersionMetadataExitCodes;
+import ai.docling.client.tester.versions.service.DoclingServeVersionsService.LoadedVersionProperties;
 import ai.docling.client.tester.versions.service.DoclingServeVersionsService.ReconcileResult;
 import ai.docling.testcontainers.serve.config.DoclingServeContainerConfig;
 
@@ -28,10 +30,6 @@ import io.quarkus.logging.Log;
  */
 @ApplicationScoped
 public class VersionMetadataUpdater {
-  public static final int EXIT_OK = 0;
-  public static final int EXIT_FAILED = 2;
-  public static final int EXIT_UNAVAILABLE = 3;
-
   private static final String OFFICIAL_REGISTRY = "ghcr.io";
   private static final String OFFICIAL_IMAGE = DoclingServeContainerConfig.DOCLING_ORG + "/" + DoclingServeContainerConfig.DOCLING_IMAGE_NAME;
 
@@ -72,19 +70,20 @@ public class VersionMetadataUpdater {
   }
 
   private UpdateOutcome reconcileOfficialImage(TagsTestResults results, UpdateOptions options) {
-    var propertiesFile = options.propertiesFile();
-    DoclingServeVersionsService.LoadedVersionProperties loaded;
-    TagSelection selection;
-
     try {
-      loaded = this.versionsService.load(propertiesFile);
-      selection = TagSelection.select(loaded.properties().tag(), results);
+      var loaded = this.versionsService.load(options.propertiesFile());
+      var selection = TagSelection.select(loaded.properties().tag(), results);
+
+      return reconcileSelection(loaded, selection, options);
     }
     catch (VersionMetadataException e) {
+      // Only loading the file or selecting the tag gets here; reconcileSelection handles its own lookup failures.
       Log.error(e.getMessage());
       return failedOutcome("", "", options.dryRun(), List.of());
     }
+  }
 
+  private UpdateOutcome reconcileSelection(LoadedVersionProperties loaded, TagSelection selection, UpdateOptions options) {
     try {
       var reconciled = this.versionsService.reconcile(loaded, selection.selectedTag(), options.dryRun());
       var updateType = determineUpdateType(reconciled);
@@ -92,14 +91,15 @@ public class VersionMetadataUpdater {
       logSuccess(loaded.path(), reconciled, updateType, selection.newerFailedTags());
 
       return new UpdateOutcome(
-          MetadataStatus.OK, selection.currentTag(), selection.selectedTag(), updateType, updated, options.dryRun(), selection.newerFailedTags(), EXIT_OK
+          MetadataStatus.OK, selection.currentTag(), selection.selectedTag(), updateType, updated, options.dryRun(), selection.newerFailedTags(), VersionMetadataExitCodes.OK
       );
     }
     catch (LockfileUnavailableException e) {
       Log.errorf("Transient failure resolving uv.lock for tag %s after retries: %s", selection.selectedTag(), e.getMessage());
 
       return new UpdateOutcome(
-          MetadataStatus.LOOKUP_TRANSIENT, selection.currentTag(), selection.selectedTag(), UpdateType.NONE, false, options.dryRun(), selection.newerFailedTags(), EXIT_UNAVAILABLE
+          MetadataStatus.LOOKUP_TRANSIENT, selection.currentTag(), selection.selectedTag(), UpdateType.NONE, false, options.dryRun(), selection
+              .newerFailedTags(), VersionMetadataExitCodes.UNAVAILABLE
       );
     }
     catch (VersionMetadataException e) {
@@ -114,10 +114,11 @@ public class VersionMetadataUpdater {
   }
 
   private void reportCandidateFailure(String candidateTag, VersionMetadataException failure) {
+    // Reporting is best effort: github-api raises I/O failures while paging as the unchecked GHException, so runtime exceptions are caught too.
     try {
       this.issueReporter.reportCandidateFailure(candidateTag, failure);
     }
-    catch (IOException e) {
+    catch (IOException | RuntimeException e) {
       Log.errorf(e, "Failed to report version-metadata GitHub issue for candidate tag %s", candidateTag);
     }
   }
@@ -191,16 +192,16 @@ public class VersionMetadataUpdater {
       Files.writeString(path, content, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
     catch (IOException e) {
-      throw new RuntimeException("Could not write metadata output to %s".formatted(path), e);
+      throw new MetadataOutputException(path, e);
     }
   }
 
   private static UpdateOutcome skippedOutcome(boolean dryRun) {
-    return new UpdateOutcome(MetadataStatus.SKIPPED, "", "", UpdateType.NONE, false, dryRun, List.of(), EXIT_OK);
+    return new UpdateOutcome(MetadataStatus.SKIPPED, "", "", UpdateType.NONE, false, dryRun, List.of(), VersionMetadataExitCodes.OK);
   }
 
   private static UpdateOutcome failedOutcome(String currentTag, String selectedTag, boolean dryRun, List<String> newerFailedTags) {
-    return new UpdateOutcome(MetadataStatus.LOOKUP_FAILED, currentTag, selectedTag, UpdateType.NONE, false, dryRun, newerFailedTags, EXIT_FAILED);
+    return new UpdateOutcome(MetadataStatus.LOOKUP_FAILED, currentTag, selectedTag, UpdateType.NONE, false, dryRun, newerFailedTags, VersionMetadataExitCodes.FAILED);
   }
 
   public enum MetadataStatus {

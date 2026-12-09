@@ -37,6 +37,8 @@ Don't forget to indicate your Java version. We use Java 17 as the baseline for t
 
 Run Gradle with JDK 21 or later to include the `docling-version-tests` module. The same JDK is needed for the tasks that refresh or verify the Docling Serve version metadata in the root `gradle.properties` (see the [module README](docling-testing/docling-version-tests/README.md#docling-serve-version-metadata)).
 
+The default image constant of `docling-testcontainers` is generated from `doclingServeTag` at build time. After a fresh clone or a clean, run `./gradlew --no-daemon :docling-testcontainers:compileJava` once so your IDE can resolve `DoclingServeImageVersion`.
+
 ## Before you contribute
 
 To contribute, use GitHub Pull Requests, from your **own** fork.

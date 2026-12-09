@@ -1,6 +1,7 @@
 package ai.docling.testcontainers.serve;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assumptions.assumeThat;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -23,22 +24,26 @@ class DoclingServeContainerConstantsTests {
   }
 
   @Test
-  void publicImageConstantsAreUsableInAnnotationsAndMatchConfiguredTag() {
+  void publicImageConstantsAreUsableInAnnotations() {
     var pin = AnnotatedConsumer.class.getAnnotation(ImagePin.class);
-    var configuredTag = System.getProperty("docling.serve.tag");
 
     assertThat(pin)
-        .isNotNull();
-    assertThat(pin.version())
-        .isNotBlank()
-        .isEqualTo(DoclingServeContainerConfig.DOCLING_IMAGE_VERSION);
-    assertThat(pin.image())
-        .isEqualTo("ghcr.io/docling-project/docling-serve:%s".formatted(pin.version()))
-        .isEqualTo(DoclingServeContainerConfig.DOCLING_IMAGE);
+        .isNotNull()
+        .extracting(ImagePin::version, ImagePin::image)
+        .containsExactly(DoclingServeContainerConfig.DOCLING_IMAGE_VERSION, DoclingServeContainerConfig.DOCLING_IMAGE);
 
-    if (configuredTag != null) {
-      assertThat(pin.version())
-          .isEqualTo(configuredTag);
-    }
+    assertThat(pin.image())
+        .isEqualTo("ghcr.io/docling-project/docling-serve:%s".formatted(pin.version()));
+  }
+
+  @Test
+  void imageVersionMatchesTheConfiguredTag() {
+    // Gradle passes doclingServeTag from the root gradle.properties. Running the test outside Gradle skips this check instead of passing silently.
+    var configuredTag = System.getProperty("docling.serve.tag");
+    assumeThat(configuredTag)
+        .isNotBlank();
+
+    assertThat(DoclingServeContainerConfig.DOCLING_IMAGE_VERSION)
+        .isEqualTo(configuredTag);
   }
 }

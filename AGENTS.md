@@ -9,7 +9,7 @@ Guidance for coding agents (Claude Code, Codex, Copilot, and others) working in 
 - Multi-module Gradle build (Kotlin DSL). Convention plugins live in `buildSrc/`.
 - Java 17 is the baseline (`java.version=17` in `gradle.properties`). CI builds against 17, 21, 25 and 27.
 - The project version is read from `.github/project.yml` (`release.current-version`). Never set or bump a version in a build file.
-- The default Docling Serve image tag (`doclingServeTag`) and the locked versions of the tracked Python packages live in the root `gradle.properties`. Change them with the `:docling-version-tests` refresh task, not by hand, and read a version with `providers.gradleProperty("<name>Version")`.
+- The default Docling Serve image tag (`doclingServeTag`) and the tracked Python package list (`doclingServeTrackedPackages`) live in the root `gradle.properties` and are edited by hand. The `<name>Version` lines between the `# BEGIN generated` and `# END generated` markers are generated: never edit them or the markers. After changing the tag or the list, run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions` (Gradle on JDK 21+) and commit `gradle.properties`. Read a version with `providers.gradleProperty("<name>Version")`. `DoclingServeContainerConfig.DOCLING_IMAGE_VERSION` is generated from `doclingServeTag`; never put a literal back.
 - All dependency versions live in the version catalog `gradle/libs.versions.toml`. Reference dependencies as `libs.*` and never hardcode a version in `build.gradle.kts`.
 
 ## Repository layout
@@ -214,5 +214,7 @@ All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html
 - **`delombok` and `module-info.java`:** the Lombok plugin cannot process `module-info.java`, so `docling-lombok` renames it to `module-info.java.bak` during `delombok` and restores it afterward. Do not remove this workaround. If a build is interrupted and a `.bak` file is left behind, restore it.
 - **`:docling-version-tests` is missing on JDK 17:** Quarkus needs Java 21+ at configuration time, so `settings.gradle.kts` includes the project only on JDK 21+. Run Gradle itself on JDK 21+ to build it.
 - **Configuration cache is on** (`org.gradle.configuration-cache=true`). Build logic must be configuration-cache compatible: use providers and lazy task configuration, and don't read project state at execution time.
+- **`verify-docling-serve-versions` fails on a PR:** the generated versions in `gradle.properties` don't match the tag's `uv.lock`. Run the refresh task and commit the result; don't hand-edit the values. The step's log lists each difference.
+- **`DoclingServeImageVersion` cannot be resolved in the IDE:** it is generated into `docling-testcontainers/build/generated/sources/doclingImageVersion` by `:docling-testcontainers:generateDoclingImageVersion`. Run `./gradlew --no-daemon :docling-testcontainers:compileJava` once after a fresh clone or a clean.
 - **Container runtime:** Testcontainers tests fail without Docker or Podman. If the image pull times out, raise `TESTCONTAINERS_PULL_TIMEOUT` (CI uses 600 seconds).
 - **Unknown enum values:** upstream enums such as `FailureCategory` are extensible. The default mappers in `docling-serve-client` read unknown values as `UNKNOWN`; keep that behavior when adding enums mirrored from Docling Serve.

@@ -22,7 +22,7 @@ import io.quarkus.logging.Log;
  */
 @ApplicationScoped
 public class DoclingServeVersionsService {
-  // Properties files are ISO-8859-1, which also guarantees a lossless round trip of every byte outside the generated block.
+  // Properties files are ISO-8859-1, which also guarantees a lossless round trip of every byte outside the generated block and the tag line.
   private static final Charset CHARSET = StandardCharsets.ISO_8859_1;
 
   private final PackageVersionResolver resolver;
@@ -32,8 +32,8 @@ public class DoclingServeVersionsService {
   }
 
   /**
-   * Rewrites only the generated block for the file's current tag. The file is replaced atomically and only when its content changes. Nothing is
-   * written when validation or the lookup fails.
+   * Rebuilds the generated block for the file's current tag, in tracked-list order, and removes entries for packages that are no longer tracked.
+   * The file is replaced atomically and only when its content changes. Nothing is written when validation or the lookup fails.
    */
   public RefreshResult refresh(Path propertiesFile) {
     var path = propertiesFile.toAbsolutePath();
@@ -42,6 +42,8 @@ public class DoclingServeVersionsService {
     var resolved = this.resolver.resolve(properties);
     var candidate = properties.render(resolved);
     var isChanged = !candidate.equals(original);
+
+    logRemovedProperties(properties, resolved);
 
     if (isChanged) {
       writeAtomically(path, candidate);
@@ -55,7 +57,8 @@ public class DoclingServeVersionsService {
   }
 
   /**
-   * Compares the entire generated block with the expected versions for the file's current tag. Never writes.
+   * Compares the generated block with what a refresh would write for the file's current tag: missing, stale and untracked entries, and the block's
+   * order. Never writes.
    */
   public VerificationResult verify(Path propertiesFile) {
     var properties = VersionProperties.parse(read(propertiesFile.toAbsolutePath()));
@@ -80,11 +83,19 @@ public class DoclingServeVersionsService {
     var isChanged = !candidate.equals(loaded.originalContent());
     var isTagChanged = !targetTag.equals(properties.tag());
 
+    logRemovedProperties(properties, resolved);
+
     if (isChanged && !dryRun) {
       writeAtomically(loaded.path(), candidate);
     }
 
     return new ReconcileResult(properties.tag(), targetTag, resolved, differences, isChanged, isTagChanged, dryRun);
+  }
+
+  private static void logRemovedProperties(VersionProperties properties, List<ResolvedPackage> resolved) {
+    for (var removed : properties.untrackedProperties(resolved)) {
+      Log.infof("%s is no longer tracked, so it is dropped from the generated block", removed);
+    }
   }
 
   private static String read(Path path) {

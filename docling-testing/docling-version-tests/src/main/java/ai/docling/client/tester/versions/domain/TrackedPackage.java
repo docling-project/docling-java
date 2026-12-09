@@ -18,6 +18,15 @@ public record TrackedPackage(
     String name,
     String normalizedName,
     String propertyName) {
+  public TrackedPackage {
+    var isConsistent = PackageNames.isValid(normalizedName) && normalizedName.equals(PackageNames.normalize(name)) && propertyName.equals(PackageNames
+        .propertyName(normalizedName));
+
+    if (!isConsistent) {
+      throw new VersionPropertiesException("Inconsistent tracked package: name '%s', normalized name '%s', property '%s'".formatted(name, normalizedName, propertyName));
+    }
+  }
+
   static TrackedPackage of(String name) {
     var stripped = Objects.requireNonNullElse(name, "").strip();
     var normalized = PackageNames.normalize(stripped);

@@ -2,7 +2,10 @@ package ai.docling.client.tester.versions.service;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.Spliterator;
+import java.util.Spliterators;
 import java.util.regex.Pattern;
+import java.util.stream.StreamSupport;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -61,20 +64,19 @@ public class VersionMetadataIssueReporter {
     return github.getRepository(this.config.github().issueCreation().repoPath());
   }
 
-  private Optional<GHIssue> findExistingIssue(GHRepository repo, String candidateTag) throws IOException {
+  private Optional<GHIssue> findExistingIssue(GHRepository repo, String candidateTag) {
     var tagPattern = Pattern.compile("(^|\\s)%s($|\\s)".formatted(Pattern.quote(candidateTag)));
-    GHIssue match = null;
+    var openAutomationIssues = repo.queryIssues()
+        .state(GHIssueState.OPEN)
+        .label(LABEL_AUTOMATION)
+        .list();
 
-    for (var issue : repo.queryIssues().state(GHIssueState.OPEN).label(LABEL_AUTOMATION).list()) {
-      var title = issue.getTitle();
-
-      if ((title != null) && title.startsWith(TITLE_PREFIX) && tagPattern.matcher(title).find()) {
-        match = issue;
-        break;
-      }
-    }
-
-    return Optional.ofNullable(match);
+    // Streams lazily, so paging stops at the first match.
+    return StreamSupport.stream(Spliterators.spliteratorUnknownSize(openAutomationIssues.iterator(), Spliterator.ORDERED), false)
+        .filter(issue -> Optional.ofNullable(issue.getTitle())
+            .filter(title -> title.startsWith(TITLE_PREFIX) && tagPattern.matcher(title).find())
+            .isPresent())
+        .findFirst();
   }
 
   static String formatTitle(String candidateTag) {

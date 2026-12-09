@@ -1,5 +1,6 @@
 package ai.docling.client.tester.versions.domain;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,6 +19,12 @@ import org.tomlj.TomlTable;
 public record LockedPackages(
     String tag,
     Map<String, SortedSet<String>> versionsByNormalizedName) {
+  public LockedPackages {
+    versionsByNormalizedName = versionsByNormalizedName.entrySet()
+        .stream()
+        .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> Collections.unmodifiableSortedSet(new TreeSet<>(entry.getValue()))));
+  }
+
   public static LockedPackages parse(String tag, String lockfile) {
     var result = Toml.parse(lockfile);
 
@@ -40,7 +47,7 @@ public record LockedPackages(
       return new LockedPackages(tag, versions);
     }
     catch (TomlInvalidTypeException e) {
-      throw new MalformedLockfileException(tag, "a [[package]] table has a name or version that is not a string");
+      throw new MalformedLockfileException(tag, "a [[package]] entry is not a table, or its name or version is not a string");
     }
   }
 

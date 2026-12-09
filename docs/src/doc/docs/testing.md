@@ -101,7 +101,7 @@ The root `gradle.properties` pins one Docling Serve image tag (`doclingServeTag`
 ./gradlew --no-daemon :docling-version-tests:verifyDoclingServeVersions
 ```
 
-Other modules read a value, for example `providers.gradleProperty("wcwidthVersion")`. See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#docling-serve-version-metadata) for the details.
+Edit only `doclingServeTag` and `doclingServeTrackedPackages` by hand. The versions between the `# BEGIN generated` and `# END generated` markers are rewritten by the refresh task, which also removes packages you stop tracking. Other modules read a value, for example `providers.gradleProperty("wcwidthVersion")`. See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#docling-serve-version-metadata) for the details.
 
 ## What the tool verifies
 

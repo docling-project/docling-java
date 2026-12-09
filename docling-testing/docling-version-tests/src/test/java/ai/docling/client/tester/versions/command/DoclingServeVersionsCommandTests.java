@@ -14,6 +14,7 @@ import ai.docling.client.tester.versions.VersionFixtures;
 import ai.docling.client.tester.versions.client.LockfileUnavailableException;
 import ai.docling.client.tester.versions.command.DoclingServeVersionsCommand.Operation;
 import ai.docling.client.tester.versions.domain.LockedPackageNotFoundException;
+import ai.docling.client.tester.versions.domain.VersionMetadataExitCodes;
 import ai.docling.client.tester.versions.service.DoclingServeVersionsService;
 import ai.docling.client.tester.versions.service.DoclingServeVersionsService.RefreshResult;
 import ai.docling.client.tester.versions.service.DoclingServeVersionsService.VerificationResult;
@@ -33,46 +34,46 @@ class DoclingServeVersionsCommandTests {
 
   @Test
   void refreshExitsWithZero() {
-    this.command.operation = Operation.refresh;
+    this.command.operation = Operation.REFRESH;
     when(this.service.refresh(FILE)).thenReturn(new RefreshResult("v1.41.0", VersionFixtures.resolve(VersionFixtures.lockfile(), VersionFixtures.BASELINE_PACKAGES), true));
 
     assertThat(this.command.call())
-        .isEqualTo(DoclingServeVersionsCommand.EXIT_OK);
+        .isEqualTo(VersionMetadataExitCodes.OK);
   }
 
   @Test
   void verifyExitsWithZeroWhenCurrent() {
-    this.command.operation = Operation.verify;
+    this.command.operation = Operation.VERIFY;
     when(this.service.verify(FILE)).thenReturn(new VerificationResult("v1.41.0", List.of()));
 
     assertThat(this.command.call())
-        .isEqualTo(DoclingServeVersionsCommand.EXIT_OK);
+        .isEqualTo(VersionMetadataExitCodes.OK);
   }
 
   @Test
   void verifyExitsWithDriftWhenTheFileIsStale() {
-    this.command.operation = Operation.verify;
+    this.command.operation = Operation.VERIFY;
     when(this.service.verify(FILE)).thenReturn(new VerificationResult("v1.41.0", List.of("stale wcwidthVersion=0.9.4, expected 0.9.5")));
 
     assertThat(this.command.call())
-        .isEqualTo(DoclingServeVersionsCommand.EXIT_DRIFT);
+        .isEqualTo(VersionMetadataExitCodes.DRIFT);
   }
 
   @Test
   void validationAndLookupFailuresExitWithFailed() {
-    this.command.operation = Operation.refresh;
+    this.command.operation = Operation.REFRESH;
     when(this.service.refresh(FILE)).thenThrow(new LockedPackageNotFoundException("no-such-package", "v1.41.0"));
 
     assertThat(this.command.call())
-        .isEqualTo(DoclingServeVersionsCommand.EXIT_FAILED);
+        .isEqualTo(VersionMetadataExitCodes.FAILED);
   }
 
   @Test
   void anUnavailableLockfileExitsWithItsOwnCode() {
-    this.command.operation = Operation.verify;
+    this.command.operation = Operation.VERIFY;
     when(this.service.verify(FILE)).thenThrow(new LockfileUnavailableException("v1.41.0", "HTTP 503", null));
 
     assertThat(this.command.call())
-        .isEqualTo(DoclingServeVersionsCommand.EXIT_UNAVAILABLE);
+        .isEqualTo(VersionMetadataExitCodes.UNAVAILABLE);
   }
 }

@@ -94,6 +94,7 @@ public class VersionTestsCommand implements Callable<Integer> {
   boolean updateDefaultImage;
 
   @Option(names = {
+      "-f",
       "--properties-file"
   }, description = "Path to the root gradle.properties file to update when --update-default-image is enabled.")
   Path propertiesFile;

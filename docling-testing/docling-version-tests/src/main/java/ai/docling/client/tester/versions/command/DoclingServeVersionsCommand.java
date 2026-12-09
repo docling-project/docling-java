@@ -9,6 +9,7 @@ import java.util.concurrent.Callable;
 
 import ai.docling.client.tester.versions.client.LockfileUnavailableException;
 import ai.docling.client.tester.versions.domain.VersionMetadataException;
+import ai.docling.client.tester.versions.domain.VersionMetadataExitCodes;
 import ai.docling.client.tester.versions.service.DoclingServeVersionsService;
 
 import io.quarkus.logging.Log;
@@ -18,22 +19,17 @@ import io.quarkus.logging.Log;
  * It runs inside the Quarkus runtime so the retried lockfile fetch is the same code the weekly run uses, and it never starts the compatibility
  * tests or any container.
  * <p>
- * Exit codes: {@value #EXIT_OK} success, {@value #EXIT_DRIFT} the file differs from the expected block (verify only), {@value #EXIT_FAILED} a
- * validation or lookup failure, {@value #EXIT_UNAVAILABLE} the lockfile stayed unavailable after the retries.
+ * Exit codes are defined in {@link VersionMetadataExitCodes}.
  */
 @Command(name = "serve-versions", mixinStandardHelpOptions = true, description = "Refresh or verify the Docling Serve package versions generated from the current tag's uv.lock.")
 public class DoclingServeVersionsCommand implements Callable<Integer> {
-  static final int EXIT_OK = 0;
-  static final int EXIT_DRIFT = 1;
-  static final int EXIT_FAILED = 2;
-  static final int EXIT_UNAVAILABLE = 3;
-
+  // Given in lower case on the command line; PicocliConfig enables case-insensitive enum values.
   enum Operation {
-    refresh,
-    verify
+    REFRESH,
+    VERIFY
   }
 
-  @Parameters(index = "0", description = "The operation to run: ${COMPLETION-CANDIDATES}. Refresh rewrites the generated block. Verify reports drift without writing.")
+  @Parameters(index = "0", paramLabel = "refresh|verify", description = "refresh rewrites the generated block in gradle.properties. verify reports drift without writing.")
   Operation operation;
 
   @Option(names = {
@@ -52,29 +48,30 @@ public class DoclingServeVersionsCommand implements Callable<Integer> {
   public Integer call() {
     try {
       return switch (this.operation) {
-        case refresh ->
+        case REFRESH ->
             refresh();
-        case verify ->
+        case VERIFY ->
             verify();
       };
     }
     catch (LockfileUnavailableException e) {
       Log.error(e.getMessage());
-      return EXIT_UNAVAILABLE;
+      return VersionMetadataExitCodes.UNAVAILABLE;
     }
     catch (VersionMetadataException e) {
       Log.error(e.getMessage());
-      return EXIT_FAILED;
+      return VersionMetadataExitCodes.FAILED;
     }
   }
 
   private int refresh() {
     var result = this.service.refresh(this.propertiesFile);
 
-    result.packages()
-        .forEach(resolved -> Log.infof("  %s -> %s=%s", resolved.name(), resolved.propertyName(), resolved.version()));
+    for (var resolved : result.packages()) {
+      Log.infof("  %s -> %s=%s", resolved.name(), resolved.propertyName(), resolved.version());
+    }
 
-    return EXIT_OK;
+    return VersionMetadataExitCodes.OK;
   }
 
   private int verify() {
@@ -85,10 +82,12 @@ public class DoclingServeVersionsCommand implements Callable<Integer> {
     }
     else {
       Log.errorf("The generated Docling Serve package versions differ from the uv.lock of %s. Run :docling-version-tests:refreshDoclingServeVersions.", result.tag());
-      result.differences()
-          .forEach(difference -> Log.errorf("  %s", difference));
+
+      for (var difference : result.differences()) {
+        Log.errorf("  %s", difference);
+      }
     }
 
-    return result.isCurrent() ? EXIT_OK : EXIT_DRIFT;
+    return result.isCurrent() ? VersionMetadataExitCodes.OK : VersionMetadataExitCodes.DRIFT;
   }
 }

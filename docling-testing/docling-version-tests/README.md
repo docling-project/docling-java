@@ -202,7 +202,7 @@ Run the CLI with specific arguments:
 
 ### Docling Serve Version Metadata
 
-The root [`gradle.properties`](../../gradle.properties) holds the one editable Docling Serve image tag (`doclingServeTag`), a list of Python packages to track (`doclingServeTrackedPackages`), and the versions of those packages as locked by that tag's upstream [`uv.lock`](https://github.com/docling-project/docling-serve/blob/v1.41.0/uv.lock):
+The root [`gradle.properties`](../../gradle.properties) holds the one editable Docling Serve image tag (`doclingServeTag`), a list of Python packages to track (`doclingServeTrackedPackages`), and a generated block with the versions of those packages as locked by that tag's upstream `uv.lock` (for example, the [`v1.41.0` lockfile](https://github.com/docling-project/docling-serve/blob/v1.41.0/uv.lock)). For example:
 
 ```properties
 doclingServeTag=v1.41.0
@@ -217,7 +217,7 @@ wcwidthVersion=0.9.5
 # END generated Docling Serve package versions
 ```
 
-The tag is the only version a maintainer or the tester selects. The package versions are derived from it. Each tracked name is lower-cased, runs of `-`, `_` and `.` are treated as word separators, and the result is converted to lower camel case plus `Version` (`docling-slim` → `doclingSlimVersion`).
+The tag and the list are edited by hand. Everything between the `# BEGIN generated …` and `# END generated …` lines is generated: never edit it by hand. The package versions are derived from the tag. Each tracked name is lower-cased, runs of `-`, `_` and `.` are treated as word separators, and the result is converted to lower camel case plus `Version` (`docling-slim` → `doclingSlimVersion`).
 
 The tag also drives the default image of `docling-testcontainers`. A Gradle task generates a package-private constant from `doclingServeTag` at build time, and `DoclingServeContainerConfig.DOCLING_IMAGE_VERSION` and `DOCLING_IMAGE` stay compile-time constants.
 
@@ -236,20 +236,26 @@ Run Gradle on JDK 21 or later. Both tasks look the versions up upstream on every
 | To | Do |
 |---|---|
 | Change the pin | Edit `doclingServeTag`, then run the refresh task so the package versions follow the new tag. The weekly run does the same for the newest passing tag. |
-| Track another package | Add its name to `doclingServeTrackedPackages`, then run the refresh task. It adds `<name>Version`. |
-| Stop tracking a package | Remove its name from `doclingServeTrackedPackages`, run the refresh task, and delete its `<name>Version` line by hand. The refresh task does not remove generated properties that are no longer tracked. |
-| Check for drift | Run the verify task. CI runs it on every PR that changes `gradle.properties`. |
+| Track another package | Add its name to `doclingServeTrackedPackages`, then run the refresh task. It adds `<name>Version` to the generated block. |
+| Stop tracking a package | Remove its name from `doclingServeTrackedPackages`, then run the refresh task. It removes `<name>Version` from the generated block. |
+| Reorder the block | Reorder `doclingServeTrackedPackages`, then run the refresh task. The block always follows the list order. |
+| Check for drift | Run the verify task. CI runs it on every PR that changes `gradle.properties`. If it fails with differences, run the refresh task and commit `gradle.properties`. |
 | Read one version | Use `providers.gradleProperty("<name>Version")` in a build script, as shown below. |
 
-The tasks run the `serve-versions` subcommand of the Quarkus application (`java -jar build/quarkus-app/quarkus-run.jar serve-versions <refresh|verify> --properties-file <path>`) so the lockfile fetch goes through the same retried CDI bean for every caller. Exit codes: `0` success, `1` drift (verify only), `2` validation or lookup failure, `3` the lockfile stayed unavailable after the retries.
+The tasks run the `serve-versions` subcommand of the Quarkus application (`java -jar build/quarkus-app/quarkus-run.jar serve-versions <refresh|verify> --properties-file <path>`) so the lockfile fetch goes through the same retried CDI bean for every caller. Exit codes: `0` success, `10` drift (verify only), `11` validation or lookup failure, `12` the lockfile stayed unavailable after the retries. The version tester itself uses `11` and `12` for metadata failures with `--update-default-image`. Picocli's own codes stay distinct: `1` for an unexpected error and `2` for a usage error.
 
 Behavior to know about:
 
-- Nothing is written unless the whole candidate file validated and the lookup succeeded. A changed file is replaced atomically, and its line endings, comments, and unrelated properties are preserved.
-- Repeating a refresh with the same inputs produces no diff.
+- Only the generated block and the `doclingServeTag` line are ever rewritten. Every other byte (comments, unrelated properties, line endings) is preserved.
+- Nothing is written unless the input validated, the lookup succeeded, and the updated file reads back with the expected tag and block. A changed file is replaced atomically.
+- Repeating a refresh with the same inputs produces no diff. Verify passes exactly when a refresh would not change the file: it reports missing, stale, and untracked entries, and a block that is out of list order or was edited by hand.
+- Both marker lines must be present, once each and in order (extra spaces are tolerated). If a marker is missing, every task fails with a message to restore it. Ordinary Gradle builds are unaffected, because to them the markers are just comments.
+- `doclingServeTag` must be written on one line as `doclingServeTag=<tag>` (or `:`), so it can be rewritten safely. `doclingServeTag` and `doclingServeTrackedPackages` must be outside the generated block.
+- A tracked package whose `<name>Version` is already defined outside the generated block is rejected before any lookup, so an unrelated property is never overwritten.
 - A tracked package that is missing from the lockfile fails the run.
 - A package locked at more than one version fails the run. `uv.lock` selects between versions with environment markers, so the newest version can be the wrong one and none is ever picked.
 - Duplicate or colliding package names and duplicate properties are rejected before any lookup or write.
+- Gradle resolves `doclingServeTag` and the `<name>Version` properties from `-P` arguments, `ORG_GRADLE_PROJECT_*` environment variables, and `~/.gradle/gradle.properties` before the root `gradle.properties`, while the refresh and verify tasks read only the file. Don't define these properties in your user-level `gradle.properties`. To build against another image once, pass `-PdoclingServeTag=<tag>`.
 - Only transient failures (I/O errors, timeouts, HTTP 408, 429 and 5xx) are retried, three times with exponential backoff. A 404 is not retried.
 
 #### Reading a version from another module
@@ -276,7 +282,7 @@ Ordinary builds only read the committed values. They never reach the network.
 
 ### CI/CD Integration
 
-GitHub Actions workflow ([`version-tests.yml`](../../.github/workflows/version-tests.yml)) runs this application on a schedule:
+GitHub Actions workflow ([`version-tests.yml`](../../.github/workflows/version-tests.yml)) runs this application on a schedule. A simplified version of the step (the real workflow uses a GitHub App token and passes the image, registry and tag filters explicitly):
 
 ```yaml
 - name: Run version tests
@@ -301,6 +307,7 @@ When `--update-default-image` is enabled (the default for scheduled runs; manual
 - Writes machine-readable outputs (`metadata-status`, `current-tag`, `selected-tag`, `update-type`, `updated`, `dry-run`, `newer-failed-tags`) via `--metadata-output "$GITHUB_OUTPUT"`.
 - After publishing the compatibility table PR, the workflow opens a separate PR staging only `gradle.properties` when `metadata-status == 'ok'` and `updated == 'true'` — using branch `update-docling-serve-image/<version>` for a tag bump or `refresh-docling-serve-versions/<version>` for a same-tag dependency refresh.
 - On a lookup failure, the tester exits non-zero after writing the compatibility report so the compatibility PR can still publish while the version PR is suppressed and the workflow job ends red.
+- If the newest passing tag can never be resolved (for example, a tracked package becomes locked at several versions upstream), every weekly run fails and the pin also stays unrefreshed. Stop tracking that package, or run the workflow manually with `updateDefaultImage` set to `false`, until the problem is resolved.
 - To preview a weekly update locally without modifying `gradle.properties`, build the application and run it from the repository root. A dry run computes the candidate update, prints it, writes the outputs, and leaves the file untouched:
 
   ```bash

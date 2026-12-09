@@ -118,12 +118,38 @@ class DoclingServeVersionsServiceTests {
       service.refresh(file);
 
       assertThat(content())
+          .isEqualTo(VersionFixtures.expectedProperties());
+    }
+
+    @Test
+    void removesPackagesNoLongerTrackedOnTheSameTag() throws IOException {
+      givenFile(VersionFixtures.expectedProperties());
+      givenLockfile(VersionFixtures.lockfile());
+      givenTrackedList("docling-slim,docling-core,tabulate");
+
+      service.refresh(file);
+
+      assertThat(content())
+          .doesNotContain("wcwidthVersion")
           .contains("""
-              doclingSlimVersion=2.155.0
-              doclingCoreVersion=2.108.0
               tabulateVersion=0.10.0
-              wcwidthVersion=0.9.5
+              # END generated Docling Serve package versions
               """);
+    }
+
+    @Test
+    void failsBeforeTheLookupWhenATrackedPropertyIsDefinedOutsideTheBlock() throws IOException {
+      var original = "pydanticVersion=pinned-elsewhere\n" + VersionFixtures.expectedProperties().replace(LIST_LINE, LIST_LINE + ",pydantic");
+      givenFile(original);
+
+      assertThatThrownBy(() -> service.refresh(file))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining("pydanticVersion");
+
+      assertThat(file)
+          .hasBinaryContent(original.getBytes(StandardCharsets.ISO_8859_1));
+
+      verify(lockfileClient, never()).fetchLockfile(VersionFixtures.TAG);
     }
 
     @Test
@@ -254,6 +280,15 @@ class DoclingServeVersionsServiceTests {
 
       assertThat(file)
           .hasBinaryContent(VersionFixtures.staleProperties().getBytes(StandardCharsets.ISO_8859_1));
+    }
+
+    @Test
+    void rejectsPropertiesOfPackagesNoLongerTracked() throws IOException {
+      givenFile(VersionFixtures.expectedProperties().replace(LIST_LINE, "doclingServeTrackedPackages=docling-slim,docling-core,tabulate"));
+      givenLockfile(VersionFixtures.lockfile());
+
+      assertThat(service.verify(file).differences())
+          .containsExactly("unexpected wcwidthVersion=0.9.5 (no longer tracked)");
     }
 
     @Test

@@ -274,21 +274,16 @@ Behavior to know about:
 Other Gradle modules read a value with a lazy provider. Declaring it as a task input lets Gradle reuse the task's output when only the image tag changes and the package version stays the same:
 
 ```kotlin
-abstract class GenerateWidthTables : DefaultTask() {
-  @get:Input
-  abstract val wcwidthVersion: Property<String>
-
-  @get:OutputDirectory
-  abstract val outputDir: DirectoryProperty
-  // ...
-}
-
-tasks.register<GenerateWidthTables>("generateWidthTables") {
-  wcwidthVersion.set(providers.gradleProperty("wcwidthVersion"))
-  outputDir.set(layout.buildDirectory.dir("generated/width-tables"))
+tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateWcWidthCorpus") {
+  scriptName = "wcwidth/generate_wcwidth_corpus.py"
+  packages.put("wcwidth", providers.gradleProperty("wcwidthVersion"))
+  outputPath = "export/wcwidth_corpus.tsv"
+  outputDirectory = layout.buildDirectory.dir("generated/resources/wcwidthCorpus")
+  sourceSet = "test"
 }
 ```
 
+This is the real task in `docling-core/build.gradle.kts`; see "Build-time Python generators" in [AGENTS.md](../../AGENTS.md#build-time-python-generators) for how to add another.
 Ordinary builds only read the committed values. They never reach the network.
 
 ### CI/CD Integration

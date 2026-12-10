@@ -14,6 +14,8 @@ Docling Java {{ gradle.project_version }} includes important breaking changes, a
     * `NodeMeta` → `BaseMeta`, which `NodeItem.getMeta()` now returns
     * `FloatingNodeMeta` → `FloatingMeta`, which `FloatingItem.getMeta()` now returns
 
+* **Unicode width tables are generated at build time** — The tables that `DoclingDocument.toMarkdown()` uses to align table columns like Python's `wcwidth` are no longer pasted into `WcWidth`. The build generates them, and the differential test corpus, from the `wcwidth` version locked by the pinned Docling Serve image, so a Docling Serve bump regenerates both and reruns the tests. This changes nothing for users of the library. Contributors building `docling-core` need network access on the first build (a pinned `uv` and a managed CPython are downloaded and cached), but no installed Python.
+
 ### 0.7.4
 
 * **Media tracks** — `DoclingDocument.getTracks()` exposes media transcripts. Markdown export includes track captions, a placeholder for the cover image when present, and child cues. Plain text includes the captions and cues.

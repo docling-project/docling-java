@@ -109,10 +109,29 @@ Every published Java library (`docling-core`, `docling-serve-api`, `docling-serv
 | `docling-java-shared` | `java-library`, JaCoCo, Spotless, JUnit Jupiter + AssertJ, JSpecify as `api`, parallel test forks, verbose test logging, Javadoc and sources jars. |
 | `docling-lombok` | Applies `io.freefair.lombok`; temporarily renames `module-info.java` during `delombok`. |
 | `docling-native-image` | Generates Native Image reachability metadata (see above). |
+| `docling-generated-sources` | Adds the `outputDirectory` of any `GeneratedSourceRoot` task (`sourceSet`, `outputKind`) to that source set as a Java or resources root, so build scripts need no `sourceSets` block. |
+| `docling-python-generator` | Runs Python scripts at build time through `RunPythonGenerator` with a checksum-verified, Gradle-provisioned `uv` and a uv-managed CPython (see "Build-time Python generators"). Applies `docling-generated-sources`. |
 | `docling-release` | `maven-publish` setup for Maven Central (released with JReleaser, `jreleaser.yml`). |
 | `docling-sbom` | CycloneDX SBOM per module. |
 
 Custom Spotless steps live in `buildSrc/src/main/kotlin/ai/docling/gradle/spotless/` (`BlankLinesAroundBlockStatements`, `CompoundExpressionParentheses`), with tests in `buildSrc/src/test/kotlin`.
+
+## Build-time Python generators
+
+`docling-core` generates `WcWidthTables` (a package-private Java class) and the `wcwidth_corpus.tsv` test resource on every build from the `wcwidth` package pinned by `wcwidthVersion`. Nothing generated is checked in, and a `wcwidthVersion` bump in the weekly Docling Serve PR regenerates both and reruns the tests.
+
+Prerequisites: only network access to GitHub releases (the `uv` archive) and PyPI/python-build-standalone on a cold run. No host Python and no extra JDK. The task runs `uv` from a checksum-verified Gradle download, with only managed Pythons, and ignores `PYTHON*`, `VIRTUAL_ENV` and most `UV_*` variables (mirror, TLS, timeout and offline settings are kept). Its cache is `~/.gradle/caches/docling-uv/<uv version>/` (override with `docling.python.cacheDir`; `cleanPythonCache` deletes it).
+
+### How to add a build-time Python generator
+
+The wcwidth generators in `docling-core/build.gradle.kts` are the worked example.
+
+1. Write the script under `src/<source set>/scripts/<use case>/`. It takes `--output <path>` and writes data only (JSON, TSV). Don't repeat the version check; `bootstrap.py` fails the task if an installed package differs from its pin.
+2. Pin the package in the generated block of `gradle.properties` by adding it to `doclingServeTrackedPackages` and running the refresh task, so it matches Docling Serve's `uv.lock`. Read it with `providers.gradleProperty("<name>Version")`.
+3. Register one `RunPythonGenerator` task: `scriptName`, `packages.put("<name>", <version provider>)`, `outputPath` (relative to `outputDirectory`), `outputDirectory` under `build/generated/...`, and `sourceSet = "test"` if the output only feeds tests. Add `arguments` or `inputFiles` when needed. Applying `docling-python-generator` and setting `sourceSet` is all the wiring a resources root needs.
+4. For generated Java, add a renderer task that implements `GeneratedSourceRoot` and takes the JSON from the generator task (see `GenerateWcWidthTables`, with unit tests in `buildSrc`). Python emits data and Kotlin renders the source.
+5. Every generated Java source carries the fully qualified `@javax.annotation.processing.Generated(value = "<task path>", comments = "<input, e.g. wcwidth 0.9.5>")` and no imports. The module needs `requires static java.compiler;` in `module-info.java`.
+6. Don't hand-set `pythonVersion`; the weekly refresh writes it, and the task fails when its minor differs from `doclingServePythonVersion`.
 
 ## Code conventions
 
@@ -216,5 +235,6 @@ All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html
 - **Configuration cache is on** (`org.gradle.configuration-cache=true`). Build logic must be configuration-cache compatible: use providers and lazy task configuration, and don't read project state at execution time.
 - **`verify-docling-serve-versions` fails on a PR:** the generated versions in `gradle.properties` don't match the tag's `uv.lock` and `.python-version`, or the Python patch that the pinned `uv` can download. Run the refresh task and commit the result; don't hand-edit the values. The step's log lists each difference.
 - **`DoclingServeImageVersion` cannot be resolved in the IDE:** it is generated into `docling-testcontainers/build/generated/sources/doclingImageVersion` by `:docling-testcontainers:generateDoclingImageVersion`. Run `./gradlew --no-daemon :docling-testcontainers:compileJava` once after a fresh clone or a clean.
+- **`WcWidthTables` cannot be resolved in the IDE:** it is generated into `docling-core/build/generated/sources/wcwidthTables` by `:docling-core:generateWcWidthTables`. Run `./gradlew --no-daemon :docling-core:compileJava` once after a fresh clone or a clean. The first run downloads `uv` and a CPython (about 65 MB).
 - **Container runtime:** Testcontainers tests fail without Docker or Podman. If the image pull times out, raise `TESTCONTAINERS_PULL_TIMEOUT` (CI uses 600 seconds).
 - **Unknown enum values:** upstream enums such as `FailureCategory` are extensible. The default mappers in `docling-serve-client` read unknown values as `UNKNOWN`; keep that behavior when adding enums mirrored from Docling Serve.

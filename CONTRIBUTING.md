@@ -39,6 +39,19 @@ Run Gradle with JDK 21 or later to include the `docling-version-tests` module. T
 
 The default image constant of `docling-testcontainers` is generated from `doclingServeTag` at build time. After a fresh clone or a clean, run `./gradlew --no-daemon :docling-testcontainers:compileJava` once so your IDE can resolve `DoclingServeImageVersion`.
 
+`docling-core` generates its Unicode width tables (`WcWidthTables`) and the `wcwidth` test corpus at build time with Python, so the first build needs network access to download a pinned `uv` and a managed CPython (about 65 MB, cached in `~/.gradle/caches/docling-uv`). You don't need Python installed. After a fresh clone or a clean, run `./gradlew --no-daemon :docling-core:compileJava` once so your IDE can resolve `WcWidthTables`.
+
+### Adding a build-time Python generator
+
+Use the wcwidth generators in `docling-core/build.gradle.kts` as the example:
+
+1. Put the script in `src/<source set>/scripts/<use case>/`. It accepts `--output <path>` and writes data only.
+2. Pin the package through `doclingServeTrackedPackages` in the root `gradle.properties`, run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions` (JDK 21+), and read it with `providers.gradleProperty("<name>Version")`. Never edit the generated block by hand.
+3. Register a `RunPythonGenerator` task (`scriptName`, `packages`, `outputPath`, `outputDirectory`, and `sourceSet = "test"` for test-only output) in a module that applies `docling-python-generator`.
+4. To produce Java, render it from the JSON with a small Kotlin task in `buildSrc` that carries `@javax.annotation.processing.Generated` (fully qualified, no imports) and has unit tests, and add `requires static java.compiler;` to the module's `module-info.java`.
+
+See [AGENTS.md](AGENTS.md#build-time-python-generators) for details.
+
 ## Before you contribute
 
 To contribute, use GitHub Pull Requests, from your **own** fork.

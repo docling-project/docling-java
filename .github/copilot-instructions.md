@@ -19,4 +19,5 @@ The rules from `AGENTS.md` most worth checking in a review:
 - **New enum constants** are added at the end of the enum, so existing ordinals don't change.
 - **Formatting** matches Spotless: comparisons and `instanceof` operands of `&&`, `||` and ternary conditions are parenthesized, and braced statements are separated from their neighbors by a blank line.
 - **Docling Serve version metadata**: the generated `<name>Version` lines between the markers in `gradle.properties` are not hand-edited (only `doclingServeTag` and `doclingServeTrackedPackages` are), and `DOCLING_IMAGE_VERSION` is not a literal.
+- **Build-time Python generators** use `RunPythonGenerator` with a package pinned through `<name>Version` in `gradle.properties` (never hand-set `pythonVersion`), and nothing generated is checked in. Generated Java carries the fully qualified `@javax.annotation.processing.Generated` and the module has `requires static java.compiler;`.
 - **Documentation**: user-visible changes update the relevant page in `docs/src/doc/docs/` and add an entry to `docs/src/doc/docs/whats-new.md`.

@@ -14,10 +14,20 @@ dependencies {
   implementation(libs.lombok.gradle)
   implementation(libs.spotless.gradle)
 
+  testImplementation(gradleTestKit())
   testImplementation(platform(libs.junit.bom))
   testImplementation(libs.junit.jupiter)
   testImplementation(libs.assertj.core)
   testRuntimeOnly(libs.junit.platform)
+}
+
+gradlePlugin {
+  plugins {
+    register("pythonGenerator") {
+      id = "docling-python-generator"
+      implementationClass = "ai.docling.gradle.python.PythonGeneratorPlugin"
+    }
+  }
 }
 
 tasks.test {

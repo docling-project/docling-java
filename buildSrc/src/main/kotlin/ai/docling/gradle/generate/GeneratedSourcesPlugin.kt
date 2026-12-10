@@ -25,7 +25,7 @@ class GeneratedSourcesPlugin : Plugin<Project> {
   private fun outputs(project: Project, sourceSetName: String, kind: OutputKind) = project.files(
     Callable {
       project.tasks.withType(GeneratedSourceRoot::class.java)
-        .filter { (it.outputSourceSet.orNull == sourceSetName) && (it.outputKind.orNull == kind) }
+        .filter { (it.sourceSet.orNull == sourceSetName) && (it.outputKind.orNull == kind) }
         .map { it.outputDirectory }
     }
   )

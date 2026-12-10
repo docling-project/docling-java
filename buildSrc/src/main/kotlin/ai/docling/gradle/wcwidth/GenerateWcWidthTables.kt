@@ -38,7 +38,7 @@ abstract class GenerateWcWidthTables : DefaultTask(), GeneratedSourceRoot {
   abstract override val outputDirectory: DirectoryProperty
 
   init {
-    outputSourceSet.convention("main")
+    sourceSet.convention("main")
     outputKind.convention(OutputKind.JAVA)
     generatedBy.convention(if (project.path == ":") ":$name" else "${project.path}:$name")
   }

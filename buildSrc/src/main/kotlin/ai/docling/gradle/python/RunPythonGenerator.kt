@@ -38,9 +38,11 @@ import org.gradle.process.ExecOperations
  *
  * Before the script starts, every entry of [packages] is checked with `importlib.metadata.version`, and the build fails if any differs from its pin.
  *
- * Set `outputSourceSet` (and `outputKind`, default resources) to make the output a root of that source set.
+ * Set `sourceSet` (and `outputKind`, default resources) to make the output a root of that source set. The same source set also holds the script
+ * (`src/<source set>/scripts`); a task without `sourceSet`, such as one that only feeds a renderer, looks in `main`.
  *
- * Use `{out}` in [arguments] where the script needs the absolute output directory.
+ * The script receives [arguments] followed by `--output <absolute path of [outputPath] inside [outputDirectory]>`. The task creates the
+ * parent directories of that file.
  */
 @CacheableTask
 abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {
@@ -69,11 +71,7 @@ abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {
   @get:Optional
   abstract val expectedPythonMinor: Property<String>
 
-  /** The source set whose `scripts` directory set holds [scriptName]. The `docling-python-generator` plugin defaults it to `main`. */
-  @get:Internal
-  abstract val scriptSourceSet: Property<String>
-
-  /** The path of the generator script inside the `scripts` directory of [scriptSourceSet]. It sets [script] unless [script] is set directly. */
+  /** The path of the generator script inside the `scripts` directory of [sourceSet] (`main` when that is unset). It sets [script] unless [script] is set directly. */
   @get:Internal
   abstract val scriptName: Property<String>
 
@@ -91,9 +89,13 @@ abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {
   @get:Input
   abstract val packages: MapProperty<String, String>
 
-  /** Arguments for the script. `{out}` stands for the absolute path of [outputDirectory]. */
+  /** Arguments for the script, passed before the output option. */
   @get:Input
   abstract val arguments: ListProperty<String>
+
+  /** The file the script writes, relative to [outputDirectory], such as `export/data.tsv`. The script gets its absolute path after `--output`. */
+  @get:Input
+  abstract val outputPath: Property<String>
 
   /** The directory the script writes to. It is emptied before each run. */
   @get:OutputDirectory
@@ -139,6 +141,11 @@ abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {
     outDir.deleteRecursively()
     outDir.mkdirs()
 
+    val outputFile = outDir.resolve(outputPath.get())
+
+    require(outputFile.canonicalFile.toPath().startsWith(outDir.canonicalFile.toPath())) { "outputPath '${outputPath.get()}' must stay inside the output directory" }
+    outputFile.parentFile.mkdirs()
+
     // Pins go through a file so no JSON has to survive command-line quoting on Windows.
     val pinsFile = temporaryDir.resolve("pins.json")
     pinsFile.writeText(pins.entries.sortedBy { it.key }.joinToString(",", "{", "}") { "\"${it.key}\":\"${it.value}\"" })
@@ -160,7 +167,8 @@ abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {
       args("run", "--no-project", "--no-config", "--python", pinnedPython)
       pins.entries.sortedBy { it.key }.forEach { (name, version) -> args("--with", "$name==$version") }
       args(bootstrap.absolutePath, pinsFile.absolutePath, scriptFile.absolutePath)
-      args(arguments.get().map { it.replace("{out}", outDir.absolutePath) })
+      args(arguments.get())
+      args("--output", outputFile.absolutePath)
 
       // Start from the inherited environment, but drop everything that could change which Python or packages are used.
       environment.keys.removeIf {

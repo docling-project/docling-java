@@ -7,14 +7,14 @@ import org.gradle.api.tasks.Internal
 
 /**
  * A task whose [outputDirectory] becomes a source or resource root of a source set. The `docling-generated-sources` plugin adds the directory to
- * the source set named by [outputSourceSet], so the build script doesn't, and Gradle derives the task dependency from the directory property.
+ * the source set named by [sourceSet], so the build script doesn't, and Gradle derives the task dependency from the directory property.
  */
 interface GeneratedSourceRoot : Task {
   /** The source set that consumes [outputDirectory]. When absent, the output isn't wired anywhere. */
   @get:Internal
-  val outputSourceSet: Property<String>
+  val sourceSet: Property<String>
 
-  /** How [outputSourceSet] uses [outputDirectory]. */
+  /** How [sourceSet] uses [outputDirectory]. */
   @get:Internal
   val outputKind: Property<OutputKind>
 

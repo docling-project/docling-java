@@ -88,10 +88,9 @@ class PythonGeneratorPlugin : Plugin<Project> {
       uvArchive.from(uvTool)
       this.uvVersion.set(uvVersion)
       uvSha256.set(sha256)
-      scriptSourceSet.convention("main")
       script.convention(
         layout.file(
-          scriptSourceSet.zip(scriptName) { sourceSetName, name -> sourceSetName to name }.map { (sourceSetName, name) ->
+          sourceSet.orElse("main").zip(scriptName) { sourceSetName, name -> sourceSetName to name }.map { (sourceSetName, name) ->
             project.extensions.getByType(JavaPluginExtension::class.java)
               .sourceSets
               .getByName(sourceSetName)

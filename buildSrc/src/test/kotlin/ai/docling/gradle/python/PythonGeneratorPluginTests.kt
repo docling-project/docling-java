@@ -47,9 +47,9 @@ class PythonGeneratorPluginTests {
       from importlib.metadata import version
       import wcwidth
 
-      out = sys.argv[1]
+      out = sys.argv[-1]
       with open(out, "w", encoding="utf-8") as f:
-          f.write(f"wcwidth={version('wcwidth')} width={wcwidth.wcwidth(chr(0x4E2D))} extra={sys.argv[2]}\n")
+          f.write(f"wcwidth={version('wcwidth')} width={wcwidth.wcwidth(chr(0x4E2D))} extra={sys.argv[1]}\n")
       """.trimIndent() + "\n"
     )
     projectDir.resolve("build.gradle.kts").toFile().writeText(
@@ -59,7 +59,8 @@ class PythonGeneratorPluginTests {
       tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generate") {
         script = layout.projectDirectory.file("src/gen.py")
         packages.put("wcwidth", providers.gradleProperty("wcwidthVersion"))
-        arguments.addAll("{out}/result.txt", "hello")
+        arguments.add("hello")
+        outputPath = "result.txt"
         outputDirectory = layout.buildDirectory.dir("generated/python")
       }
       """.trimIndent() + "\n"
@@ -114,7 +115,7 @@ class PythonGeneratorPluginTests {
   }
 
   @Test
-  fun resolvesTheScriptFromTheNamedSourceSet() {
+  fun resolvesTheScriptFromTheOutputSourceSet() {
     projectDir.resolve("src/test/scripts").toFile().mkdirs()
     projectDir.resolve("src/test/scripts/gen.py").toFile().writeText(projectDir.resolve("src/gen.py").toFile().readText())
     projectDir.resolve("build.gradle.kts").toFile().writeText(
@@ -125,10 +126,11 @@ class PythonGeneratorPluginTests {
       }
 
       tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generate") {
-        scriptSourceSet = "test"
+        sourceSet = "test"
         scriptName = "gen.py"
         packages.put("wcwidth", providers.gradleProperty("wcwidthVersion"))
-        arguments.addAll("{out}/result.txt", "hello")
+        arguments.add("hello")
+        outputPath = "result.txt"
         outputDirectory = layout.buildDirectory.dir("generated/python")
       }
       """.trimIndent() + "\n"
@@ -139,7 +141,7 @@ class PythonGeneratorPluginTests {
   }
 
   @Test
-  fun wiresTheOutputIntoTheNamedSourceSetAndItsProcessingTask() {
+  fun wiresTheOutputAndTheScriptIntoTheNamedSourceSet() {
     projectDir.resolve("build.gradle.kts").toFile().writeText(
       """
       plugins {
@@ -149,15 +151,16 @@ class PythonGeneratorPluginTests {
 
       tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generate") {
         scriptName = "gen.py"
-        outputSourceSet = "test"
+        sourceSet = "test"
         packages.put("wcwidth", providers.gradleProperty("wcwidthVersion"))
-        arguments.addAll("{out}/result.txt", "hello")
+        arguments.add("hello")
+        outputPath = "result.txt"
         outputDirectory = layout.buildDirectory.dir("generated/python")
       }
       """.trimIndent() + "\n"
     )
-    projectDir.resolve("src/main/scripts").toFile().mkdirs()
-    projectDir.resolve("src/main/scripts/gen.py").toFile().writeText(projectDir.resolve("src/gen.py").toFile().readText())
+    projectDir.resolve("src/test/scripts").toFile().mkdirs()
+    projectDir.resolve("src/test/scripts/gen.py").toFile().writeText(projectDir.resolve("src/gen.py").toFile().readText())
 
     val build = run("processTestResources")
 
@@ -230,7 +233,7 @@ class PythonGeneratorPluginTests {
     projectDir.resolve("src/gen.py").toFile().writeText(
       """
       import os, sys
-      with open(sys.argv[1], "w") as f:
+      with open(sys.argv[-1], "w") as f:
           f.write(",".join(sorted(k for k in os.environ if k in ("PYTHONPATH", "UV_PYTHON", "UV_INDEX_URL", "UV_CACHE_DIR"))))
       """.trimIndent() + "\n"
     )
@@ -239,7 +242,6 @@ class PythonGeneratorPluginTests {
 
       tasks.named<ai.docling.gradle.python.RunPythonGenerator>("generate") {
         packages.empty()
-        arguments.set(listOf("{out}/result.txt"))
       }
       """.trimIndent()
     )

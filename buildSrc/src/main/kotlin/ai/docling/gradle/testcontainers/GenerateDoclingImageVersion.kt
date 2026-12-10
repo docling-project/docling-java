@@ -27,7 +27,7 @@ abstract class GenerateDoclingImageVersion : DefaultTask(), GeneratedSourceRoot 
   abstract override val outputDirectory: DirectoryProperty
 
   init {
-    outputSourceSet.convention("main")
+    sourceSet.convention("main")
     outputKind.convention(OutputKind.JAVA)
   }
 

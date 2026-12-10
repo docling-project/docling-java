@@ -2,6 +2,9 @@ package ai.docling.gradle.wcwidth
 
 import groovy.json.JsonSlurper
 
+import ai.docling.gradle.generate.GeneratedSourceRoot
+import ai.docling.gradle.generate.OutputKind
+
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
@@ -20,7 +23,7 @@ import org.gradle.api.tasks.TaskAction
  * derived from the pinned {@code wcwidthVersion} instead of being pasted in by hand.
  */
 @CacheableTask
-abstract class GenerateWcWidthTables : DefaultTask() {
+abstract class GenerateWcWidthTables : DefaultTask(), GeneratedSourceRoot {
   /** The JSON written by {@code generate_wcwidth_tables.py}. */
   @get:InputFile
   @get:PathSensitive(PathSensitivity.NONE)
@@ -32,9 +35,11 @@ abstract class GenerateWcWidthTables : DefaultTask() {
 
   /** Root directory for the generated Java source tree. */
   @get:OutputDirectory
-  abstract val outputDirectory: DirectoryProperty
+  abstract override val outputDirectory: DirectoryProperty
 
   init {
+    outputSourceSet.convention("main")
+    outputKind.convention(OutputKind.JAVA)
     generatedBy.convention(if (project.path == ":") ":$name" else "${project.path}:$name")
   }
 

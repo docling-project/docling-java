@@ -4,6 +4,9 @@ import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import javax.inject.Inject
 
+import ai.docling.gradle.generate.GeneratedSourceRoot
+import ai.docling.gradle.generate.OutputKind
+
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ArchiveOperations
@@ -35,10 +38,12 @@ import org.gradle.process.ExecOperations
  *
  * Before the script starts, every entry of [packages] is checked with `importlib.metadata.version`, and the build fails if any differs from its pin.
  *
+ * Set `outputSourceSet` (and `outputKind`, default resources) to make the output a root of that source set.
+ *
  * Use `{out}` in [arguments] where the script needs the absolute output directory.
  */
 @CacheableTask
-abstract class RunPythonGenerator : DefaultTask() {
+abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {
   /** The `uv` release archive for the current platform. Not a cache key. */
   @get:Internal
   abstract val uvArchive: ConfigurableFileCollection
@@ -64,6 +69,14 @@ abstract class RunPythonGenerator : DefaultTask() {
   @get:Optional
   abstract val expectedPythonMinor: Property<String>
 
+  /** The source set whose `scripts` directory set holds [scriptName]. The `docling-python-generator` plugin defaults it to `main`. */
+  @get:Internal
+  abstract val scriptSourceSet: Property<String>
+
+  /** The path of the generator script inside the `scripts` directory of [scriptSourceSet]. It sets [script] unless [script] is set directly. */
+  @get:Internal
+  abstract val scriptName: Property<String>
+
   /** The generator script. */
   @get:InputFile
   @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -84,7 +97,7 @@ abstract class RunPythonGenerator : DefaultTask() {
 
   /** The directory the script writes to. It is emptied before each run. */
   @get:OutputDirectory
-  abstract val outputDirectory: DirectoryProperty
+  abstract override val outputDirectory: DirectoryProperty
 
   @get:Inject
   protected abstract val execOperations: ExecOperations
@@ -94,6 +107,11 @@ abstract class RunPythonGenerator : DefaultTask() {
 
   @get:Inject
   protected abstract val fileSystemOperations: FileSystemOperations
+
+  init {
+    group = "build"
+    outputKind.convention(OutputKind.RESOURCES)
+  }
 
   @TaskAction
   fun run() {

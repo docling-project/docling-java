@@ -1,9 +1,14 @@
 package ai.docling.gradle.python
 
+import ai.docling.gradle.generate.GeneratedSourcesPlugin
+
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.file.SourceDirectorySet
+import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.tasks.SourceSet
 
 /**
  * Wires the shared runtime for build-time Python generators: the checksum-verified `uv` archive, its repository, the pinned Python version
@@ -23,6 +28,19 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
  */
 class PythonGeneratorPlugin : Plugin<Project> {
   override fun apply(project: Project) {
+    project.pluginManager.apply(GeneratedSourcesPlugin::class.java)
+
+    // Every source set gets a `scripts` directory set (`src/<source set>/scripts`), the way the Groovy and Kotlin plugins add theirs.
+    project.pluginManager.withPlugin("java-base") {
+      project.extensions.getByType(JavaPluginExtension::class.java).sourceSets.all {
+        val sourceSet = this
+        val scripts = project.objects.sourceDirectorySet(SCRIPTS_EXTENSION, "${sourceSet.name} generator scripts")
+
+        scripts.srcDir("src/${sourceSet.name}/scripts")
+        sourceSet.extensions.add(SourceDirectorySet::class.java, SCRIPTS_EXTENSION, scripts)
+      }
+    }
+
     val uvVersion = project.providers.gradleProperty("uvVersion").orNull
       ?: project.extensions.findByType(VersionCatalogsExtension::class.java)
         ?.find("libs")
@@ -70,6 +88,19 @@ class PythonGeneratorPlugin : Plugin<Project> {
       uvArchive.from(uvTool)
       this.uvVersion.set(uvVersion)
       uvSha256.set(sha256)
+      scriptSourceSet.convention("main")
+      script.convention(
+        layout.file(
+          scriptSourceSet.zip(scriptName) { sourceSetName, name -> sourceSetName to name }.map { (sourceSetName, name) ->
+            project.extensions.getByType(JavaPluginExtension::class.java)
+              .sourceSets
+              .getByName(sourceSetName)
+              .pythonScripts
+              .matching { include(name) }
+              .singleFile
+          }
+        )
+      )
       uvHome.set(cacheRoot.map { it.dir(uvVersion) })
       pythonVersion.convention(project.providers.gradleProperty("pythonVersion"))
       expectedPythonMinor.convention(project.providers.gradleProperty("doclingServePythonVersion"))
@@ -77,7 +108,12 @@ class PythonGeneratorPlugin : Plugin<Project> {
   }
 
   private companion object {
+    const val SCRIPTS_EXTENSION = "scripts"
     const val UV_GROUP = "astral-sh"
     const val UV_TOOL_CONFIGURATION = "uvTool"
   }
 }
+
+/** The generator scripts of this source set (`src/<source set>/scripts`), added by the `docling-python-generator` plugin. */
+val SourceSet.pythonScripts: SourceDirectorySet
+  get() = extensions.getByType(SourceDirectorySet::class.java)

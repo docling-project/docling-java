@@ -1,5 +1,8 @@
 package ai.docling.gradle.testcontainers
 
+import ai.docling.gradle.generate.GeneratedSourceRoot
+import ai.docling.gradle.generate.OutputKind
+
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
@@ -14,14 +17,19 @@ import org.gradle.api.tasks.TaskAction
  * compile-time constant fields derived from a single pin.
  */
 @CacheableTask
-abstract class GenerateDoclingImageVersion : DefaultTask() {
+abstract class GenerateDoclingImageVersion : DefaultTask(), GeneratedSourceRoot {
   /** Docling Serve image tag supplied from the {@code doclingServeTag} Gradle property. */
   @get:Input
   abstract val doclingServeTag: Property<String>
 
   /** Root directory for the generated Java source tree. */
   @get:OutputDirectory
-  abstract val outputDirectory: DirectoryProperty
+  abstract override val outputDirectory: DirectoryProperty
+
+  init {
+    outputSourceSet.convention("main")
+    outputKind.convention(OutputKind.JAVA)
+  }
 
   @TaskAction
   fun generate() {

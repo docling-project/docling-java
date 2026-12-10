@@ -87,6 +87,85 @@ class PythonGeneratorPluginTests {
   }
 
   @Test
+  fun addsAScriptsDirectorySetToEverySourceSet() {
+    projectDir.resolve("src/main/scripts/sub").toFile().mkdirs()
+    projectDir.resolve("src/main/scripts/sub/gen.py").toFile().writeText("print('main')\n")
+    projectDir.resolve("src/test/scripts").toFile().mkdirs()
+    projectDir.resolve("src/test/scripts/other.py").toFile().writeText("print('test')\n")
+    projectDir.resolve("build.gradle.kts").toFile().writeText(
+      """
+      import ai.docling.gradle.python.pythonScripts
+
+      plugins {
+        java
+        id("docling-python-generator")
+      }
+
+      tasks.register("printScripts") {
+        val main = sourceSets.main.map { it.pythonScripts.files.map { f -> f.name } }
+        val test = sourceSets.test.map { it.pythonScripts.files.map { f -> f.name } }
+
+        doLast { println("scripts main=${'$'}{main.get()} test=${'$'}{test.get()}") }
+      }
+      """.trimIndent() + "\n"
+    )
+
+    assertThat(run("printScripts").output).contains("scripts main=[gen.py] test=[other.py]")
+  }
+
+  @Test
+  fun resolvesTheScriptFromTheNamedSourceSet() {
+    projectDir.resolve("src/test/scripts").toFile().mkdirs()
+    projectDir.resolve("src/test/scripts/gen.py").toFile().writeText(projectDir.resolve("src/gen.py").toFile().readText())
+    projectDir.resolve("build.gradle.kts").toFile().writeText(
+      """
+      plugins {
+        java
+        id("docling-python-generator")
+      }
+
+      tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generate") {
+        scriptSourceSet = "test"
+        scriptName = "gen.py"
+        packages.put("wcwidth", providers.gradleProperty("wcwidthVersion"))
+        arguments.addAll("{out}/result.txt", "hello")
+        outputDirectory = layout.buildDirectory.dir("generated/python")
+      }
+      """.trimIndent() + "\n"
+    )
+
+    assertThat(run("generate").task(":generate")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(result()).isEqualTo("wcwidth=0.9.5 width=2 extra=hello")
+  }
+
+  @Test
+  fun wiresTheOutputIntoTheNamedSourceSetAndItsProcessingTask() {
+    projectDir.resolve("build.gradle.kts").toFile().writeText(
+      """
+      plugins {
+        java
+        id("docling-python-generator")
+      }
+
+      tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generate") {
+        scriptName = "gen.py"
+        outputSourceSet = "test"
+        packages.put("wcwidth", providers.gradleProperty("wcwidthVersion"))
+        arguments.addAll("{out}/result.txt", "hello")
+        outputDirectory = layout.buildDirectory.dir("generated/python")
+      }
+      """.trimIndent() + "\n"
+    )
+    projectDir.resolve("src/main/scripts").toFile().mkdirs()
+    projectDir.resolve("src/main/scripts/gen.py").toFile().writeText(projectDir.resolve("src/gen.py").toFile().readText())
+
+    val build = run("processTestResources")
+
+    assertThat(build.task(":generate")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(projectDir.resolve("build/resources/test/result.txt")).exists()
+  }
+
+  @Test
   fun rerunsWhenAPinChangesAndStaleOutputIsRemoved() {
     run("generate")
     projectDir.resolve("build/generated/python/stale.txt").toFile().writeText("stale")

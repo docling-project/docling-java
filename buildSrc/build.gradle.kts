@@ -23,6 +23,11 @@ dependencies {
 
 gradlePlugin {
   plugins {
+    register("generatedSources") {
+      id = "docling-generated-sources"
+      implementationClass = "ai.docling.gradle.generate.GeneratedSourcesPlugin"
+    }
+
     register("pythonGenerator") {
       id = "docling-python-generator"
       implementationClass = "ai.docling.gradle.python.PythonGeneratorPlugin"

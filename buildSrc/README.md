@@ -10,18 +10,18 @@ Run the tests of the build logic with `./gradlew --no-daemon :buildSrc:test` (`b
 
 Some behavior of this library is ported from Python packages that Docling Serve ships, such as `wcwidth`. A generator runs a small Python script with those packages, pinned to the versions Docling Serve locks, and writes data that the build uses: a Java class, test resources or golden files. Nothing generated is checked in. When the weekly Docling Serve PR bumps a pinned version, the next build regenerates everything and reruns the tests.
 
-`docling-core` has two generators, the worked examples of this guide:
+[`docling-core`](../docling-core/build.gradle.kts) has two generators, the worked examples of this guide:
 
 | Task | Script | Output |
 |---|---|---|
-| `generateWcWidthTablesData` | `src/main/scripts/wcwidth/generate_wcwidth_tables.py` | JSON, rendered into the `WcWidthTables` Java class by `generateWcWidthTables` |
-| `generateWcWidthCorpus` | `src/test/scripts/wcwidth/generate_wcwidth_corpus.py` | The `export/wcwidth_corpus.tsv` test resource |
+| `generateWcWidthTablesData` | [`src/main/scripts/wcwidth/generate_wcwidth_tables.py`](../docling-core/src/main/scripts/wcwidth/generate_wcwidth_tables.py) | JSON, rendered into the `WcWidthTables` Java class by `generateWcWidthTables` |
+| `generateWcWidthCorpus` | [`src/test/scripts/wcwidth/generate_wcwidth_corpus.py`](../docling-core/src/test/scripts/wcwidth/generate_wcwidth_corpus.py) | The `export/wcwidth_corpus.tsv` test resource |
 
 ### How a generator runs
 
-1. The `docling-python-generator` plugin downloads the `uv` release named by `uv` in `gradle/libs.versions.toml` from GitHub, verifies its SHA-256 against `src/main/resources/ai/docling/gradle/python/uv-checksums.properties`, and unpacks it once per machine (the `ExtractUv` artifact transform).
-2. `RunPythonGenerator` runs `uv run --no-project --no-config --python <pythonVersion> --with <name>==<version> ... bootstrap.py <pins> <script> <arguments> --output <file>`. uv downloads a managed CPython and the pinned wheels into its cache, `~/.gradle/caches/docling-uv/<uv version>/`.
-3. `bootstrap.py` checks that every pinned package is installed at its pinned version (compared after PEP 440 normalization) and fails the task otherwise. It then runs the script.
+1. The `docling-python-generator` plugin ([`PythonGeneratorPlugin`](src/main/kotlin/ai/docling/gradle/python/PythonGeneratorPlugin.kt)) downloads the `uv` release named by `uv` in `gradle/libs.versions.toml` from GitHub, verifies its SHA-256 against [`src/main/resources/ai/docling/gradle/python/uv-checksums.properties`](src/main/resources/ai/docling/gradle/python/uv-checksums.properties), and unpacks it once per machine (the [`ExtractUv`](src/main/kotlin/ai/docling/gradle/python/ExtractUv.kt) artifact transform).
+2. [`RunPythonGenerator`](src/main/kotlin/ai/docling/gradle/python/RunPythonGenerator.kt) runs `uv run --no-project --no-config --python <pythonVersion> --with <name>==<version> ... bootstrap.py <pins> <script> <arguments> --output <file>`. uv downloads a managed CPython and the pinned wheels into its cache, `~/.gradle/caches/docling-uv/<uv version>/`.
+3. [`bootstrap.py`](src/main/resources/ai/docling/gradle/python/bootstrap.py) checks that every pinned package is installed at its pinned version (compared after PEP 440 normalization) and fails the task otherwise. It then runs the script.
 4. The script writes its result to the path after `--output`. Gradle caches the output like any other task output: the task reruns only when the script, its input files, the pins, the arguments, the output path or `pythonVersion` change.
 
 No host Python is used. The task drops `PYTHON*`, an activated virtual or Conda environment (`VIRTUAL_ENV`, `CONDA_PREFIX`) and the `UV_*` variables that could change the interpreter or packages; it keeps the network settings (`UV_INDEX_URL`, `UV_DEFAULT_INDEX`, `UV_EXTRA_INDEX_URL`, `UV_INSECURE_HOST`, `UV_NATIVE_TLS`, `UV_SYSTEM_CERTS`, `UV_HTTP_TIMEOUT`, `UV_CONCURRENT_DOWNLOADS`, `UV_OFFLINE`, `UV_PYTHON_INSTALL_MIRROR`). It sets `PYTHONHASHSEED=0` and `PYTHONUTF8=1`, and `UV_OFFLINE=1` when Gradle runs with `--offline`.
@@ -32,9 +32,9 @@ No host Python is used. The task drops `PYTHON*`, an activated virtual or Conda 
 
 Every package the script imports at a specific version must be pinned to the version that Docling Serve locks:
 
-1. Add its name to `doclingServeTrackedPackages` in the root `gradle.properties` (the list is comma-separated).
+1. Add its name to `doclingServeTrackedPackages` in the root [`gradle.properties`](../gradle.properties) (the list is comma-separated).
 2. Run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions` (Gradle on JDK 21+). It adds `<name>Version` to the generated block, read from the `uv.lock` of `doclingServeTag`, for example `doclingCoreVersion` for `docling-core`.
-3. Commit `gradle.properties`. Never edit the generated block by hand, and never hard-code a version in a build script.
+3. Commit [`gradle.properties`](../gradle.properties). Never edit the generated block by hand, and never hard-code a version in a build script.
 
 The property name is the normalized package name in lower camel case followed by `Version` (`docling-core` becomes `doclingCoreVersion`, `Docling_Core` too). Read it with `providers.gradleProperty("<name>Version")`.
 
@@ -48,7 +48,7 @@ The script contract:
 - **Output:** it writes to the `--output` path, as a file, or as a directory it creates (`os.makedirs(args.output)`) when it produces many files. The parent directories already exist. It must not write anywhere else.
 - **Data only:** it emits data (JSON, TSV, text). When the build needs Java, a Kotlin renderer task turns the data into Java (step 4), so the Java stays reviewable and unit tested.
 - **Deterministic:** the same inputs must produce byte-identical output: sort what you iterate over, seed any randomness (`random.seed(...)`), write with `encoding="utf-8", newline="\n"`, and record no timestamps or absolute paths.
-- **No version checks:** `bootstrap.py` already fails the task when a package isn't at its pin. Recording the version in the output (`importlib.metadata.version("wcwidth")`) is useful, though, for a header or a test assertion.
+- **No version checks:** [`bootstrap.py`](src/main/resources/ai/docling/gradle/python/bootstrap.py) already fails the task when a package isn't at its pin. Recording the version in the output (`importlib.metadata.version("wcwidth")`) is useful, though, for a header or a test assertion.
 - **Entry point:** put the code in `main()` and call it under `if __name__ == "__main__":`.
 - **Working directory:** the script runs in the task's temporary directory, not in the project. Its own directory is on `sys.path`, so it can import helper modules next to it.
 
@@ -103,14 +103,14 @@ For a directory output, use `outputDirectory.dir(outputPath)` the same way (`gen
 
 #### 4. Render Java, if the output is code
 
-Write a renderer task in `buildSrc/src/main/kotlin/ai/docling/gradle/<use case>/`, modeled on `GenerateWcWidthTables`:
+Write a renderer task in [`buildSrc/src/main/kotlin/ai/docling/gradle/<use case>/`](src/main/kotlin/ai/docling/gradle/), modeled on [`GenerateWcWidthTables`](src/main/kotlin/ai/docling/gradle/wcwidth/GenerateWcWidthTables.kt):
 
-- `@CacheableTask`, extends `DefaultTask` and implements `GeneratedSourceRoot`. In `init`, set `sourceSet.convention("main")`, `outputKind.convention(OutputKind.JAVA)` and `generatedBy.convention(path)`.
+- `@CacheableTask`, extends `DefaultTask` and implements [`GeneratedSourceRoot`](src/main/kotlin/ai/docling/gradle/generate/GeneratedSourceRoot.kt). In `init`, set `sourceSet.convention("main")`, `outputKind.convention(OutputKind.JAVA)` and `generatedBy.convention(path)`.
 - Inputs: the JSON as an `@InputFile` with `@PathSensitive(PathSensitivity.NONE)`, and `generatedBy` as an `@Input`. Output: `@get:OutputDirectory abstract override val outputDirectory: DirectoryProperty`.
 - Put the rendering in a pure function (`render(json, generatedBy): String`) that validates everything it reads (types, ranges, characters that could break a Java string) and fails with an `IllegalArgumentException` naming the field.
 - The generated class carries the fully qualified `@javax.annotation.processing.Generated(value = "<task path>", comments = "<input, e.g. wcwidth 0.9.5>")`, a `// Generated ... Do not edit.` comment, and no imports. Use LF line endings and a final newline. The module needs `requires static java.compiler;` in `module-info.java`.
 - An internal class that nothing reflects on goes in `nativeImageMetadata { excludeClasses("<binary name>") }` of the module.
-- Unit test it in `buildSrc/src/test/kotlin` with `ProjectBuilder`, as `GenerateWcWidthTablesTests` does: the exact rendered source, determinism and every validation failure.
+- Unit test it in [`buildSrc/src/test/kotlin`](src/test/kotlin) with `ProjectBuilder`, as [`GenerateWcWidthTablesTests`](src/test/kotlin/ai/docling/gradle/wcwidth/GenerateWcWidthTablesTests.kt) does: the exact rendered source, determinism and every validation failure.
 
 Register it in the module's build script, fed by the generator:
 
@@ -145,7 +145,7 @@ tasks.withType<Test>().configureEach {
 - `./gradlew --no-daemon :<module>:build` runs the generator, and a second run shows it `UP-TO-DATE`.
 - `./gradlew --no-daemon :<module>:<task> --rerun` reruns it; with a deterministic script the output is byte-identical, so downstream tasks stay `UP-TO-DATE`.
 - `-P<name>Version=<other version>` reruns the generator with another pin, which is how a weekly bump behaves.
-- Update the docs listed under "Documentation" in `AGENTS.md`, including this guide when you learn something new.
+- Update the docs listed under "Documentation" in [`AGENTS.md`](../AGENTS.md#documentation), including this guide when you learn something new.
 
 ### Example: golden files with input data (#851)
 
@@ -167,44 +167,44 @@ tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateGoldenFiles
 
 - `docling-core` and `tabulate` are already tracked, so `doclingCoreVersion` and `tabulateVersion` exist; step 1 is done.
 - Each pinned package gets its own `packages.put`. `--with` pins only the listed packages; their dependencies resolve to the newest compatible versions. If a transitive dependency changes the output, pin it too (track it in `doclingServeTrackedPackages`).
-- Input data that isn't in the repository, such as docling-core's `tests/data/doc` at the tag of `doclingCoreVersion`, should be resolved by Gradle (for example a dependency on the GitHub source archive through an `ivy` repository, as the plugin does for uv, or a small download task) and passed through `inputFiles`, not downloaded by the script. Gradle then caches and tracks it, and `--offline` works.
+- Input data that isn't in the repository, such as docling-core's [`tests/data/doc`](https://github.com/docling-project/docling-core/tree/v2.108.0/tests/data/doc) at the tag of `doclingCoreVersion`, should be resolved by Gradle (for example a dependency on the GitHub source archive through an `ivy` repository, as the plugin does for uv, or a small download task) and passed through `inputFiles`, not downloaded by the script. Gradle then caches and tracks it, and `--offline` works.
 - Point the script at its inputs without absolute paths in `arguments` where you can, to keep the build cache key the same on every machine.
 
 ### Gradle properties
 
 | Property | Where | Meaning |
 |---|---|---|
-| `uv` | `gradle/libs.versions.toml` | The uv release. When you bump it, add its six SHA-256 sums (from the `.sha256` files of the GitHub release) to `uv-checksums.properties`, then run the refresh task: the newest downloadable Python patch can change. |
-| `pythonVersion`, `doclingServePythonVersion` | generated block of `gradle.properties` | The exact CPython and the Python minor of Docling Serve. Generated; never hand-set. |
-| `<name>Version` | generated block of `gradle.properties` | The pinned package versions. Generated from `doclingServeTrackedPackages`. |
-| `docling.python.cacheDir` | command line or `gradle.properties` | Moves the uv cache (managed Pythons and wheels) from `~/.gradle/caches/docling-uv`. |
+| `uv` | [`gradle/libs.versions.toml`](../gradle/libs.versions.toml) | The uv release. When you bump it, add its six SHA-256 sums (from the `.sha256` files of the GitHub release) to [`uv-checksums.properties`](src/main/resources/ai/docling/gradle/python/uv-checksums.properties), then run the refresh task: the newest downloadable Python patch can change. |
+| `pythonVersion`, `doclingServePythonVersion` | generated block of [`gradle.properties`](../gradle.properties) | The exact CPython and the Python minor of Docling Serve. Generated; never hand-set. |
+| `<name>Version` | generated block of [`gradle.properties`](../gradle.properties) | The pinned package versions. Generated from `doclingServeTrackedPackages`. |
+| `docling.python.cacheDir` | command line or [`gradle.properties`](../gradle.properties) | Moves the uv cache (managed Pythons and wheels) from `~/.gradle/caches/docling-uv`. |
 | `uvVersion` | command line | Overrides the uv version of the catalog, for experiments. |
 
 `./gradlew --no-daemon cleanPythonCache` deletes the uv cache.
 
 ### Platforms and offline builds
 
-Generators run on macOS, Windows and glibc-based Linux, on x86_64 and aarch64. musl is detected from the C library the Gradle JVM loaded, not from the files on disk, so a glibc host with musl installed still works. On other platforms (musl Linux, ppc64le, s390x, riscv64, FreeBSD), only the generator tasks fail, naming the platform. Adding a platform means a row in `uv-checksums.properties`, a case in `UvRelease.assetFor`, and an entry in `PythonDownloads.REQUIRED_PLATFORMS` of `docling-version-tests`.
+Generators run on macOS, Windows and glibc-based Linux, on x86_64 and aarch64. musl is detected from the C library the Gradle JVM loaded ([`MuslLibc`](src/main/kotlin/ai/docling/gradle/python/MuslLibc.kt)), not from the files on disk, so a glibc host with musl installed still works. On other platforms (musl Linux, ppc64le, s390x, riscv64, FreeBSD), only the generator tasks fail, naming the platform. Adding a platform means a row in [`uv-checksums.properties`](src/main/resources/ai/docling/gradle/python/uv-checksums.properties), a case in [`UvRelease.assetFor`](src/main/kotlin/ai/docling/gradle/python/UvRelease.kt), and an entry in [`PythonDownloads.REQUIRED_PLATFORMS`](../docling-testing/docling-version-tests/src/main/java/ai/docling/client/tester/versions/domain/PythonDownloads.java) of [`docling-version-tests`](../docling-testing/docling-version-tests).
 
 A cold build downloads about 65 MB (uv, a CPython, the wheels). For a build without network access, run the generators once with network access, keep the Gradle user home's `caches/` (or point `docling.python.cacheDir` at a prepared cache), and build with `--offline`.
 
 ### Troubleshooting
 
-The refresh task builds `docling-core` too, so it runs the generators. When `gradle.properties` is broken, the `-P` override in the commands below only lets that build run; the refresh then writes the right values from the pinned Docling Serve tag.
+The refresh task builds `docling-core` too, so it runs the generators. When [`gradle.properties`](../gradle.properties) is broken, the `-P` override in the commands below only lets that build run; the refresh then writes the right values from the pinned Docling Serve tag.
 
 | Failure | Cause and fix |
 |---|---|
 | `Generator script '<name>' not found in the scripts of source set '<set>'` | `scriptName` is relative to `src/<set>/scripts`, and `<set>` is `sourceSet` (default `main`). Move the script or set `sourceSet`. |
 | uv fails with `No solution found when resolving --with dependencies` | The pinned version doesn't exist for this Python, or the package name is wrong. Check the name, `<name>Version` and `pythonVersion`. |
 | `Pinned package version mismatch` | An installed package isn't at its pin, for example because one pinned package requires another version of a second one. The message lists each package with the expected and found versions. |
-| `'pythonVersion' (x) is not a y release` | The two generated Python versions disagree, usually after a hand edit or a bad merge of `gradle.properties`. Run the command the message gives, `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions -PdoclingServePythonVersion=<minor of pythonVersion>`, and commit `gradle.properties`. |
-| `Gradle property 'pythonVersion' is missing` | Run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions -PpythonVersion=3.12.16` (any patch release of `doclingServePythonVersion`) and commit `gradle.properties`. |
-| `property 'packages' doesn't have a configured value` | A `<name>Version` that a generator pins is missing from `gradle.properties`. Run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions -P<name>Version=<any version>` and commit `gradle.properties`; the build script of the module shows which properties it reads. |
-| `No SHA-256 recorded for uv <version>` | The uv version was bumped without its checksums. Add the six rows to `uv-checksums.properties`. |
+| `'pythonVersion' (x) is not a y release` | The two generated Python versions disagree, usually after a hand edit or a bad merge of [`gradle.properties`](../gradle.properties). Run the command the message gives, `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions -PdoclingServePythonVersion=<minor of pythonVersion>`, and commit [`gradle.properties`](../gradle.properties). |
+| `Gradle property 'pythonVersion' is missing` | Run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions -PpythonVersion=3.12.16` (any patch release of `doclingServePythonVersion`) and commit [`gradle.properties`](../gradle.properties). |
+| `property 'packages' doesn't have a configured value` | A `<name>Version` that a generator pins is missing from [`gradle.properties`](../gradle.properties). Run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions -P<name>Version=<any version>` and commit [`gradle.properties`](../gradle.properties); the build script of the module shows which properties it reads. |
+| `No SHA-256 recorded for uv <version>` | The uv version was bumped without its checksums. Add the six rows to [`uv-checksums.properties`](src/main/resources/ai/docling/gradle/python/uv-checksums.properties). |
 | `The build-time Python generators can't run on <platform>` | See "Platforms and offline builds". |
 | `Python generator '<script>' failed with exit code N` | The script failed; its error output follows. Run with `--info` to see its standard output too. |
 | The generated class can't be resolved in the IDE | Run `./gradlew --no-daemon :<module>:compileJava` once after a clone or a clean. |
 
 ### Testing the infrastructure
 
-`buildSrc/src/test/kotlin/ai/docling/gradle/python/PythonGeneratorPluginTests.kt` runs real fixture builds through TestKit (it needs network access once and caches uv in `buildSrc/build/python-generator-tests`). Add a case there when you change `RunPythonGenerator` or the plugin. Renderers are tested without Python, with `ProjectBuilder`.
+[`buildSrc/src/test/kotlin/ai/docling/gradle/python/PythonGeneratorPluginTests.kt`](src/test/kotlin/ai/docling/gradle/python/PythonGeneratorPluginTests.kt) runs real fixture builds through TestKit (it needs network access once and caches uv in `buildSrc/build/python-generator-tests`). Add a case there when you change `RunPythonGenerator` or the plugin. Renderers are tested without Python, with `ProjectBuilder`.

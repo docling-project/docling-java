@@ -1,7 +1,5 @@
 package ai.docling.client.tester.versions.client;
 
-import org.jspecify.annotations.Nullable;
-
 import ai.docling.client.tester.versions.domain.VersionMetadataException;
 
 /**
@@ -9,7 +7,7 @@ import ai.docling.client.tester.versions.domain.VersionMetadataException;
  * moved. It is never retried.
  */
 public final class RepositoryFileRejectedException extends VersionMetadataException {
-  public RepositoryFileRejectedException(@Nullable String tag, @Nullable String path, int statusCode) {
+  public RepositoryFileRejectedException(String tag, String path, int statusCode) {
     super(RepositoryFileMessages.describe(tag, path, "HTTP %d".formatted(statusCode)));
   }
 }

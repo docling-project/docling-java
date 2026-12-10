@@ -166,6 +166,33 @@ class GenerateWcWidthTablesTests {
   }
 
   @ParameterizedTest
+  @ValueSource(strings = ["[4448, 4500, 4352, 4447]", "[4352, 4447, 4447, 4500]", "[4352, 4447, 4400, 4500]"])
+  fun rejectsUnorderedOrOverlappingRanges(wide: String, @TempDir tempDir: Path) {
+    val task = createTask(tempDir, fixture(wide = wide))
+
+    assertThatThrownBy { task.generate() }
+      .isInstanceOf(IllegalArgumentException::class.java)
+      .hasMessageContaining("'wide'")
+      .hasMessageContaining("ascending, non-overlapping ranges")
+  }
+
+  @Test
+  fun acceptsAdjacentRanges(@TempDir tempDir: Path) {
+    assertThat(GenerateWcWidthTables.render(fixture(wide = "[4352, 4447, 4448, 4500]"), ":g"))
+      .contains("static final int[] WIDE = {\n      0x1100, 0x115F, 0x1160, 0x1194,\n  };")
+  }
+
+  @Test
+  fun defaultsGeneratedByToTheTaskPath(@TempDir tempDir: Path) {
+    val project = ProjectBuilder.builder()
+      .withProjectDir(tempDir.toFile())
+      .build()
+    val task = project.tasks.register("generateWcWidthTables", GenerateWcWidthTables::class.java).get()
+
+    assertThat(task.generatedBy.get()).isEqualTo(":generateWcWidthTables")
+  }
+
+  @ParameterizedTest
   @ValueSource(strings = ["-1", "1114112", "\"x\"", "1.5", "null"])
   fun rejectsInvalidCodePoints(value: String, @TempDir tempDir: Path) {
     val task = createTask(tempDir, fixture(wide = "[$value, 4447]"))

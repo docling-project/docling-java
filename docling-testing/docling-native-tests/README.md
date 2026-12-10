@@ -70,6 +70,15 @@ nativeImageMetadata {
 }
 ```
 
+Single classes that nothing reflects on, such as the generated package-private
+`WcWidthTables` of `docling-core`, can be excluded by binary name:
+
+```kotlin
+nativeImageMetadata {
+  excludeClasses("ai.docling.core.WcWidthTables")
+}
+```
+
 Exports and exclusions match exact package names, following JPMS semantics;
 excluding a parent package does not exclude its exported subpackages. Newly exported
 model packages are picked up automatically. The plugin requires a compiled module

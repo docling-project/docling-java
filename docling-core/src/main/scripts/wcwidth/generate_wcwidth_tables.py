@@ -48,7 +48,9 @@ def main():
             widths[w].append(cp)
 
     lo, hi = min(c._REGIONAL_INDICATOR_SET), max(c._REGIONAL_INDICATOR_SET)
-    assert len(c._REGIONAL_INDICATOR_SET) == hi - lo + 1
+
+    if len(c._REGIONAL_INDICATOR_SET) != hi - lo + 1:
+        raise SystemExit(f"wcwidth's regional indicators are no longer one contiguous range: {sorted(c._REGIONAL_INDICATOR_SET)}")
 
     data = {
         "wcwidthVersion": version("wcwidth"),
@@ -71,4 +73,5 @@ def main():
         f.write("\n")
 
 
-main()
+if __name__ == "__main__":
+    main()

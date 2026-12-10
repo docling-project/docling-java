@@ -129,23 +129,42 @@ class VersionTestsCommandMetadataTests {
   }
 
   @Test
-  void requiresAUvVersionWhenUpdatingTheDefaultImage(QuarkusMainLauncher launcher, @TempDir Path tempDir) throws IOException {
+  void requiresAUvVersionBeforeTestingWhenUpdatingTheDefaultImage(QuarkusMainLauncher launcher, @TempDir Path tempDir) throws IOException {
+    var outputDir = tempDir.resolve("results");
     var propertiesFile = tempDir.resolve("gradle.properties");
     Files.writeString(propertiesFile, VersionFixtures.expectedProperties(), StandardCharsets.ISO_8859_1);
     var originalBytes = Files.readAllBytes(propertiesFile);
 
-    var result = launcher.launch(
-        "-t", "v1.42.0", "-o", tempDir.resolve("results").toString(), "--update-default-image", "--properties-file", propertiesFile.toString()
-    );
+    var result = launcher.launch("-t", "v1.42.0", "-o", outputDir.toString(), "--update-default-image", "--properties-file", propertiesFile.toString());
 
     assertThat(result.exitCode())
-        .isEqualTo(VersionMetadataExitCodes.FAILED);
+        .isEqualTo(2);
 
     assertThat(result.getOutput() + result.getErrorOutput())
-        .contains("--uv-version is required when --update-default-image is enabled");
+        .contains("Missing required option: '--uv-version=<uvVersion>'");
 
     assertThat(propertiesFile)
         .hasBinaryContent(originalBytes);
+
+    // No image was tested, so no results were written
+    assertThat(outputDir)
+        .doesNotExist();
+  }
+
+  @Test
+  void requiresAPropertiesFileBeforeTestingWhenUpdatingTheDefaultImage(QuarkusMainLauncher launcher, @TempDir Path tempDir) {
+    var outputDir = tempDir.resolve("results");
+
+    var result = launcher.launch("-t", "v1.42.0", "-o", outputDir.toString(), "--update-default-image", "--uv-version", VersionFixtures.UV_VERSION);
+
+    assertThat(result.exitCode())
+        .isEqualTo(2);
+
+    assertThat(result.getOutput() + result.getErrorOutput())
+        .contains("Missing required option: '--properties-file=<propertiesFile>', needed by --update-default-image");
+
+    assertThat(outputDir)
+        .doesNotExist();
   }
 
   @Test

@@ -21,6 +21,9 @@ class PythonGeneratorPluginTests {
 
   private val scratch = File("build/python-generator-tests").absoluteFile
 
+  /** The `uv` version of `gradle/libs.versions.toml`, passed in by `buildSrc/build.gradle.kts`. */
+  private val uvVersion = System.getProperty("uvVersion")
+
   @BeforeEach
   fun createFixture() {
     // A build cache of its own per test, so results from earlier test runs in the shared TestKit directory can't turn a first run into FROM_CACHE.
@@ -33,7 +36,7 @@ class PythonGeneratorPluginTests {
     projectDir.resolve("gradle.properties").toFile().writeText(
       """
       org.gradle.caching=true
-      uvVersion=0.13.13
+      uvVersion=$uvVersion
       pythonVersion=3.12.16
       doclingServePythonVersion=3.12
       docling.python.cacheDir=${scratch.resolve("uv").invariantSeparatorsPath}
@@ -69,21 +72,18 @@ class PythonGeneratorPluginTests {
 
   @Test
   fun generatesThenReusesUpToDateOutputsBuildCacheAndConfigurationCache() {
-    val first = run("generate", "--configuration-cache")
-
-    assertThat(first.task(":generate")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(outcome(run("generate", "--configuration-cache"))).isEqualTo(TaskOutcome.SUCCESS)
     assertThat(result()).isEqualTo("wcwidth=0.9.5 width=2 extra=hello")
 
-    val second = run("generate", "--configuration-cache")
-
-    assertThat(second.task(":generate")!!.outcome).isEqualTo(TaskOutcome.UP_TO_DATE)
-    assertThat(second.output).contains("Reusing configuration cache")
+    assertThat(run("generate", "--configuration-cache"))
+      .returns(TaskOutcome.UP_TO_DATE, ::outcome)
+      .extracting(BuildResult::getOutput)
+      .asString()
+      .contains("Reusing configuration cache")
 
     projectDir.resolve("build").toFile().deleteRecursively()
 
-    val third = run("generate", "--configuration-cache")
-
-    assertThat(third.task(":generate")!!.outcome).isEqualTo(TaskOutcome.FROM_CACHE)
+    assertThat(outcome(run("generate", "--configuration-cache"))).isEqualTo(TaskOutcome.FROM_CACHE)
     assertThat(result()).isEqualTo("wcwidth=0.9.5 width=2 extra=hello")
   }
 
@@ -115,6 +115,35 @@ class PythonGeneratorPluginTests {
   }
 
   @Test
+  fun findsTheScriptsByExtensionNameWhenAnotherDirectorySetWasAddedFirst() {
+    // As the Kotlin plugin does with its `kotlin` directory set, registered before this plugin is applied.
+    projectDir.resolve("src/main/scripts").toFile().mkdirs()
+    projectDir.resolve("src/main/scripts/gen.py").toFile().writeText("print('main')\n")
+    projectDir.resolve("build.gradle.kts").toFile().writeText(
+      """
+      import ai.docling.gradle.python.pythonScripts
+
+      plugins {
+        java
+        id("docling-python-generator") apply false
+      }
+
+      sourceSets.all { extensions.add(SourceDirectorySet::class.java, "other", objects.sourceDirectorySet("other", "other").apply { srcDir("src/other") }) }
+
+      apply(plugin = "docling-python-generator")
+
+      tasks.register("printScripts") {
+        val main = sourceSets.main.map { it.pythonScripts.files.map { f -> f.name } }
+
+        doLast { println("scripts main=${'$'}{main.get()}") }
+      }
+      """.trimIndent() + "\n"
+    )
+
+    assertThat(run("printScripts").output).contains("scripts main=[gen.py]")
+  }
+
+  @Test
   fun resolvesTheScriptFromTheOutputSourceSet() {
     projectDir.resolve("src/test/scripts").toFile().mkdirs()
     projectDir.resolve("src/test/scripts/gen.py").toFile().writeText(projectDir.resolve("src/gen.py").toFile().readText())
@@ -136,8 +165,32 @@ class PythonGeneratorPluginTests {
       """.trimIndent() + "\n"
     )
 
-    assertThat(run("generate").task(":generate")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(outcome(run("generate"))).isEqualTo(TaskOutcome.SUCCESS)
     assertThat(result()).isEqualTo("wcwidth=0.9.5 width=2 extra=hello")
+  }
+
+  @Test
+  fun namesTheScriptSourceSetAndDirectoriesWhenTheScriptIsMissing() {
+    projectDir.resolve("src/main/scripts").toFile().mkdirs()
+    projectDir.resolve("src/main/scripts/gen.py").toFile().writeText("print('main')\n")
+    projectDir.resolve("build.gradle.kts").toFile().writeText(
+      """
+      plugins {
+        java
+        id("docling-python-generator")
+      }
+
+      tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generate") {
+        scriptName = "*.py"
+        outputPath = "result.txt"
+        outputDirectory = layout.buildDirectory.dir("generated/python")
+      }
+      """.trimIndent() + "\n"
+    )
+
+    assertThat(runAndFail("generate").output)
+      .contains("Generator script '*.py' not found in the scripts of source set 'main'")
+      .contains("src${File.separator}main${File.separator}scripts")
   }
 
   @Test
@@ -162,79 +215,136 @@ class PythonGeneratorPluginTests {
     projectDir.resolve("src/test/scripts").toFile().mkdirs()
     projectDir.resolve("src/test/scripts/gen.py").toFile().writeText(projectDir.resolve("src/gen.py").toFile().readText())
 
-    val build = run("processTestResources")
-
-    assertThat(build.task(":generate")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(outcome(run("processTestResources"))).isEqualTo(TaskOutcome.SUCCESS)
     assertThat(projectDir.resolve("build/resources/test/result.txt")).exists()
   }
 
   @Test
-  fun rerunsWhenAPinChangesAndStaleOutputIsRemoved() {
+  fun exposesTheOutputFileWithItsTaskDependency() {
+    projectDir.resolve("build.gradle.kts").toFile().appendText(
+      """
+
+      val generate = tasks.named<ai.docling.gradle.python.RunPythonGenerator>("generate")
+
+      tasks.register("consume") {
+        val input = generate.flatMap { it.outputFile }
+
+        inputs.file(input)
+        doLast { println("consumed " + input.get().asFile.readText().trim()) }
+      }
+      """.trimIndent() + "\n"
+    )
+
+    assertThat(run("consume"))
+      .returns(TaskOutcome.SUCCESS, ::outcome)
+      .extracting(BuildResult::getOutput)
+      .asString()
+      .contains("consumed wcwidth=0.9.5 width=2 extra=hello")
+  }
+
+  @Test
+  fun rerunsWhenAPinChanges() {
     run("generate")
-    projectDir.resolve("build/generated/python/stale.txt").toFile().writeText("stale")
 
-    val changed = run("generate", "-PwcwidthVersion=0.9.4", "--rerun")
-
-    assertThat(changed.task(":generate")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(outcome(run("generate", "-PwcwidthVersion=0.9.4"))).isEqualTo(TaskOutcome.SUCCESS)
     assertThat(result()).startsWith("wcwidth=0.9.4")
-    assertThat(projectDir.resolve("build/generated/python/stale.txt")).doesNotExist()
+  }
+
+  @Test
+  fun removesTheOutputOfThePreviousRun() {
+    // Gradle deletes the recorded outputs of the previous execution, so a renamed output leaves nothing stale behind.
+    run("generate")
+    projectDir.resolve("build.gradle.kts").toFile().appendText(
+      """
+
+      tasks.named<ai.docling.gradle.python.RunPythonGenerator>("generate") { outputPath = "renamed/result.txt" }
+      """.trimIndent() + "\n"
+    )
+
+    assertThat(outcome(run("generate"))).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(projectDir.resolve("build/generated/python/renamed/result.txt")).exists()
+    assertThat(projectDir.resolve("build/generated/python/result.txt")).doesNotExist()
   }
 
   @Test
   fun failsWhenPythonMinorDiffersFromDoclingServe() {
-    val result = runAndFail("generate", "-PdoclingServePythonVersion=3.13")
-
-    assertThat(result.output).contains("'pythonVersion' (3.12.16) is not a 3.13 release")
+    assertThat(runAndFail("generate", "-PdoclingServePythonVersion=3.13").output).contains("'pythonVersion' (3.12.16) is not a 3.13 release")
   }
 
   @Test
   fun failsWhenTheGeneratedPropertiesDisagreeOnTheMinor() {
     // As the weekly refresh leaves gradle.properties when Docling Serve moves to a new Python minor but the patch was not regenerated.
-    val properties = projectDir.resolve("gradle.properties").toFile()
-    properties.writeText(properties.readText().replace("doclingServePythonVersion=3.12", "doclingServePythonVersion=3.13"))
+    replaceInProperties("doclingServePythonVersion=3.12", "doclingServePythonVersion=3.13")
 
-    val result = runAndFail("generate")
-
-    assertThat(result.output)
+    assertThat(runAndFail("generate").output)
       .contains("'pythonVersion' (3.12.16) is not a 3.13 release")
       .contains("refreshDoclingServeVersions")
   }
 
   @Test
   fun acceptsAPatchOfTheGeneratedMinor() {
-    val properties = projectDir.resolve("gradle.properties").toFile()
-    properties.writeText(properties.readText().replace("pythonVersion=3.12.16", "pythonVersion=3.12.15"))
+    replaceInProperties("pythonVersion=3.12.16", "pythonVersion=3.12.15")
 
-    assertThat(run("generate").task(":generate")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(outcome(run("generate"))).isEqualTo(TaskOutcome.SUCCESS)
   }
 
   @Test
   fun failsWhenPythonVersionIsNotGenerated() {
-    val properties = projectDir.resolve("gradle.properties").toFile()
-    properties.writeText(properties.readText().replace("pythonVersion=3.12.16\n", ""))
+    replaceInProperties("pythonVersion=3.12.16\n", "")
 
-    val result = runAndFail("generate")
+    assertThat(runAndFail("generate").output).contains("property 'pythonVersion' doesn't have a configured value")
+  }
 
-    assertThat(result.output)
-      .contains("property 'pythonVersion' doesn't have a configured value")
+  @Test
+  fun rejectsAnOutputPathOutsideTheOutputDirectory() {
+    projectDir.resolve("build.gradle.kts").toFile().appendText(
+      """
+
+      tasks.named<ai.docling.gradle.python.RunPythonGenerator>("generate") { outputPath = "../escaped.txt" }
+      """.trimIndent() + "\n"
+    )
+
+    assertThat(runAndFail("generate").output).contains("outputPath '../escaped.txt' must stay inside the output directory")
+  }
+
+  @Test
+  fun rejectsAnInvalidPackageName() {
+    projectDir.resolve("build.gradle.kts").toFile().appendText(
+      """
+
+      tasks.named<ai.docling.gradle.python.RunPythonGenerator>("generate") { packages.put("--index-url=x", "1.0") }
+      """.trimIndent() + "\n"
+    )
+
+    assertThat(runAndFail("generate").output).contains("Invalid Python package name: '--index-url=x'")
   }
 
   @Test
   fun reportsScriptFailureWithItsErrorOutput() {
     projectDir.resolve("src/gen.py").toFile().writeText("raise SystemExit('boom from script')\n")
 
-    val result = runAndFail("generate")
-
-    assertThat(result.output).contains("Python generator 'gen.py' failed with exit code 1").contains("boom from script")
+    assertThat(runAndFail("generate").output)
+      .contains("Python generator 'gen.py' failed with exit code 1")
+      .contains("boom from script")
   }
 
   @Test
-  fun dropsPythonAndUvEnvironmentOverrides() {
+  fun resolvesUvOnlyWhenAGeneratorRuns() {
+    // 0.13.12 is a real uv release without a row in uv-checksums.properties: configuring the build and running other tasks still works.
+    projectDir.resolve("build.gradle.kts").toFile().appendText("\ntasks.register(\"hello\") { doLast { println(\"hello ran\") } }\n")
+    replaceInProperties("uvVersion=$uvVersion", "uvVersion=0.13.12")
+
+    assertThat(run("hello", "--configuration-cache").output).contains("hello ran")
+    assertThat(runAndFail("generate").output).contains("No SHA-256 recorded for uv 0.13.12")
+  }
+
+  @Test
+  fun dropsPythonAndUvEnvironmentOverridesAndPassesOfflineOn() {
     projectDir.resolve("src/gen.py").toFile().writeText(
       """
       import os, sys
       with open(sys.argv[-1], "w") as f:
-          f.write(",".join(sorted(k for k in os.environ if k in ("PYTHONPATH", "UV_PYTHON", "UV_INDEX_URL", "UV_CACHE_DIR"))))
+          f.write(",".join(sorted(k for k in os.environ if k in ("PYTHONPATH", "UV_PYTHON", "UV_INDEX_URL", "UV_CACHE_DIR", "UV_OFFLINE"))))
       """.trimIndent() + "\n"
     )
     projectDir.resolve("build.gradle.kts").toFile().appendText(
@@ -246,23 +356,35 @@ class PythonGeneratorPluginTests {
       """.trimIndent()
     )
 
-    val build = runner("generate").withEnvironment(System.getenv() + mapOf("PYTHONPATH" to "/nowhere", "UV_PYTHON" to "/usr/bin/python3", "UV_INDEX_URL" to "https://pypi.org/simple")).build()
+    val environment = System.getenv() - "UV_OFFLINE" + mapOf("PYTHONPATH" to "/nowhere", "UV_PYTHON" to "/usr/bin/python3", "UV_INDEX_URL" to "https://pypi.org/simple")
 
-    assertThat(build.task(":generate")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(outcome(runner("generate").withEnvironment(environment).build())).isEqualTo(TaskOutcome.SUCCESS)
     assertThat(result()).isEqualTo("UV_CACHE_DIR,UV_INDEX_URL")
+
+    // Online first, so the offline run finds uv and the Python in the caches.
+    assertThat(outcome(runner("generate", "--offline", "--rerun").withEnvironment(environment).build())).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(result()).isEqualTo("UV_CACHE_DIR,UV_INDEX_URL,UV_OFFLINE")
   }
 
   @Test
   fun cleanPythonCacheDeletesTheCacheRoot() {
-    val cache = projectDir.resolve("cache").toFile().apply { resolve("0.13.13").mkdirs() }
+    val cache = projectDir.resolve("cache").toFile().apply { resolve(uvVersion).mkdirs() }
 
     projectDir.resolve("gradle.properties").toFile().appendText("docling.python.cacheDir=${cache.invariantSeparatorsPath}\n")
     run("cleanPythonCache")
 
-    assertThat(cache.resolve("0.13.13")).doesNotExist()
+    assertThat(cache.resolve(uvVersion)).doesNotExist()
   }
 
+  private fun outcome(build: BuildResult) = build.task(":generate")?.outcome
+
   private fun result() = projectDir.resolve("build/generated/python/result.txt").toFile().readText().trim()
+
+  private fun replaceInProperties(old: String, new: String) {
+    val properties = projectDir.resolve("gradle.properties").toFile()
+
+    properties.writeText(properties.readText().replace(old, new))
+  }
 
   private fun runner(vararg args: String) = GradleRunner.create()
     .withProjectDir(projectDir.toFile())

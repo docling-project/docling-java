@@ -1,0 +1,3 @@
+# Python scripts run at build time and are fingerprinted as build inputs: keep them LF on every OS (Windows checkouts included),
+# so the generated output and its build cache keys are the same everywhere.
+*.py text eol=lf

@@ -8,6 +8,11 @@ plugins {
 
 description = "Docling Core"
 
+nativeImageMetadata {
+  // A generated, package-private constants holder: WcWidth reads its arrays directly and nothing reflects on it.
+  excludeClasses("ai.docling.core.WcWidthTables")
+}
+
 val generateWcWidthTablesData = tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateWcWidthTablesData") {
   description = "Runs generate_wcwidth_tables.py with the pinned wcwidth to dump the Unicode width tables as JSON."
   scriptName = "wcwidth/generate_wcwidth_tables.py"
@@ -19,7 +24,7 @@ val generateWcWidthTablesData = tasks.register<ai.docling.gradle.python.RunPytho
 tasks.register<ai.docling.gradle.wcwidth.GenerateWcWidthTables>("generateWcWidthTables") {
   group = "build"
   description = "Renders the package-private WcWidthTables class from the generated wcwidth JSON."
-  tablesJson = generateWcWidthTablesData.flatMap { it.outputDirectory.file("wcwidth_tables.json") }
+  tablesJson = generateWcWidthTablesData.flatMap { it.outputFile }
   outputDirectory = layout.buildDirectory.dir("generated/sources/wcwidthTables/java/main")
 }
 

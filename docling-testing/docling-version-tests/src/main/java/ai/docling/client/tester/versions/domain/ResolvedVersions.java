@@ -17,11 +17,18 @@ public record ResolvedVersions(
    * The lines of the generated block, in the order they are written.
    */
   public List<GeneratedProperty> properties() {
-    return Stream.concat(
-        Stream.of(new GeneratedProperty(ResolvedPython.MINOR_PROPERTY, this.python.minor()), new GeneratedProperty(ResolvedPython.PATCH_PROPERTY, this.python
-            .patch())), this.packages
-                .stream()
-                .map(pkg -> new GeneratedProperty(pkg.propertyName(), pkg.version())))
+    return Stream.concat(pythonProperties(), packageProperties())
         .toList();
+  }
+
+  private Stream<GeneratedProperty> pythonProperties() {
+    return Stream.of(
+        new GeneratedProperty(ResolvedPython.MINOR_PROPERTY, this.python.minor()), new GeneratedProperty(ResolvedPython.PATCH_PROPERTY, this.python.patch())
+    );
+  }
+
+  private Stream<GeneratedProperty> packageProperties() {
+    return this.packages.stream()
+        .map(pkg -> new GeneratedProperty(pkg.propertyName(), pkg.version()));
   }
 }

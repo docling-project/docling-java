@@ -41,7 +41,6 @@ POOL = (
 )
 
 
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", required=True, help="the TSV file to write")
@@ -57,4 +56,5 @@ def main():
             f.write(" ".join(f"{ord(c):x}" for c in text) + f"\t{wcwidth.wcswidth(text)}\n")
 
 
-main()
+if __name__ == "__main__":
+    main()

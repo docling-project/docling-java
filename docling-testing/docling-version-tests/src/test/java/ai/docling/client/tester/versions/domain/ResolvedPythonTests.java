@@ -11,7 +11,9 @@ class ResolvedPythonTests {
   @ValueSource(strings = {
       "3.12",
       "3.12\n",
-      "  3.13  \r\n"
+      "  3.13  \r\n",
+      "3.12.4",
+      "# Python used by the image\n\n3.12\n"
   })
   void readsTheMinor(String content) {
     assertThat(ResolvedPython.parseMinor("v1.41.0", content))
@@ -22,7 +24,9 @@ class ResolvedPythonTests {
   @ValueSource(strings = {
       "",
       "3",
-      "3.12.4",
+      "3.12.x",
+      "3.12.4.1",
+      "# only a comment",
       "cpython-3.12",
       "3.12\n3.13\n",
       "<!DOCTYPE html>"

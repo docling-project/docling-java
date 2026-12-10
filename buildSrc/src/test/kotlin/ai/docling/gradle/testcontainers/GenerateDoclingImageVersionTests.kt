@@ -56,6 +56,16 @@ class GenerateDoclingImageVersionTests {
       .hasMessageContaining("contains invalid characters")
   }
 
+  @Test
+  fun defaultsGeneratedByToTheTaskPath(@TempDir tempDir: Path) {
+    val project = ProjectBuilder.builder()
+      .withProjectDir(tempDir.toFile())
+      .build()
+    val task = project.tasks.register("generateDoclingImageVersion", GenerateDoclingImageVersion::class.java).get()
+
+    assertThat(task.generatedBy.get()).isEqualTo(":generateDoclingImageVersion")
+  }
+
   private fun createTask(tempDir: Path, tag: String): GenerateDoclingImageVersion {
     val project = ProjectBuilder.builder()
       .withProjectDir(tempDir.toFile())
@@ -63,6 +73,7 @@ class GenerateDoclingImageVersionTests {
 
     return project.tasks.register("generateDoclingImageVersion", GenerateDoclingImageVersion::class.java) {
       doclingServeTag.set(tag)
+      generatedBy.set(":docling-testcontainers:generateDoclingImageVersion")
       outputDirectory.set(tempDir.resolve("out").toFile())
     }.get()
   }

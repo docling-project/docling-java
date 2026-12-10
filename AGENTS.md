@@ -99,7 +99,7 @@ Every published Java library (`docling-core`, `docling-serve-api`, `docling-serv
 
 ### Native Image metadata
 
-`docling-core` and `docling-serve-api` apply `docling-native-image`, which generates GraalVM reachability metadata into `META-INF/native-image/ai.docling/<project>` at build time. `docling-native-tests` verifies it with `--exact-reachability-metadata`. New model types are picked up automatically; packages that must be skipped go in the module's `nativeImageMetadata { excludedPackages }` block.
+`docling-core` and `docling-serve-api` apply `docling-native-image`, which generates GraalVM reachability metadata into `META-INF/native-image/ai.docling/<project>` at build time. `docling-native-tests` verifies it with `--exact-reachability-metadata`. New model types are picked up automatically; packages that must be skipped go in the module's `nativeImageMetadata { excludePackages(...) }` block, and single classes (such as the generated `WcWidthTables`) in `excludeClasses(...)`.
 
 ## Convention plugins (`buildSrc/src/main/kotlin`)
 
@@ -110,9 +110,11 @@ Every published Java library (`docling-core`, `docling-serve-api`, `docling-serv
 | `docling-lombok` | Applies `io.freefair.lombok`; temporarily renames `module-info.java` during `delombok`. |
 | `docling-native-image` | Generates Native Image reachability metadata (see above). |
 | `docling-generated-sources` | Adds the `outputDirectory` of any `GeneratedSourceRoot` task (`sourceSet`, `outputKind`) to that source set as a Java or resources root, so build scripts need no `sourceSets` block. |
-| `docling-python-generator` | Runs Python scripts at build time through `RunPythonGenerator` with a checksum-verified, Gradle-provisioned `uv` and a uv-managed CPython (see "Build-time Python generators"). Applies `docling-generated-sources`. |
+| `docling-python-generator` | Runs Python scripts at build time through `RunPythonGenerator` with a checksum-verified, Gradle-provisioned `uv` (unpacked once per machine by the `ExtractUv` artifact transform) and a uv-managed CPython (see "Build-time Python generators"). Adds a `pythonScripts` directory set (`src/<source set>/scripts`) to every source set. Applies `docling-generated-sources`. |
 | `docling-release` | `maven-publish` setup for Maven Central (released with JReleaser, `jreleaser.yml`). |
-| `docling-sbom` | CycloneDX SBOM per module. |
+| `docling-sbom` | CycloneDX SBOM per module. Leaves out the `uvTool*` configurations, which hold a build tool, not a dependency. |
+
+`docling-generated-sources` and `docling-python-generator` are binary plugins (classes registered in `buildSrc/build.gradle.kts` under `gradlePlugin {}`), not precompiled script plugins, so that they can be unit tested with `ProjectBuilder` and TestKit.
 
 Custom Spotless steps live in `buildSrc/src/main/kotlin/ai/docling/gradle/spotless/` (`BlankLinesAroundBlockStatements`, `CompoundExpressionParentheses`), with tests in `buildSrc/src/test/kotlin`.
 
@@ -122,14 +124,18 @@ Custom Spotless steps live in `buildSrc/src/main/kotlin/ai/docling/gradle/spotle
 
 Prerequisites: only network access to GitHub releases (the `uv` archive) and PyPI/python-build-standalone on a cold run. No host Python and no extra JDK. The task runs `uv` from a checksum-verified Gradle download, with only managed Pythons, and ignores `PYTHON*`, `VIRTUAL_ENV` and most `UV_*` variables (mirror, TLS, timeout and offline settings are kept). Its cache is `~/.gradle/caches/docling-uv/<uv version>/` (override with `docling.python.cacheDir`; `cleanPythonCache` deletes it).
 
+- **Supported platforms:** macOS, Windows and glibc-based Linux, on x86_64 and aarch64. On any other platform (musl Linux such as Alpine, ppc64le, s390x, riscv64, FreeBSD) only the generator tasks fail, with a message naming the platform; configuring the build and tasks that don't need Python still work. The platform list in `UvRelease` and `uv-checksums.properties` (buildSrc) must match `PythonDownloads.REQUIRED_PLATFORMS` (`docling-version-tests`).
+- **Offline and hermetic builds:** with `--offline`, Gradle passes `UV_OFFLINE=1` to uv, so a warm cache works and a cold one fails clearly. A build without network access needs the uv archive in the Gradle cache and a seeded uv cache: run the generators once with network access and copy `~/.gradle/caches/` (or point `docling.python.cacheDir` at a prepared directory). Behind a mirror, `UV_INDEX_URL`/`UV_DEFAULT_INDEX` and `UV_PYTHON_INSTALL_MIRROR` are passed through to uv.
+- **Line endings:** `.gitattributes` keeps `*.py` LF on every checkout, and the script inputs use `@NormalizeLineEndings`, so the build cache keys are the same on every OS.
+
 ### How to add a build-time Python generator
 
 The wcwidth generators in `docling-core/build.gradle.kts` are the worked example.
 
 1. Write the script under `src/<source set>/scripts/<use case>/`. It takes `--output <path>` and writes data only (JSON, TSV). Don't repeat the version check; `bootstrap.py` fails the task if an installed package differs from its pin.
 2. Pin the package in the generated block of `gradle.properties` by adding it to `doclingServeTrackedPackages` and running the refresh task, so it matches Docling Serve's `uv.lock`. Read it with `providers.gradleProperty("<name>Version")`.
-3. Register one `RunPythonGenerator` task: `scriptName`, `packages.put("<name>", <version provider>)`, `outputPath` (relative to `outputDirectory`), `outputDirectory` under `build/generated/...`, and `sourceSet = "test"` if the output only feeds tests. Add `arguments` or `inputFiles` when needed. Applying `docling-python-generator` and setting `sourceSet` is all the wiring a resources root needs.
-4. For generated Java, add a renderer task that implements `GeneratedSourceRoot` and takes the JSON from the generator task (see `GenerateWcWidthTables`, with unit tests in `buildSrc`). Python emits data and Kotlin renders the source.
+3. Register one `RunPythonGenerator` task: `scriptName` (a path inside the `scripts` directory, not a pattern), `packages.put("<name>", <version provider>)`, `outputPath` (relative to `outputDirectory`), `outputDirectory` under `build/generated/...` and of its own, and `sourceSet = "test"` if the output only feeds tests. Add `arguments` or `inputFiles` when needed. Applying `docling-python-generator` and setting `sourceSet` is all the wiring a resources root needs.
+4. For generated Java, add a renderer task that implements `GeneratedSourceRoot` and takes the JSON from the generator task through its `outputFile` (`tablesJson = generateWcWidthTablesData.flatMap { it.outputFile }`; see `GenerateWcWidthTables`, with unit tests in `buildSrc`). Python emits data and Kotlin renders the source. Default `generatedBy` to the task's `path`. If the class is internal, add it to `nativeImageMetadata { excludeClasses(...) }`.
 5. Every generated Java source carries the fully qualified `@javax.annotation.processing.Generated(value = "<task path>", comments = "<input, e.g. wcwidth 0.9.5>")` and no imports. The module needs `requires static java.compiler;` in `module-info.java`.
 6. Don't hand-set `pythonVersion`; the weekly refresh writes it, and the task fails when its minor differs from `doclingServePythonVersion`.
 

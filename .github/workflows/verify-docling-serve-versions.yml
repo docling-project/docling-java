@@ -35,8 +35,12 @@ jobs:
           elif ! git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
             echo "Could not resolve base parent commit; running Docling Serve version verification."
             echo "should-verify=true" >> "$GITHUB_OUTPUT"
-          elif ! git diff --quiet HEAD^1 HEAD -- gradle.properties gradle/libs.versions.toml buildSrc/src/main/resources/ai/docling/gradle/python/uv-checksums.properties; then
-            echo "gradle.properties or the uv version changed; running Docling Serve version verification."
+          elif ! git diff --quiet HEAD^1 HEAD -- gradle.properties buildSrc/src/main/resources/ai/docling/gradle/python/uv-checksums.properties; then
+            echo "gradle.properties or the uv checksums changed; running Docling Serve version verification."
+            echo "should-verify=true" >> "$GITHUB_OUTPUT"
+          elif git diff -U0 HEAD^1 HEAD -- gradle/libs.versions.toml | grep -E '^[+-]uv *=' >/dev/null; then
+            # Only the uv version matters in the catalog, so other dependency bumps don't run the upstream lookups.
+            echo "The uv version changed; running Docling Serve version verification."
             echo "should-verify=true" >> "$GITHUB_OUTPUT"
           else
             echo "gradle.properties and the uv version unchanged; skipping Docling Serve version verification."

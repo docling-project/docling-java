@@ -20,11 +20,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public final class PythonDownloads {
   /**
-   * The platforms the build runs on, which are the platforms the build downloads a uv archive for.
+   * The platforms the build runs on, which are the platforms the build downloads a uv archive for. Keep this list in step with
+   * {@code UvRelease.assetFor} and {@code uv-checksums.properties} in {@code buildSrc} ({@code ai.docling.gradle.python}): a platform added there
+   * needs a Python patch release that uv can download for it.
    */
+  // @formatter:off
   static final List<Platform> REQUIRED_PLATFORMS = List.of(
-      new Platform("darwin", "aarch64", "none"), new Platform("darwin", "x86_64", "none"), new Platform("linux", "x86_64", "gnu"), new Platform("linux", "aarch64", "gnu"), new Platform("windows", "x86_64", "none"), new Platform("windows", "aarch64", "none")
+      new Platform("darwin", "aarch64", "none"),
+      new Platform("darwin", "x86_64", "none"),
+      new Platform("linux", "x86_64", "gnu"),
+      new Platform("linux", "aarch64", "gnu"),
+      new Platform("windows", "x86_64", "none"),
+      new Platform("windows", "aarch64", "none")
   );
+  // @formatter:on
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -37,14 +46,14 @@ public final class PythonDownloads {
   }
 
   /**
-   * @throws MalformedPythonVersionException if the content is not a JSON object of downloads
+   * @throws MalformedPythonDownloadsException if the content is not a JSON object of downloads
    */
   public static PythonDownloads parse(String uvVersion, String json) {
     try {
       var root = MAPPER.readTree(json);
 
       if ((root == null) || !root.isObject()) {
-        throw new MalformedPythonVersionException("Malformed Python download metadata for uv %s: expected a JSON object".formatted(uvVersion));
+        throw new MalformedPythonDownloadsException("Malformed Python download metadata for uv %s: expected a JSON object".formatted(uvVersion));
       }
 
       var builds = root.properties()
@@ -57,7 +66,7 @@ public final class PythonDownloads {
       return new PythonDownloads(uvVersion, builds);
     }
     catch (JsonProcessingException e) {
-      throw new MalformedPythonVersionException("Malformed Python download metadata for uv %s: %s".formatted(uvVersion, e.getOriginalMessage()));
+      throw new MalformedPythonDownloadsException("Malformed Python download metadata for uv %s: %s".formatted(uvVersion, e.getOriginalMessage()));
     }
   }
 
@@ -93,25 +102,37 @@ public final class PythonDownloads {
   }
 
   private static Optional<Build> toBuild(JsonNode node) {
-    var isStableCpython = "cpython".equals(text(node, "name")) && node.path("variant").isNull() && (text(node, "prerelease") != null) && text(node, "prerelease").isEmpty();
-    var major = node.path("major");
-    var minor = node.path("minor");
-    var patch = node.path("patch");
-    var arch = node.path("arch").path("family");
-
-    if (!isStableCpython || !major.canConvertToInt() || !minor.canConvertToInt() || !patch.canConvertToInt() || !arch.isTextual()) {
-      return Optional.empty();
-    }
-
-    return Optional.of(new Build(
-        "%d.%d".formatted(major.asInt(), minor.asInt()), patch.asInt(), new Platform(String.valueOf(text(node, "os")), arch.asText(), String.valueOf(text(node, "libc")))
-    ));
+    return Optional.of(node)
+        .filter(PythonDownloads::isStableDefaultCpython)
+        .filter(PythonDownloads::hasVersionAndArch)
+        .map(PythonDownloads::newBuild);
   }
 
-  private static String text(JsonNode node, String field) {
-    var value = node.path(field);
+  private static boolean isStableDefaultCpython(JsonNode node) {
+    var variant = node.path("variant");
 
-    return value.isTextual() ? value.asText() : null;
+    // uv writes "variant": null for the default build; an absent field means the same, should uv stop writing it
+    return text(node, "name").filter("cpython"::equals).isPresent() && (variant.isMissingNode() || variant.isNull()) && text(node, "prerelease").filter(String::isEmpty)
+        .isPresent();
+  }
+
+  private static boolean hasVersionAndArch(JsonNode node) {
+    return node.path("major").canConvertToInt() && node.path("minor").canConvertToInt() && node.path("patch").canConvertToInt() && node.path("arch")
+        .path("family")
+        .isTextual();
+  }
+
+  private static Build newBuild(JsonNode node) {
+    var minor = "%d.%d".formatted(node.path("major").asInt(), node.path("minor").asInt());
+    var platform = new Platform(text(node, "os").orElse("null"), node.path("arch").path("family").asText(), text(node, "libc").orElse("null"));
+
+    return new Build(minor, node.path("patch").asInt(), platform);
+  }
+
+  private static Optional<String> text(JsonNode node, String field) {
+    return Optional.of(node.path(field))
+        .filter(JsonNode::isTextual)
+        .map(JsonNode::asText);
   }
 
   record Platform(

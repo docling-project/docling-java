@@ -18,18 +18,20 @@ import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
 /**
- * Renders the package-private {@code ai.docling.core.WcWidthTables} class from the JSON that
- * {@code generate_wcwidth_tables.py} emits, so the Unicode tables used by {@code WcWidth} are
- * derived from the pinned {@code wcwidthVersion} instead of being pasted in by hand.
+ * Renders the package-private `ai.docling.core.WcWidthTables` class from the JSON that
+ * `generate_wcwidth_tables.py` emits, so the Unicode tables used by `WcWidth` are
+ * derived from the pinned `wcwidthVersion` instead of being pasted in by hand.
+ *
+ * Every table must hold ascending, non-overlapping ranges, because `WcWidth` searches them with a binary search.
  */
 @CacheableTask
 abstract class GenerateWcWidthTables : DefaultTask(), GeneratedSourceRoot {
-  /** The JSON written by {@code generate_wcwidth_tables.py}. */
+  /** The JSON written by `generate_wcwidth_tables.py`. */
   @get:InputFile
   @get:PathSensitive(PathSensitivity.NONE)
   abstract val tablesJson: RegularFileProperty
 
-  /** Task path recorded in the {@code @Generated} annotation and header comment; defaults to this task's path. */
+  /** Task path recorded in the `@Generated` annotation and header comment; defaults to this task's path. */
   @get:Input
   abstract val generatedBy: Property<String>
 
@@ -40,7 +42,7 @@ abstract class GenerateWcWidthTables : DefaultTask(), GeneratedSourceRoot {
   init {
     sourceSet.convention("main")
     outputKind.convention(OutputKind.JAVA)
-    generatedBy.convention(if (project.path == ":") ":$name" else "${project.path}:$name")
+    generatedBy.convention(path)
   }
 
   @TaskAction
@@ -78,8 +80,7 @@ abstract class GenerateWcWidthTables : DefaultTask(), GeneratedSourceRoot {
     fun render(json: String, generatedBy: String): String {
       val root = try {
         JsonSlurper().parseText(json)
-      }
-      catch (e: Exception) {
+      } catch (e: Exception) {
         throw IllegalArgumentException("WcWidth tables JSON is malformed: ${e.message}", e)
       }
 
@@ -124,8 +125,17 @@ abstract class GenerateWcWidthTables : DefaultTask(), GeneratedSourceRoot {
 
       val values = raw.map { codePoint(it, field) }
 
-      values.chunked(2).forEach { (lo, hi) ->
+      val ranges = values.chunked(2)
+
+      for ((lo, hi) in ranges) {
         require(lo <= hi) { "WcWidth tables JSON array '$field' has an inverted range: $lo > $hi" }
+      }
+
+      // WcWidth.inRanges is a binary search, which is only correct for ascending ranges that don't overlap.
+      ranges.zipWithNext { previous, next ->
+        require(next[0] > previous[1]) {
+          "WcWidth tables JSON array '$field' must hold ascending, non-overlapping ranges, but [${next[0]}, ${next[1]}] follows [${previous[0]}, ${previous[1]}]"
+        }
       }
 
       return values

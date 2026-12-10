@@ -37,6 +37,9 @@ gradlePlugin {
 
 tasks.test {
   useJUnitPlatform()
+
+  // The tests check the checksums of, and the TestKit fixture downloads, the uv version that the build uses.
+  systemProperty("uvVersion", libs.versions.uv.get())
 }
 
 // Read root gradle.properties

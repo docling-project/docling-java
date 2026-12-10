@@ -69,17 +69,12 @@ quarkus:
         "io.quarkiverse.wiremock.devservice.WireMockServer":
           level: ERROR
     fault-tolerance:
-      "ai.docling.client.tester.versions.client.DoclingServeRepositoryClient/fetchLockfile":
+      "ai.docling.client.tester.versions.client.DoclingServeRepositoryClient":
         retry:
           delay: 1
           delay-unit: millis
           jitter: 0
-      "ai.docling.client.tester.versions.client.DoclingServeRepositoryClient/fetchPythonVersion":
-        retry:
-          delay: 1
-          delay-unit: millis
-          jitter: 0
-      "ai.docling.client.tester.versions.client.UvRepositoryClient/fetchPythonDownloads":
+      "ai.docling.client.tester.versions.client.UvRepositoryClient":
         retry:
           delay: 1
           delay-unit: millis

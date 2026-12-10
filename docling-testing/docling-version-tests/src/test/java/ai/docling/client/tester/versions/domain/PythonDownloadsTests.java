@@ -49,20 +49,36 @@ class PythonDownloadsTests {
   @Test
   void rejectsContentThatIsNotJson() {
     assertThatThrownBy(() -> PythonDownloads.parse("0.13.13", "<html>"))
-        .isInstanceOf(MalformedPythonVersionException.class)
+        .isInstanceOf(MalformedPythonDownloadsException.class)
         .hasMessageContaining("uv 0.13.13");
   }
 
   @Test
   void rejectsJsonThatIsNotAnObject() {
     assertThatThrownBy(() -> PythonDownloads.parse("0.13.13", "[]"))
-        .isInstanceOf(MalformedPythonVersionException.class)
+        .isInstanceOf(MalformedPythonDownloadsException.class)
         .hasMessageContaining("expected a JSON object");
   }
 
   @Test
   void ignoresEntriesWithoutTheExpectedFields() {
     assertThatThrownBy(() -> PythonDownloads.parse("0.13.13", "{\"x\": {\"name\": \"cpython\"}, \"y\": 1}").newestPatch("3.12"))
+        .isInstanceOf(PythonVersionNotDownloadableException.class);
+  }
+
+  @Test
+  void treatsAnAbsentVariantAsTheDefaultBuild() {
+    var withoutVariant = PythonDownloads.parse("0.0.1", twoPatches("3.12", 3, 4).replace(",\"variant\":null", ""));
+
+    assertThat(withoutVariant.newestPatch("3.12"))
+        .isEqualTo("3.12.4");
+  }
+
+  @Test
+  void ignoresNonDefaultVariants() {
+    var debugOnly = PythonDownloads.parse("0.0.1", twoPatches("3.12", 3, 4).replace("\"variant\":null", "\"variant\":\"debug\""));
+
+    assertThatThrownBy(() -> debugOnly.newestPatch("3.12"))
         .isInstanceOf(PythonVersionNotDownloadableException.class);
   }
 

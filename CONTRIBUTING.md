@@ -39,7 +39,9 @@ Run Gradle with JDK 21 or later to include the `docling-version-tests` module. T
 
 The default image constant of `docling-testcontainers` is generated from `doclingServeTag` at build time. After a fresh clone or a clean, run `./gradlew --no-daemon :docling-testcontainers:compileJava` once so your IDE can resolve `DoclingServeImageVersion`.
 
-`docling-core` generates its Unicode width tables (`WcWidthTables`) and the `wcwidth` test corpus at build time with Python, so the first build needs network access to download a pinned `uv` and a managed CPython (about 65 MB, cached in `~/.gradle/caches/docling-uv`). You don't need Python installed. After a fresh clone or a clean, run `./gradlew --no-daemon :docling-core:compileJava` once so your IDE can resolve `WcWidthTables`.
+`docling-core` generates its Unicode width tables (`WcWidthTables`) and the `wcwidth` test corpus at build time with Python, so the first build needs network access to download a pinned `uv` and a managed CPython (about 65 MB, cached in `~/.gradle/caches/docling-uv`). You don't need Python installed. After a fresh clone or a clean, run `./gradlew --no-daemon :docling-core:compileJava` once so your IDE can resolve `WcWidthTables`. Building on macOS, Windows or glibc-based Linux (x86_64 or aarch64) is supported.
+
+This also applies to anyone who rebuilds `docling-core` from source, such as a distribution that builds without network access: seed the caches first. Run the build once with network access and keep the Gradle user home's `caches/` directory (it holds both the `uv` archive and `caches/docling-uv`), or point `-Pdocling.python.cacheDir=<dir>` at a prepared uv cache, then build with `--offline`, which also keeps `uv` offline. Behind a mirror, set `UV_INDEX_URL` (or `UV_DEFAULT_INDEX`) and `UV_PYTHON_INSTALL_MIRROR`; the build passes them on to `uv`.
 
 ### Adding a build-time Python generator
 
@@ -47,7 +49,7 @@ Use the wcwidth generators in `docling-core/build.gradle.kts` as the example:
 
 1. Put the script in `src/<source set>/scripts/<use case>/`. It accepts `--output <path>` and writes data only.
 2. Pin the package through `doclingServeTrackedPackages` in the root `gradle.properties`, run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions` (JDK 21+), and read it with `providers.gradleProperty("<name>Version")`. Never edit the generated block by hand.
-3. Register a `RunPythonGenerator` task (`scriptName`, `packages`, `outputPath`, `outputDirectory`, and `sourceSet = "test"` for test-only output) in a module that applies `docling-python-generator`.
+3. Register a `RunPythonGenerator` task (`scriptName`, `packages`, `outputPath`, `outputDirectory`, and `sourceSet = "test"` for test-only output) in a module that applies `docling-python-generator`. A task that reads its result uses the generator's `outputFile`.
 4. To produce Java, render it from the JSON with a small Kotlin task in `buildSrc` that carries `@javax.annotation.processing.Generated` (fully qualified, no imports) and has unit tests, and add `requires static java.compiler;` to the module's `module-info.java`.
 
 See [AGENTS.md](AGENTS.md#build-time-python-generators) for details.

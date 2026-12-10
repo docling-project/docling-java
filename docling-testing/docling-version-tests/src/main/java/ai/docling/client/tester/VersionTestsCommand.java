@@ -2,7 +2,10 @@ package ai.docling.client.tester;
 
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Mixin;
+import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
+import picocli.CommandLine.ParameterException;
+import picocli.CommandLine.Spec;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -117,6 +120,9 @@ public class VersionTestsCommand implements Callable<Integer> {
   })
   Path metadataOutput;
 
+  @Spec
+  CommandSpec spec;
+
   private final RegistryClientFactory clientFactory;
   private final TagsTester versionTester;
   private final ResultsHandlers resultsHandlers;
@@ -132,6 +138,9 @@ public class VersionTestsCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
+    // Checked before any image is tested, so a missing option is a usage error instead of a failure after hours of compatibility tests.
+    requireMetadataUpdateOptions();
+
     var executor = Executors.newFixedThreadPool(this.parallelism, new NamedThreadFactory("VersionTester"));
 
     try {
@@ -154,6 +163,16 @@ public class VersionTestsCommand implements Callable<Integer> {
     }
     finally {
       executor.shutdown();
+    }
+  }
+
+  private void requireMetadataUpdateOptions() {
+    if (this.updateDefaultImage) {
+      if (this.propertiesFile == null) {
+        throw new ParameterException(this.spec.commandLine(), "Missing required option: '--properties-file=<propertiesFile>', needed by --update-default-image");
+      }
+
+      this.uvVersion.require(this.spec);
     }
   }
 

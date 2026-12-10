@@ -9,7 +9,7 @@ import ai.docling.client.tester.versions.domain.VersionMetadataException;
  * This is the only exception the repository file fetches retry.
  */
 public final class RepositoryFileUnavailableException extends VersionMetadataException {
-  public RepositoryFileUnavailableException(@Nullable String tag, @Nullable String path, String reason, @Nullable Throwable cause) {
+  public RepositoryFileUnavailableException(String tag, String path, String reason, @Nullable Throwable cause) {
     super(RepositoryFileMessages.describe(tag, path, reason), cause);
   }
 }

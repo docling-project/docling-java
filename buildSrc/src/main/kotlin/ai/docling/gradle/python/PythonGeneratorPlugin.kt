@@ -15,6 +15,10 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
  * - `uv` in the `libs` version catalog (`gradle/libs.versions.toml`), or the Gradle property `uvVersion` to override it; the SHA-256 sums live in `uv-checksums.properties`.
  * - Gradle property `pythonVersion`, the exact CPython patch release (`3.12.16`).
  * - Optional Gradle property `doclingServePythonVersion`, the `major.minor` Python of Docling Serve; builds fail if `pythonVersion` is a different minor.
+ *
+ * In the root `gradle.properties` both properties are generated, never edited by hand. The weekly Docling Serve version tester
+ * (`:docling-version-tests:refreshDoclingServeVersions`) writes the minor from the `.python-version` of the pinned Docling Serve tag, and the newest
+ * patch release of it that this `uv` can download on every supported platform.
  * - Optional Gradle property `docling.python.cacheDir`, to move the cache from the Gradle user home (`caches/docling-uv`), for example into the project.
  */
 class PythonGeneratorPlugin : Plugin<Project> {

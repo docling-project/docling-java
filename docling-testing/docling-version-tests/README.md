@@ -72,8 +72,9 @@ The application starts via [Quarkus Picocli](https://quarkus.io/guides/picocli) 
 - `-e, --exclude-tags-regex`: Regex pattern to exclude tags
 - `-g, --create-github-issue`: Create GitHub issue on test failure (and a deduplicated metadata issue on candidate-tag lockfile lookup failures)
 - `-c, --cleanup-container-images`: Remove Docker images after testing
-- `--update-default-image` (negatable, default: `false`): Reconcile `doclingServeTag` and the tracked Python package versions in the root `gradle.properties` from the test results (official `ghcr.io/docling-project/docling-serve` image only)
+- `--update-default-image` (negatable, default: `false`): Reconcile `doclingServeTag`, the Python versions and the tracked Python package versions in the root `gradle.properties` from the test results (official `ghcr.io/docling-project/docling-serve` image only)
 - `--properties-file`: Path to the root `gradle.properties` file (required when `--update-default-image` is enabled)
+- `--uv-version`: The uv release (`major.minor.patch`, such as `0.13.13`) that the build downloads Python with, normally the `uv` version of `gradle/libs.versions.toml` (required when `--update-default-image` is enabled). The newest Python patch release written to `gradle.properties` is the newest one that this uv can download on every supported platform.
 - `--dry-run` (negatable, default: `false`): Compute and log the metadata update without modifying `--properties-file`, signaling PR eligibility, or opening a metadata GitHub issue
 - `--metadata-output`: Path to append machine-readable `key=value` metadata update outputs (`metadata-status`, `current-tag`, `selected-tag`, `update-type`, `updated`, `dry-run`, `newer-failed-tags`) for CI workflow steps (for example, `--metadata-output "$GITHUB_OUTPUT"`)
 
@@ -169,7 +170,8 @@ The application uses **Quarkus Config** with YAML support ([`application.yml`](s
   - `%dev,test`: Uses WireMock on `localhost`
   - `%no-wiremock`: Disables WireMock for real registry calls
 
-- **Lockfile client**: Reads `uv.lock` via the `docling-serve-lockfile` REST client, configured with standard `quarkus.rest-client.docling-serve-lockfile.url` (default `https://raw.githubusercontent.com`). Retry settings for the fetch can be overridden with `quarkus.fault-tolerance."ai.docling.client.tester.versions.client.LockfileClient/fetchLockfile".retry.*`.
+- **Docling Serve repository client**: Reads `uv.lock` and `.python-version` of a Docling Serve tag via the `docling-serve-repository` REST client, configured with standard `quarkus.rest-client.docling-serve-repository.url` (default `https://raw.githubusercontent.com`). Retry settings for the fetches can be overridden with `quarkus.fault-tolerance."ai.docling.client.tester.versions.client.DoclingServeRepositoryClient/fetchLockfile".retry.*` and `.../fetchPythonVersion".retry.*`.
+- **uv repository client**: Reads uv's `crates/uv-python-managed/download-metadata.json` at the uv tag via the `uv-repository` REST client (`quarkus.rest-client.uv-repository.url`, default `https://raw.githubusercontent.com`; retries under `quarkus.fault-tolerance."ai.docling.client.tester.versions.client.UvRepositoryClient/fetchPythonDownloads".retry.*`). The uv release comes from the required `--uv-version` option (`major.minor.patch`, validated). The Gradle tasks pass the `uv` version of `gradle/libs.versions.toml` and the weekly workflow reads the same value, so the tester and the build-time generators agree on it. There is no default.
 
 ### Testing
 
@@ -178,7 +180,7 @@ The application includes unit tests for:
 - **Command Options**: Validates Picocli argument parsing ([`VersionTestsCommandOptionTests`](src/test/java/ai/docling/client/tester/VersionTestsCommandOptionTests.java))
 - **Domain Models**: Tests `TagTestResult` serialization ([`TagTestResultTests`](src/test/java/ai/docling/client/tester/domain/TagTestResultTests.java))
 - **GHCR Client**: Mocks registry API with WireMock ([`GHCRClientTests`](src/test/java/ai/docling/client/tester/client/ghcr/GHCRClientTests.java))
-- **Version metadata**: Name normalization, `uv.lock` resolution, the generated properties block, and the refresh and verify service (`src/test/java/ai/docling/client/tester/versions/`). The lockfile client's retry behavior (503 twice then 200, a persistent 503, and a 404 without retry) is tested with WireMock ([`LockfileClientTests`](src/test/java/ai/docling/client/tester/versions/client/LockfileClientTests.java)).
+- **Version metadata**: Name normalization, `uv.lock` resolution, the generated properties block, and the refresh and verify service (`src/test/java/ai/docling/client/tester/versions/`). The retry behavior of the upstream file clients (503 twice then 200, a persistent 503, and a 404 without retry) is tested with WireMock ([`DoclingServeRepositoryClientTests`](src/test/java/ai/docling/client/tester/versions/client/DoclingServeRepositoryClientTests.java), [`UvRepositoryClientTests`](src/test/java/ai/docling/client/tester/versions/client/UvRepositoryClientTests.java)). The Python patch selection is tested in [`PythonDownloadsTests`](src/test/java/ai/docling/client/tester/versions/domain/PythonDownloadsTests.java).
 
 Tests use:
 - [**Quarkus JUnit**](https://quarkus.io/guides/getting-started-testing) (`@QuarkusTest`)
@@ -202,22 +204,28 @@ Run the CLI with specific arguments:
 
 ### Docling Serve Version Metadata
 
-The root [`gradle.properties`](../../gradle.properties) holds the one editable Docling Serve image tag (`doclingServeTag`), a list of Python packages to track (`doclingServeTrackedPackages`), and a generated block with the versions of those packages as locked by that tag's upstream `uv.lock` (for example, the [`v1.41.0` lockfile](https://github.com/docling-project/docling-serve/blob/v1.41.0/uv.lock)). For example:
+The root [`gradle.properties`](../../gradle.properties) holds the one editable Docling Serve image tag (`doclingServeTag`), a list of Python packages to track (`doclingServeTrackedPackages`), and a generated block with the Python versions of that tag and the versions of the tracked packages as locked by that tag's upstream `uv.lock` (for example, the [`v1.41.0` lockfile](https://github.com/docling-project/docling-serve/blob/v1.41.0/uv.lock)). For example:
 
 ```properties
 doclingServeTag=v1.41.0
 doclingServeTrackedPackages=docling-slim,docling-core,tabulate,wcwidth
 
-# BEGIN generated Docling Serve package versions
+# BEGIN generated Docling Serve versions
 # Do not edit these values by hand. The next run will overwrite them.
+doclingServePythonVersion=3.12
+pythonVersion=3.12.16
 doclingSlimVersion=2.155.0
 doclingCoreVersion=2.108.0
 tabulateVersion=0.10.0
 wcwidthVersion=0.9.5
-# END generated Docling Serve package versions
+# END generated Docling Serve versions
 ```
 
-The tag and the list are edited by hand. Everything between the `# BEGIN generated …` and `# END generated …` lines is generated: never edit it by hand. The package versions are derived from the tag. Each tracked name is lower-cased, runs of `-`, `_` and `.` are treated as word separators, and the result is converted to lower camel case plus `Version` (`docling-slim` → `doclingSlimVersion`).
+The tag and the list are edited by hand. `doclingServePythonVersion` and `pythonVersion` are reserved names: they can't be tracked packages and they can't be set outside the block. Everything between the `# BEGIN generated …` and `# END generated …` lines is generated: never edit it by hand. The versions are derived from the tag:
+
+- `doclingServePythonVersion` is the `major.minor` Python of the tag, read from the `.python-version` of the [Docling Serve repository](https://github.com/docling-project/docling-serve/blob/v1.41.0/.python-version).
+- `pythonVersion` is the exact CPython patch release that the build-time Python generators run with: the newest stable `<minor>.x` that the pinned uv (the `uv` version in `gradle/libs.versions.toml`) can download for **every** platform it supports (macOS, Linux and Windows, on x86_64 and aarch64). It comes from the `download-metadata.json` that uv ships at its release tag, so a patch that python-build-standalone has published for only some platforms is not picked yet. A minor with no such patch fails the run with a message. Debug and free-threaded builds, prereleases and other implementations don't count.
+- Each tracked package version comes from `uv.lock`. Each tracked name is lower-cased, runs of `-`, `_` and `.` are treated as word separators, and the result is converted to lower camel case plus `Version` (`docling-slim` → `doclingSlimVersion`).
 
 The tag also drives the default image of `docling-testcontainers`. A Gradle task generates a package-private constant from `doclingServeTag` at build time, and `DoclingServeContainerConfig.DOCLING_IMAGE_VERSION` and `DOCLING_IMAGE` stay compile-time constants.
 
@@ -226,7 +234,7 @@ The tag also drives the default image of `docling-testcontainers`. A Gradle task
 Run Gradle on JDK 21 or later. Both tasks look the versions up upstream on every invocation, are not part of `build`, and never start the compatibility tests or a container:
 
 ```bash
-# Refresh the tracked package versions for the current doclingServeTag.
+# Refresh the Python and tracked package versions for the current doclingServeTag.
 ./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions
 
 # Report drift without writing. Fails if the file differs from the tag's uv.lock.
@@ -239,10 +247,11 @@ Run Gradle on JDK 21 or later. Both tasks look the versions up upstream on every
 | Track another package | Add its name to `doclingServeTrackedPackages`, then run the refresh task. It adds `<name>Version` to the generated block. |
 | Stop tracking a package | Remove its name from `doclingServeTrackedPackages`, then run the refresh task. It removes `<name>Version` from the generated block. |
 | Reorder the block | Reorder `doclingServeTrackedPackages`, then run the refresh task. The block always follows the list order. |
-| Check for drift | Run the verify task. CI runs it on every PR that changes `gradle.properties`. If it fails with differences, run the refresh task and commit `gradle.properties`. |
+| Bump uv | Change the `uv` version in `gradle/libs.versions.toml` and add its SHA-256 sums to `uv-checksums.properties`, then run the refresh task. The newest Python patch release can change with uv, and the metadata file has moved between uv releases (a 404 fails the run with the tag and file path, and needs the path in `UvRepositoryClient` updated). |
+| Check for drift | Run the verify task. CI runs it on every PR that changes `gradle.properties`, the `uv` version or its checksums. If it fails with differences, run the refresh task and commit `gradle.properties`. |
 | Read one version | Use `providers.gradleProperty("<name>Version")` in a build script, as shown below. |
 
-The tasks run the `serve-versions` subcommand of the Quarkus application (`java -jar build/quarkus-app/quarkus-run.jar serve-versions <refresh|verify> --properties-file <path>`) so the lockfile fetch goes through the same retried CDI bean for every caller. Exit codes: `0` success, `10` drift (verify only), `11` validation or lookup failure, `12` the lockfile stayed unavailable after the retries. The version tester itself uses `11` and `12` for metadata failures with `--update-default-image`. Picocli's own codes stay distinct: `1` for an unexpected error and `2` for a usage error.
+The tasks run the `serve-versions` subcommand of the Quarkus application (`java -jar build/quarkus-app/quarkus-run.jar serve-versions <refresh|verify> --properties-file <path> --uv-version <version>`) so the upstream file fetches go through the same retried CDI beans for every caller. The Gradle tasks pass the `uv` version of `gradle/libs.versions.toml` as `--uv-version`; when you run the jar yourself, pass it explicitly. A missing or malformed `--uv-version` is a usage error (`2`) for `serve-versions`, and for the weekly run it is required with `--update-default-image` (exit `11` when missing). Exit codes: `0` success, `10` drift (verify only), `11` validation or lookup failure (including a malformed `.python-version` and a Python minor that uv can't download everywhere), `12` an upstream file stayed unavailable after the retries. The version tester itself uses `11` and `12` for metadata failures with `--update-default-image`. Picocli's own codes stay distinct: `1` for an unexpected error and `2` for a usage error.
 
 Behavior to know about:
 
@@ -253,10 +262,12 @@ Behavior to know about:
 - `doclingServeTag` must be written on one line as `doclingServeTag=<tag>` (or `:`), so it can be rewritten safely. `doclingServeTag` and `doclingServeTrackedPackages` must be outside the generated block.
 - A tracked package whose `<name>Version` is already defined outside the generated block is rejected before any lookup, so an unrelated property is never overwritten.
 - A tracked package that is missing from the lockfile fails the run.
+- A `.python-version` that isn't a single `major.minor`, and a Python minor with no stable patch downloadable on every supported platform, fail the run.
 - A package locked at more than one version fails the run. `uv.lock` selects between versions with environment markers, so the newest version can be the wrong one and none is ever picked.
 - Duplicate or colliding package names and duplicate properties are rejected before any lookup or write.
 - Gradle resolves `doclingServeTag` and the `<name>Version` properties from `-P` arguments, `ORG_GRADLE_PROJECT_*` environment variables, and `~/.gradle/gradle.properties` before the root `gradle.properties`, while the refresh and verify tasks read only the file. Don't define these properties in your user-level `gradle.properties`. To build against another image once, pass `-PdoclingServeTag=<tag>`.
 - Only transient failures (I/O errors, timeouts, HTTP 408, 429 and 5xx) are retried, three times with exponential backoff. A 404 is not retried.
+- The build-time Python generators (`docling-python-generator`) fail when `pythonVersion` is not a `doclingServePythonVersion` release, and when `pythonVersion` is missing (Gradle reports that the input has no configured value). In both cases run the refresh task and commit `gradle.properties`.
 
 #### Reading a version from another module
 
@@ -294,6 +305,7 @@ GitHub Actions workflow ([`version-tests.yml`](../../.github/workflows/version-t
       --create-github-issue \
       --update-default-image \
       --properties-file "${{ github.workspace }}/gradle.properties" \
+      --uv-version "$UV_VERSION" \
       --metadata-output "$GITHUB_OUTPUT"
   env:
     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -318,6 +330,7 @@ When `--update-default-image` is enabled (the default for scheduled runs; manual
     --output build/version-tests-results \
     --update-default-image \
     --properties-file gradle.properties \
+    --uv-version 0.13.13 \
     --dry-run \
     --metadata-output build/version-tests-metadata.txt
   ```

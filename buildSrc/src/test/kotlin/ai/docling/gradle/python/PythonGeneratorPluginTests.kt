@@ -106,6 +106,38 @@ class PythonGeneratorPluginTests {
   }
 
   @Test
+  fun failsWhenTheGeneratedPropertiesDisagreeOnTheMinor() {
+    // As the weekly refresh leaves gradle.properties when Docling Serve moves to a new Python minor but the patch was not regenerated.
+    val properties = projectDir.resolve("gradle.properties").toFile()
+    properties.writeText(properties.readText().replace("doclingServePythonVersion=3.12", "doclingServePythonVersion=3.13"))
+
+    val result = runAndFail("generate")
+
+    assertThat(result.output)
+      .contains("'pythonVersion' (3.12.16) is not a 3.13 release")
+      .contains("refreshDoclingServeVersions")
+  }
+
+  @Test
+  fun acceptsAPatchOfTheGeneratedMinor() {
+    val properties = projectDir.resolve("gradle.properties").toFile()
+    properties.writeText(properties.readText().replace("pythonVersion=3.12.16", "pythonVersion=3.12.15"))
+
+    assertThat(run("generate").task(":generate")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)
+  }
+
+  @Test
+  fun failsWhenPythonVersionIsNotGenerated() {
+    val properties = projectDir.resolve("gradle.properties").toFile()
+    properties.writeText(properties.readText().replace("pythonVersion=3.12.16\n", ""))
+
+    val result = runAndFail("generate")
+
+    assertThat(result.output)
+      .contains("property 'pythonVersion' doesn't have a configured value")
+  }
+
+  @Test
   fun reportsScriptFailureWithItsErrorOutput() {
     projectDir.resolve("src/gen.py").toFile().writeText("raise SystemExit('boom from script')\n")
 

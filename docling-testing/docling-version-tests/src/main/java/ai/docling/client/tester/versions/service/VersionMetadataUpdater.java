@@ -6,14 +6,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
+import java.util.Objects;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
 import org.jspecify.annotations.Nullable;
 
 import ai.docling.client.tester.domain.TagsTestResults;
-import ai.docling.client.tester.versions.client.LockfileUnavailableException;
+import ai.docling.client.tester.versions.client.RepositoryFileUnavailableException;
 import ai.docling.client.tester.versions.domain.TagSelection;
+import ai.docling.client.tester.versions.domain.UvVersion;
 import ai.docling.client.tester.versions.domain.VersionMetadataException;
 import ai.docling.client.tester.versions.domain.VersionMetadataExitCodes;
 import ai.docling.client.tester.versions.service.DoclingServeVersionsService.LoadedVersionProperties;
@@ -64,6 +66,10 @@ public class VersionMetadataUpdater {
       Log.error("--properties-file is required when --update-default-image is enabled.");
       return failedOutcome("", "", options.dryRun(), List.of());
     }
+    else if (options.uvVersion() == null) {
+      Log.error("--uv-version is required when --update-default-image is enabled.");
+      return failedOutcome("", "", options.dryRun(), List.of());
+    }
     else {
       return reconcileOfficialImage(results, options);
     }
@@ -85,7 +91,7 @@ public class VersionMetadataUpdater {
 
   private UpdateOutcome reconcileSelection(LoadedVersionProperties loaded, TagSelection selection, UpdateOptions options) {
     try {
-      var reconciled = this.versionsService.reconcile(loaded, selection.selectedTag(), options.dryRun());
+      var reconciled = this.versionsService.reconcile(loaded, selection.selectedTag(), options.dryRun(), Objects.requireNonNull(options.uvVersion()));
       var updateType = determineUpdateType(reconciled);
       var updated = reconciled.isChanged() && !options.dryRun();
       logSuccess(loaded.path(), reconciled, updateType, selection.newerFailedTags());
@@ -94,7 +100,7 @@ public class VersionMetadataUpdater {
           MetadataStatus.OK, selection.currentTag(), selection.selectedTag(), updateType, updated, options.dryRun(), selection.newerFailedTags(), VersionMetadataExitCodes.OK
       );
     }
-    catch (LockfileUnavailableException e) {
+    catch (RepositoryFileUnavailableException e) {
       Log.errorf("Transient failure resolving uv.lock for tag %s after retries: %s", selection.selectedTag(), e.getMessage());
 
       return new UpdateOutcome(
@@ -240,6 +246,7 @@ public class VersionMetadataUpdater {
   public record UpdateOptions(
       boolean updateDefaultImage,
       @Nullable Path propertiesFile,
+      @Nullable UvVersion uvVersion,
       boolean dryRun,
       boolean createGithubIssue,
       @Nullable Path metadataOutput) {

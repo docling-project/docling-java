@@ -26,8 +26,8 @@ import ai.docling.client.tester.domain.TagTestResult;
 import ai.docling.client.tester.domain.TagTestResult.Result;
 import ai.docling.client.tester.domain.TagsTestResults;
 import ai.docling.client.tester.versions.VersionFixtures;
-import ai.docling.client.tester.versions.client.LockfileClient;
-import ai.docling.client.tester.versions.client.LockfileUnavailableException;
+import ai.docling.client.tester.versions.client.DoclingServeRepositoryClient;
+import ai.docling.client.tester.versions.client.RepositoryFileUnavailableException;
 import ai.docling.client.tester.versions.domain.LockedPackageNotFoundException;
 import ai.docling.client.tester.versions.domain.VersionMetadataExitCodes;
 import ai.docling.client.tester.versions.service.VersionMetadataUpdater.MetadataStatus;
@@ -42,7 +42,7 @@ class VersionMetadataUpdaterTests {
   @TempDir
   Path directory;
 
-  LockfileClient lockfileClient;
+  DoclingServeRepositoryClient repositoryClient;
   VersionMetadataIssueReporter issueReporter;
   VersionMetadataUpdater updater;
   Path propertiesFile;
@@ -50,9 +50,10 @@ class VersionMetadataUpdaterTests {
 
   @BeforeEach
   void setUp() {
-    this.lockfileClient = mock(LockfileClient.class);
+    var resolvers = new VersionResolvers();
+    this.repositoryClient = resolvers.repositoryClient;
     this.issueReporter = mock(VersionMetadataIssueReporter.class);
-    var versionsService = new DoclingServeVersionsService(new PackageVersionResolver(this.lockfileClient));
+    var versionsService = resolvers.service();
     this.updater = new VersionMetadataUpdater(versionsService, this.issueReporter);
     this.propertiesFile = this.directory.resolve("gradle.properties");
     this.metadataOutput = this.directory.resolve("metadata-output.txt");
@@ -64,7 +65,7 @@ class VersionMetadataUpdaterTests {
     var originalBytes = Files.readAllBytes(this.propertiesFile);
     var results = officialResults(passed("v1.42.0"));
 
-    var outcome = this.updater.update(results, new UpdateOptions(false, this.propertiesFile, false, true, this.metadataOutput));
+    var outcome = this.updater.update(results, new UpdateOptions(false, this.propertiesFile, VersionFixtures.UV, false, true, this.metadataOutput));
 
     assertThat(outcome)
         .extracting(UpdateOutcome::status, UpdateOutcome::updateType, UpdateOutcome::updated, UpdateOutcome::exitCode)
@@ -77,7 +78,7 @@ class VersionMetadataUpdaterTests {
         .contains("metadata-status=skipped\n")
         .contains("updated=false\n");
 
-    verifyNoInteractions(this.lockfileClient, this.issueReporter);
+    verifyNoInteractions(this.repositoryClient, this.issueReporter);
   }
 
   @Test
@@ -97,7 +98,7 @@ class VersionMetadataUpdaterTests {
     assertThat(this.propertiesFile)
         .hasBinaryContent(originalBytes);
 
-    verifyNoInteractions(this.lockfileClient, this.issueReporter);
+    verifyNoInteractions(this.repositoryClient, this.issueReporter);
   }
 
   @Test
@@ -105,7 +106,7 @@ class VersionMetadataUpdaterTests {
     givenProperties(VersionFixtures.expectedProperties());
     var lockfile142 = VersionFixtures.lockfile()
         .replace("version = \"0.9.5\"", "version = \"0.9.6\"");
-    when(this.lockfileClient.fetchLockfile("v1.42.0")).thenReturn(lockfile142);
+    when(this.repositoryClient.fetchLockfile("v1.42.0")).thenReturn(lockfile142);
 
     var results = officialResults(passed("v1.41.0"), passed("v1.42.0"), failed("v1.43.0"), passed("v2.0.0"));
 
@@ -135,14 +136,14 @@ class VersionMetadataUpdaterTests {
             newer-failed-tags=v1.43.0
             """);
 
-    verify(this.lockfileClient, times(1)).fetchLockfile("v1.42.0");
+    verify(this.repositoryClient, times(1)).fetchLockfile("v1.42.0");
     verifyNoInteractions(this.issueReporter);
   }
 
   @Test
   void restoresMissingPropertyOnUnchangedPin() throws IOException {
     givenProperties(VersionFixtures.expectedProperties().replace("wcwidthVersion=0.9.5\n", ""));
-    when(this.lockfileClient.fetchLockfile("v1.41.0")).thenReturn(VersionFixtures.lockfile());
+    when(this.repositoryClient.fetchLockfile("v1.41.0")).thenReturn(VersionFixtures.lockfile());
 
     var outcome = this.updater.update(officialResults(passed("v1.41.0")), options(true, false, true));
 
@@ -153,7 +154,7 @@ class VersionMetadataUpdaterTests {
     assertThat(Files.readString(this.propertiesFile, StandardCharsets.ISO_8859_1))
         .isEqualTo(VersionFixtures.expectedProperties());
 
-    verify(this.lockfileClient, times(1)).fetchLockfile("v1.41.0");
+    verify(this.repositoryClient, times(1)).fetchLockfile("v1.41.0");
   }
 
   @Test
@@ -162,7 +163,7 @@ class VersionMetadataUpdaterTests {
         .replace("tabulateVersion=0.10.0", "tabulateVersion=0.9.0")
         .replace("wcwidthVersion=0.9.5", "wcwidthVersion=0.9.4");
     givenProperties(staleTwo);
-    when(this.lockfileClient.fetchLockfile("v1.41.0")).thenReturn(VersionFixtures.lockfile());
+    when(this.repositoryClient.fetchLockfile("v1.41.0")).thenReturn(VersionFixtures.lockfile());
 
     var first = this.updater.update(officialResults(passed("v1.41.0")), options(true, false, true));
 
@@ -177,7 +178,7 @@ class VersionMetadataUpdaterTests {
     var mtimeAfterFirst = Files.getLastModifiedTime(this.propertiesFile);
 
     var secondOutput = this.directory.resolve("metadata-output-2.txt");
-    var second = this.updater.update(officialResults(passed("v1.41.0")), new UpdateOptions(true, this.propertiesFile, false, true, secondOutput));
+    var second = this.updater.update(officialResults(passed("v1.41.0")), new UpdateOptions(true, this.propertiesFile, VersionFixtures.UV, false, true, secondOutput));
 
     assertThat(second)
         .extracting(UpdateOutcome::status, UpdateOutcome::updateType, UpdateOutcome::updated, UpdateOutcome::exitCode)
@@ -193,14 +194,14 @@ class VersionMetadataUpdaterTests {
         .contains("update-type=none\n")
         .contains("updated=false\n");
 
-    verify(this.lockfileClient, times(2)).fetchLockfile("v1.41.0");
+    verify(this.repositoryClient, times(2)).fetchLockfile("v1.41.0");
   }
 
   @Test
   void dryRunReportsCandidateChangeWithoutWritingOrSignalingPrEligibility() throws IOException {
     givenProperties(VersionFixtures.expectedProperties());
     var originalBytes = Files.readAllBytes(this.propertiesFile);
-    when(this.lockfileClient.fetchLockfile("v1.42.0")).thenReturn(VersionFixtures.lockfile());
+    when(this.repositoryClient.fetchLockfile("v1.42.0")).thenReturn(VersionFixtures.lockfile());
 
     var outcome = this.updater.update(officialResults(passed("v1.42.0")), options(true, true, true));
 
@@ -223,7 +224,7 @@ class VersionMetadataUpdaterTests {
     givenProperties(VersionFixtures.expectedProperties());
     var originalBytes = Files.readAllBytes(this.propertiesFile);
     var lockfileMissingWcwidth = VersionFixtures.lockfile().replace("name = \"wcwidth\"", "name = \"other-pkg\"");
-    when(this.lockfileClient.fetchLockfile("v1.43.0")).thenReturn(lockfileMissingWcwidth);
+    when(this.repositoryClient.fetchLockfile("v1.43.0")).thenReturn(lockfileMissingWcwidth);
 
     var results = officialResults(passed("v1.41.0"), passed("v1.42.0"), passed("v1.43.0"));
     var outcome = this.updater.update(results, options(true, false, true));
@@ -235,8 +236,8 @@ class VersionMetadataUpdaterTests {
     assertThat(this.propertiesFile)
         .hasBinaryContent(originalBytes);
 
-    verify(this.lockfileClient, times(1)).fetchLockfile("v1.43.0");
-    verify(this.lockfileClient, never()).fetchLockfile("v1.42.0");
+    verify(this.repositoryClient, times(1)).fetchLockfile("v1.43.0");
+    verify(this.repositoryClient, never()).fetchLockfile("v1.42.0");
     verify(this.issueReporter, times(1)).reportCandidateFailure(eq("v1.43.0"), any(LockedPackageNotFoundException.class));
   }
 
@@ -244,7 +245,7 @@ class VersionMetadataUpdaterTests {
   void doesNotOpenIssueWhenCandidateLookupFailsAndIssueCreationIsDisabled() throws IOException {
     givenProperties(VersionFixtures.expectedProperties());
     var lockfileMissingWcwidth = VersionFixtures.lockfile().replace("name = \"wcwidth\"", "name = \"other-pkg\"");
-    when(this.lockfileClient.fetchLockfile("v1.42.0")).thenReturn(lockfileMissingWcwidth);
+    when(this.repositoryClient.fetchLockfile("v1.42.0")).thenReturn(lockfileMissingWcwidth);
 
     var outcome = this.updater.update(officialResults(passed("v1.42.0")), options(true, false, false));
 
@@ -260,7 +261,7 @@ class VersionMetadataUpdaterTests {
     givenProperties(VersionFixtures.expectedProperties());
     var originalBytes = Files.readAllBytes(this.propertiesFile);
     var lockfileMissingWcwidth = VersionFixtures.lockfile().replace("name = \"wcwidth\"", "name = \"other-pkg\"");
-    when(this.lockfileClient.fetchLockfile("v1.41.0")).thenReturn(lockfileMissingWcwidth);
+    when(this.repositoryClient.fetchLockfile("v1.41.0")).thenReturn(lockfileMissingWcwidth);
 
     var outcome = this.updater.update(officialResults(passed("v1.41.0")), options(true, false, true));
 
@@ -278,7 +279,7 @@ class VersionMetadataUpdaterTests {
   void doesNotOpenIssueForTransientLockfileFailureAndExitsWithUnavailableCode() throws IOException {
     givenProperties(VersionFixtures.expectedProperties());
     var originalBytes = Files.readAllBytes(this.propertiesFile);
-    when(this.lockfileClient.fetchLockfile("v1.42.0")).thenThrow(new LockfileUnavailableException("v1.42.0", "HTTP 503", null));
+    when(this.repositoryClient.fetchLockfile("v1.42.0")).thenThrow(new RepositoryFileUnavailableException("v1.42.0", "uv.lock", "HTTP 503", null));
 
     var outcome = this.updater.update(officialResults(passed("v1.42.0")), options(true, false, true));
 
@@ -300,7 +301,7 @@ class VersionMetadataUpdaterTests {
   void stillWritesOutputsWhenIssueReportingFailsWithARuntimeException() throws IOException {
     givenProperties(VersionFixtures.expectedProperties());
     var lockfileMissingWcwidth = VersionFixtures.lockfile().replace("name = \"wcwidth\"", "name = \"other-pkg\"");
-    when(this.lockfileClient.fetchLockfile("v1.42.0")).thenReturn(lockfileMissingWcwidth);
+    when(this.repositoryClient.fetchLockfile("v1.42.0")).thenReturn(lockfileMissingWcwidth);
     doThrow(new GHException("paging failed")).when(this.issueReporter).reportCandidateFailure(eq("v1.42.0"), any());
 
     var outcome = this.updater.update(officialResults(passed("v1.42.0")), options(true, false, true));
@@ -328,18 +329,35 @@ class VersionMetadataUpdaterTests {
     assertThat(Files.readString(this.propertiesFile, StandardCharsets.ISO_8859_1))
         .isEqualTo(original);
 
-    verifyNoInteractions(this.lockfileClient, this.issueReporter);
+    verifyNoInteractions(this.repositoryClient, this.issueReporter);
   }
 
   @Test
-  void failsWhenPropertiesFileIsOmittedForEnabledRun() throws IOException {
-    var outcome = this.updater.update(officialResults(passed("v1.42.0")), new UpdateOptions(true, null, false, true, this.metadataOutput));
+  void failsWhenTheUvVersionIsOmittedForEnabledRun() throws IOException {
+    var original = VersionFixtures.expectedProperties();
+    givenProperties(original);
+
+    var outcome = this.updater.update(officialResults(passed("v1.42.0")), new UpdateOptions(true, this.propertiesFile, null, false, true, this.metadataOutput));
 
     assertThat(outcome)
         .extracting(UpdateOutcome::status, UpdateOutcome::exitCode)
         .containsExactly(MetadataStatus.LOOKUP_FAILED, VersionMetadataExitCodes.FAILED);
 
-    verifyNoInteractions(this.lockfileClient, this.issueReporter);
+    assertThat(Files.readString(this.propertiesFile, StandardCharsets.ISO_8859_1))
+        .isEqualTo(original);
+
+    verifyNoInteractions(this.repositoryClient, this.issueReporter);
+  }
+
+  @Test
+  void failsWhenPropertiesFileIsOmittedForEnabledRun() throws IOException {
+    var outcome = this.updater.update(officialResults(passed("v1.42.0")), new UpdateOptions(true, null, VersionFixtures.UV, false, true, this.metadataOutput));
+
+    assertThat(outcome)
+        .extracting(UpdateOutcome::status, UpdateOutcome::exitCode)
+        .containsExactly(MetadataStatus.LOOKUP_FAILED, VersionMetadataExitCodes.FAILED);
+
+    verifyNoInteractions(this.repositoryClient, this.issueReporter);
   }
 
   private void givenProperties(String content) throws IOException {
@@ -347,7 +365,7 @@ class VersionMetadataUpdaterTests {
   }
 
   private UpdateOptions options(boolean updateDefaultImage, boolean dryRun, boolean createGithubIssue) {
-    return new UpdateOptions(updateDefaultImage, this.propertiesFile, dryRun, createGithubIssue, this.metadataOutput);
+    return new UpdateOptions(updateDefaultImage, this.propertiesFile, VersionFixtures.UV, dryRun, createGithubIssue, this.metadataOutput);
   }
 
   private static TagsTestResults officialResults(TagTestResult... entries) {

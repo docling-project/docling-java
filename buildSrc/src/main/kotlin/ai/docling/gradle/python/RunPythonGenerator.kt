@@ -105,7 +105,7 @@ abstract class RunPythonGenerator : DefaultTask() {
         .joinToString(".")
 
       if (actualMinor != minor) {
-        throw GradleException("Gradle property 'pythonVersion' ($pinnedPython) is not a $minor release, but Docling Serve uses Python $minor. Update 'pythonVersion'.")
+        throw GradleException("Gradle property 'pythonVersion' ($pinnedPython) is not a $minor release, but Docling Serve uses Python $minor. Run :docling-version-tests:refreshDoclingServeVersions on JDK 21+ to update the generated 'pythonVersion', then commit gradle.properties.")
       }
     }
 

@@ -1,6 +1,7 @@
 package ai.docling.client.tester;
 
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Option;
 
 import java.io.IOException;
@@ -22,6 +23,7 @@ import ai.docling.client.tester.service.NamedThreadFactory;
 import ai.docling.client.tester.service.TagsTester;
 import ai.docling.client.tester.service.results.ResultsHandlers;
 import ai.docling.client.tester.versions.command.DoclingServeVersionsCommand;
+import ai.docling.client.tester.versions.command.UvVersionOption;
 import ai.docling.client.tester.versions.service.VersionMetadataUpdater;
 import ai.docling.client.tester.versions.service.VersionMetadataUpdater.UpdateOptions;
 import ai.docling.testcontainers.serve.config.DoclingServeContainerConfig;
@@ -99,6 +101,9 @@ public class VersionTestsCommand implements Callable<Integer> {
   }, description = "Path to the root gradle.properties file to update when --update-default-image is enabled.")
   Path propertiesFile;
 
+  @Mixin
+  UvVersionOption uvVersion = new UvVersionOption();
+
   @Option(names = {
       "--dry-run"
   }, description = "Compute the metadata update without modifying the properties file or signaling PR eligibility.", negatable = true, defaultValue = "false")
@@ -141,7 +146,7 @@ public class VersionTestsCommand implements Callable<Integer> {
 
       var metadataOutcome = this.versionMetadataUpdater.update(
           results, new UpdateOptions(
-              this.updateDefaultImage, this.propertiesFile, this.dryRun, this.createGithubIssue, this.metadataOutput
+              this.updateDefaultImage, this.propertiesFile, this.uvVersion.value(), this.dryRun, this.createGithubIssue, this.metadataOutput
           )
       );
 

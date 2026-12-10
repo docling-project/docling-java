@@ -9,7 +9,7 @@ Guidance for coding agents (Claude Code, Codex, Copilot, and others) working in 
 - Multi-module Gradle build (Kotlin DSL). Convention plugins live in `buildSrc/`.
 - Java 17 is the baseline (`java.version=17` in `gradle.properties`). CI builds against 17, 21, 25 and 27.
 - The project version is read from `.github/project.yml` (`release.current-version`). Never set or bump a version in a build file.
-- The default Docling Serve image tag (`doclingServeTag`) and the tracked Python package list (`doclingServeTrackedPackages`) live in the root `gradle.properties` and are edited by hand. The `<name>Version` lines between the `# BEGIN generated` and `# END generated` markers are generated: never edit them or the markers. After changing the tag or the list, run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions` (Gradle on JDK 21+) and commit `gradle.properties`. Read a version with `providers.gradleProperty("<name>Version")`. `DoclingServeContainerConfig.DOCLING_IMAGE_VERSION` is generated from `doclingServeTag`; never put a literal back.
+- The default Docling Serve image tag (`doclingServeTag`) and the tracked Python package list (`doclingServeTrackedPackages`) live in the root `gradle.properties` and are edited by hand. The `<name>Version` lines between the `# BEGIN generated` and `# END generated` markers are generated: never edit them or the markers. That includes `doclingServePythonVersion` (the Python minor from the tag's `.python-version`) and `pythonVersion` (the newest patch of it that the pinned `uv` can download on every platform). Never set either by hand, and rerun the refresh task after bumping `uv` in `gradle/libs.versions.toml`. After changing the tag or the list, run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions` (Gradle on JDK 21+) and commit `gradle.properties`. Read a version with `providers.gradleProperty("<name>Version")`. `DoclingServeContainerConfig.DOCLING_IMAGE_VERSION` is generated from `doclingServeTag`; never put a literal back.
 - All dependency versions live in the version catalog `gradle/libs.versions.toml`. Reference dependencies as `libs.*` and never hardcode a version in `build.gradle.kts`.
 
 ## Repository layout
@@ -24,7 +24,7 @@ Gradle project names do not always match directory paths. Always address a proje
 | `docling-testcontainers` | `:docling-testcontainers` | `DoclingServeContainer` for running Docling Serve in tests. Its default image tag is generated from `doclingServeTag` in the root `gradle.properties`. |
 | `docling-bom` | `:docling-bom` | Maven BOM aligning all published modules. |
 | `docling-testing/docling-native-tests` | `:docling-native-tests` | GraalVM Native Image serialization and client smoke tests (not published). |
-| `docling-testing/docling-version-tests` | `:docling-version-tests` | Quarkus/Picocli CLI that checks compatibility across Docling Serve image versions and maintains the pinned tag and locked package versions in the root `gradle.properties` (not published). **Only included when Gradle runs on JDK 21+.** |
+| `docling-testing/docling-version-tests` | `:docling-version-tests` | Quarkus/Picocli CLI that checks compatibility across Docling Serve image versions and maintains the pinned tag, the Python versions and the locked package versions in the root `gradle.properties` (not published). **Only included when Gradle runs on JDK 21+.** |
 | `docs` | `:docs` | MkDocs Material documentation site. |
 | `test-report-aggregation` | `:test-report-aggregation` | Aggregated JaCoCo and JUnit reports. |
 | `buildSrc` | `:buildSrc` | Convention plugins and custom Spotless steps (has its own tests). |
@@ -202,7 +202,7 @@ All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html
 |---|---|---|
 | `build.yml` | push/PR to `main` | Builds each module on Java 17/21/25/27, runs `:buildSrc:test`, native tests (Jackson 2 and 3) on PRs, and builds the docs. |
 | `spotless.yml` | PR to `main` | `spotlessCheck` on Java 25. |
-| `verify-docling-serve-versions.yml` | PR to `main` / manual | Verifies tracked Docling Serve package versions against `uv.lock` when `gradle.properties` changed (no-op otherwise, safe as a required check). |
+| `verify-docling-serve-versions.yml` | PR to `main` / manual | Verifies the generated Docling Serve versions (Python and tracked packages) against upstream when `gradle.properties`, the `uv` version or its checksums changed (no-op otherwise, safe as a required check). |
 | `test-reporting.yml` | after `build.yml` | Publishes test and coverage reports. |
 | `docs.yml` | push to `main`, release | Publishes the docs site to GitHub Pages. |
 | `release.yml` | merged PR changing `.github/project.yml` | Releases to Maven Central with JReleaser. |
@@ -214,7 +214,7 @@ All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html
 - **`delombok` and `module-info.java`:** the Lombok plugin cannot process `module-info.java`, so `docling-lombok` renames it to `module-info.java.bak` during `delombok` and restores it afterward. Do not remove this workaround. If a build is interrupted and a `.bak` file is left behind, restore it.
 - **`:docling-version-tests` is missing on JDK 17:** Quarkus needs Java 21+ at configuration time, so `settings.gradle.kts` includes the project only on JDK 21+. Run Gradle itself on JDK 21+ to build it.
 - **Configuration cache is on** (`org.gradle.configuration-cache=true`). Build logic must be configuration-cache compatible: use providers and lazy task configuration, and don't read project state at execution time.
-- **`verify-docling-serve-versions` fails on a PR:** the generated versions in `gradle.properties` don't match the tag's `uv.lock`. Run the refresh task and commit the result; don't hand-edit the values. The step's log lists each difference.
+- **`verify-docling-serve-versions` fails on a PR:** the generated versions in `gradle.properties` don't match the tag's `uv.lock` and `.python-version`, or the Python patch that the pinned `uv` can download. Run the refresh task and commit the result; don't hand-edit the values. The step's log lists each difference.
 - **`DoclingServeImageVersion` cannot be resolved in the IDE:** it is generated into `docling-testcontainers/build/generated/sources/doclingImageVersion` by `:docling-testcontainers:generateDoclingImageVersion`. Run `./gradlew --no-daemon :docling-testcontainers:compileJava` once after a fresh clone or a clean.
 - **Container runtime:** Testcontainers tests fail without Docker or Podman. If the image pull times out, raise `TESTCONTAINERS_PULL_TIMEOUT` (CI uses 600 seconds).
 - **Unknown enum values:** upstream enums such as `FailureCategory` are extensible. The default mappers in `docling-serve-client` read unknown values as `UNKNOWN`; keep that behavior when adding enums mirrored from Docling Serve.

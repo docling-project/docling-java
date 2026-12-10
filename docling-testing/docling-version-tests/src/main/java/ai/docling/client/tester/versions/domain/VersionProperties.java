@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -14,7 +15,7 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The root {@code gradle.properties} content, viewed as the Docling Serve tag, the tracked package list, and the generated block of package versions.
+ * The root {@code gradle.properties} content, viewed as the Docling Serve tag, the tracked package list, and the generated block of Python and package versions.
  * <p>
  * The generated block is delimited by the {@link #BLOCK_BEGIN} and {@link #BLOCK_END} comment lines. Rendering regenerates everything between them,
  * in tracked-list order, so packages that are no longer tracked disappear. The only other line that is ever rewritten is the {@code doclingServeTag}
@@ -26,10 +27,11 @@ import org.jspecify.annotations.Nullable;
 public final class VersionProperties {
   static final String TAG_KEY = "doclingServeTag";
   static final String TRACKED_PACKAGES_KEY = "doclingServeTrackedPackages";
-  static final String BLOCK_BEGIN = "# BEGIN generated Docling Serve package versions";
+  static final String BLOCK_BEGIN = "# BEGIN generated Docling Serve versions";
   static final String BLOCK_NOTICE = "# Do not edit these values by hand. The next run will overwrite them.";
-  static final String BLOCK_END = "# END generated Docling Serve package versions";
+  static final String BLOCK_END = "# END generated Docling Serve versions";
 
+  private static final Set<String> RESERVED_PROPERTIES = Set.of(ResolvedPython.MINOR_PROPERTY, ResolvedPython.PATCH_PROPERTY);
   private static final Pattern TAG = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]*");
   private static final Pattern BLOCK_BEGIN_LINE = markerLine("BEGIN");
   private static final Pattern BLOCK_END_LINE = markerLine("END");
@@ -88,7 +90,7 @@ public final class VersionProperties {
   /**
    * Renders the complete file with the generated block rebuilt from {@code resolved} for the current tag.
    */
-  public String render(List<ResolvedPackage> resolved) {
+  public String render(ResolvedVersions resolved) {
     return render(this.tag, resolved);
   }
 
@@ -99,7 +101,7 @@ public final class VersionProperties {
    * The result is parsed again before it is returned. A result that does not read back with {@code targetTag} and the same block fails with
    * {@link VersionPropertiesException}, so callers never write a file that the next run would reject.
    */
-  public String render(String targetTag, List<ResolvedPackage> resolved) {
+  public String render(String targetTag, ResolvedVersions resolved) {
     var candidate = renderUnchecked(targetTag, resolved);
     var reparsed = parse(candidate);
     var isConsistent = reparsed.tag().equals(targetTag) && reparsed.renderUnchecked(targetTag, resolved).equals(candidate) && reparsed.valueDifferences(resolved).isEmpty();
@@ -112,10 +114,10 @@ public final class VersionProperties {
   }
 
   /**
-   * Describes every way the generated block differs from what {@link #render(List)} would write: missing, stale and untracked entries, and, when the
+   * Describes every way the generated block differs from what {@link #render(ResolvedVersions)} would write: missing, stale and untracked entries, and, when the
    * values all match, a block that is out of tracked-list order or was edited by hand. An empty list means a refresh would not change the file.
    */
-  public List<String> differences(List<ResolvedPackage> resolved) {
+  public List<String> differences(ResolvedVersions resolved) {
     var found = Stream.concat(
         valueDifferences(resolved).stream(), untrackedProperties(resolved).stream()
             .map("unexpected %s (no longer tracked)"::formatted))
@@ -128,9 +130,10 @@ public final class VersionProperties {
   /**
    * Lists, as {@code key=value}, the entries of the generated block that are not derived from {@code resolved}. A refresh removes them.
    */
-  public List<String> untrackedProperties(List<ResolvedPackage> resolved) {
-    var expectedKeys = resolved.stream()
-        .map(ResolvedPackage::propertyName)
+  public List<String> untrackedProperties(ResolvedVersions resolved) {
+    var expectedKeys = resolved.properties()
+        .stream()
+        .map(GeneratedProperty::name)
         .collect(Collectors.toUnmodifiableSet());
     var generated = load(this.block.content(this.content));
 
@@ -142,30 +145,31 @@ public final class VersionProperties {
         .toList();
   }
 
-  private List<String> valueDifferences(List<ResolvedPackage> resolved) {
+  private List<String> valueDifferences(ResolvedVersions resolved) {
     var generated = load(this.block.content(this.content));
 
-    return resolved.stream()
-        .map(pkg -> describeDifference(pkg, generated.getProperty(pkg.propertyName())))
+    return resolved.properties()
+        .stream()
+        .map(property -> describeDifference(property, generated.getProperty(property.name())))
         .flatMap(Optional::stream)
         .toList();
   }
 
-  private static Optional<String> describeDifference(ResolvedPackage expected, @Nullable String actual) {
+  private static Optional<String> describeDifference(GeneratedProperty expected, @Nullable String actual) {
     return Optional.ofNullable(actual)
-        .map(value -> value.equals(expected.version()) ? Optional.<String>empty() : Optional.of("stale %s=%s, expected %s".formatted(expected.propertyName(), value, expected
-            .version())))
-        .orElseGet(() -> Optional.of("missing %s=%s".formatted(expected.propertyName(), expected.version())));
+        .map(value -> value.equals(expected.value()) ? Optional.<String>empty() : Optional.of("stale %s=%s, expected %s".formatted(expected.name(), value, expected.value())))
+        .orElseGet(() -> Optional.of("missing %s=%s".formatted(expected.name(), expected.value())));
   }
 
-  private String renderUnchecked(String targetTag, List<ResolvedPackage> resolved) {
+  private String renderUnchecked(String targetTag, ResolvedVersions resolved) {
     if ((targetTag == null) || !TAG.matcher(targetTag).matches()) {
       throw new VersionPropertiesException("'%s' is not a valid value for %s".formatted(targetTag, TAG_KEY));
     }
 
     var generated = Stream.concat(
-        Stream.of(BLOCK_NOTICE), resolved.stream()
-            .map(pkg -> "%s=%s".formatted(pkg.propertyName(), pkg.version())))
+        Stream.of(BLOCK_NOTICE), resolved.properties()
+            .stream()
+            .map(property -> "%s=%s".formatted(property.name(), property.value())))
         .map(line -> line + this.block.newline())
         .collect(Collectors.joining());
     var rendered = String.join("", this.content.substring(0, this.block.contentStart()), generated, this.content.substring(this.block.contentEnd()));
@@ -194,12 +198,30 @@ public final class VersionProperties {
           throw new VersionPropertiesException("'%s' must be defined outside the generated block".formatted(key));
         });
 
+    RESERVED_PROPERTIES.stream()
+        .sorted()
+        .filter(outside::containsKey)
+        .findFirst()
+        .ifPresent(key -> {
+          throw new VersionPropertiesException("'%s' is generated, so it must be defined inside the generated block only. Remove the hand-set line, then run the refresh task."
+              .formatted(key));
+        });
+
     this.trackedPackages.stream()
         .filter(trackedPackage -> outside.containsKey(trackedPackage.propertyName()))
         .findFirst()
         .ifPresent(trackedPackage -> {
           throw new VersionPropertiesException(
               "'%s', derived from tracked package '%s', is already defined outside the generated block. Rename or remove that property."
+                  .formatted(trackedPackage.propertyName(), trackedPackage.name()));
+        });
+
+    this.trackedPackages.stream()
+        .filter(trackedPackage -> RESERVED_PROPERTIES.contains(trackedPackage.propertyName()))
+        .findFirst()
+        .ifPresent(trackedPackage -> {
+          throw new VersionPropertiesException(
+              "'%s', derived from tracked package '%s', is a Python version property of the generated block. Track a package with another name."
                   .formatted(trackedPackage.propertyName(), trackedPackage.name()));
         });
   }
@@ -211,7 +233,7 @@ public final class VersionProperties {
   }
 
   private static Pattern markerLine(String word) {
-    return Pattern.compile("^[ \\t\\f]*#[ \\t\\f]*%s generated Docling Serve package versions[ \\t\\f]*$".formatted(word), Pattern.MULTILINE);
+    return Pattern.compile("^[ \\t\\f]*#[ \\t\\f]*%s generated Docling Serve versions[ \\t\\f]*$".formatted(word), Pattern.MULTILINE);
   }
 
   private static Properties loadRejectingDuplicates(String content) {

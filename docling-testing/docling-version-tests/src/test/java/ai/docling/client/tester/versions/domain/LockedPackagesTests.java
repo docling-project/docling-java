@@ -15,7 +15,7 @@ class LockedPackagesTests {
 
   @Test
   void resolvesTheBaselineFromTheExcerptInTrackedOrder() {
-    assertThat(VersionFixtures.resolve(VersionFixtures.lockfile(), VersionFixtures.BASELINE_PACKAGES))
+    assertThat(VersionFixtures.resolve(VersionFixtures.lockfile(), VersionFixtures.BASELINE_PACKAGES).packages())
         .extracting(ResolvedPackage::propertyName, ResolvedPackage::version)
         .containsExactly(
             tuple("doclingSlimVersion", "2.155.0"), tuple("doclingCoreVersion", "2.108.0"), tuple("tabulateVersion", "0.10.0"), tuple("wcwidthVersion", "0.9.5")
@@ -34,7 +34,7 @@ class LockedPackagesTests {
         version = "4.15.0"
         """;
 
-    assertThat(VersionFixtures.resolve(lockfile, List.of("ruamel-yaml", "typing.extensions")))
+    assertThat(VersionFixtures.resolve(lockfile, List.of("ruamel-yaml", "typing.extensions")).packages())
         .extracting(ResolvedPackage::version)
         .containsExactly("0.18.0", "4.15.0");
   }
@@ -51,7 +51,7 @@ class LockedPackagesTests {
         version = "0.9.5"
         """;
 
-    assertThat(VersionFixtures.resolve(lockfile, List.of("wcwidth")))
+    assertThat(VersionFixtures.resolve(lockfile, List.of("wcwidth")).packages())
         .extracting(ResolvedPackage::version)
         .containsExactly("0.9.5");
   }
@@ -68,7 +68,7 @@ class LockedPackagesTests {
         version = "0.9.5"
         """;
 
-    assertThat(VersionFixtures.resolve(lockfile, List.of("wcwidth")))
+    assertThat(VersionFixtures.resolve(lockfile, List.of("wcwidth")).packages())
         .extracting(ResolvedPackage::version)
         .containsExactly("0.9.5");
   }

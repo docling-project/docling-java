@@ -82,6 +82,18 @@ class PythonDownloadsTests {
         .isInstanceOf(PythonVersionNotDownloadableException.class);
   }
 
+  @Test
+  void ignoresCpuSpecificBuilds() {
+    // As if python-build-standalone had published 3.12.4 for x86_64 v3 CPUs only, which older CPUs can't run
+    var baseline = twoPatches("3.12", 3, 3);
+    var v3Only = twoPatches("3.12", 4, 4).replace("\"family\":\"x86_64\"}", "\"family\":\"x86_64\",\"variant\":\"v3\"}")
+        .replace("\"k", "\"v3-k");
+    var downloads = PythonDownloads.parse("0.0.1", baseline.substring(0, baseline.length() - 1) + "," + v3Only.substring(1));
+
+    assertThat(downloads.newestPatch("3.12"))
+        .isEqualTo("3.12.3");
+  }
+
   private static String twoPatches(String minor, int first, int second) {
     var parts = minor.split("\\.");
     var builder = new StringBuilder("{");

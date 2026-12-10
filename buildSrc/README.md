@@ -24,7 +24,7 @@ Some behavior of this library is ported from Python packages that Docling Serve 
 3. `bootstrap.py` checks that every pinned package is installed at its pinned version (compared after PEP 440 normalization) and fails the task otherwise. It then runs the script.
 4. The script writes its result to the path after `--output`. Gradle caches the output like any other task output: the task reruns only when the script, its input files, the pins, the arguments, the output path or `pythonVersion` change.
 
-No host Python is used. The task drops `PYTHON*`, `VIRTUAL_ENV` and the `UV_*` variables that could change the interpreter or packages; it keeps the network settings (`UV_INDEX_URL`, `UV_DEFAULT_INDEX`, `UV_EXTRA_INDEX_URL`, `UV_INSECURE_HOST`, `UV_NATIVE_TLS`, `UV_SYSTEM_CERTS`, `UV_HTTP_TIMEOUT`, `UV_CONCURRENT_DOWNLOADS`, `UV_OFFLINE`, `UV_PYTHON_INSTALL_MIRROR`). It sets `PYTHONHASHSEED=0` and `PYTHONUTF8=1`, and `UV_OFFLINE=1` when Gradle runs with `--offline`.
+No host Python is used. The task drops `PYTHON*`, an activated virtual or Conda environment (`VIRTUAL_ENV`, `CONDA_PREFIX`) and the `UV_*` variables that could change the interpreter or packages; it keeps the network settings (`UV_INDEX_URL`, `UV_DEFAULT_INDEX`, `UV_EXTRA_INDEX_URL`, `UV_INSECURE_HOST`, `UV_NATIVE_TLS`, `UV_SYSTEM_CERTS`, `UV_HTTP_TIMEOUT`, `UV_CONCURRENT_DOWNLOADS`, `UV_OFFLINE`, `UV_PYTHON_INSTALL_MIRROR`). It sets `PYTHONHASHSEED=0` and `PYTHONUTF8=1`, and `UV_OFFLINE=1` when Gradle runs with `--offline`.
 
 ### Adding a generator, step by step
 
@@ -184,19 +184,22 @@ tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateGoldenFiles
 
 ### Platforms and offline builds
 
-Generators run on macOS, Windows and glibc-based Linux, on x86_64 and aarch64. On other platforms (musl Linux, ppc64le, s390x, riscv64, FreeBSD), only the generator tasks fail, naming the platform. Adding a platform means a row in `uv-checksums.properties`, a case in `UvRelease.assetFor`, and an entry in `PythonDownloads.REQUIRED_PLATFORMS` of `docling-version-tests`.
+Generators run on macOS, Windows and glibc-based Linux, on x86_64 and aarch64. musl is detected from the C library the Gradle JVM loaded, not from the files on disk, so a glibc host with musl installed still works. On other platforms (musl Linux, ppc64le, s390x, riscv64, FreeBSD), only the generator tasks fail, naming the platform. Adding a platform means a row in `uv-checksums.properties`, a case in `UvRelease.assetFor`, and an entry in `PythonDownloads.REQUIRED_PLATFORMS` of `docling-version-tests`.
 
 A cold build downloads about 65 MB (uv, a CPython, the wheels). For a build without network access, run the generators once with network access, keep the Gradle user home's `caches/` (or point `docling.python.cacheDir` at a prepared cache), and build with `--offline`.
 
 ### Troubleshooting
+
+The refresh task builds `docling-core` too, so it runs the generators. When `gradle.properties` is broken, the `-P` override in the commands below only lets that build run; the refresh then writes the right values from the pinned Docling Serve tag.
 
 | Failure | Cause and fix |
 |---|---|
 | `Generator script '<name>' not found in the scripts of source set '<set>'` | `scriptName` is relative to `src/<set>/scripts`, and `<set>` is `sourceSet` (default `main`). Move the script or set `sourceSet`. |
 | uv fails with `No solution found when resolving --with dependencies` | The pinned version doesn't exist for this Python, or the package name is wrong. Check the name, `<name>Version` and `pythonVersion`. |
 | `Pinned package version mismatch` | An installed package isn't at its pin, for example because one pinned package requires another version of a second one. The message lists each package with the expected and found versions. |
-| `'pythonVersion' (x) is not a y release` | Docling Serve moved to another Python minor. Run the refresh task and commit `gradle.properties`. |
-| `property 'pythonVersion' doesn't have a configured value` | The generated `pythonVersion` is missing. Run the refresh task. |
+| `'pythonVersion' (x) is not a y release` | The two generated Python versions disagree, usually after a hand edit or a bad merge of `gradle.properties`. Run the command the message gives, `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions -PdoclingServePythonVersion=<minor of pythonVersion>`, and commit `gradle.properties`. |
+| `Gradle property 'pythonVersion' is missing` | Run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions -PpythonVersion=3.12.16` (any patch release of `doclingServePythonVersion`) and commit `gradle.properties`. |
+| `property 'packages' doesn't have a configured value` | A `<name>Version` that a generator pins is missing from `gradle.properties`. Run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions -P<name>Version=<any version>` and commit `gradle.properties`; the build script of the module shows which properties it reads. |
 | `No SHA-256 recorded for uv <version>` | The uv version was bumped without its checksums. Add the six rows to `uv-checksums.properties`. |
 | `The build-time Python generators can't run on <platform>` | See "Platforms and offline builds". |
 | `Python generator '<script>' failed with exit code N` | The script failed; its error output follows. Run with `--info` to see its standard output too. |

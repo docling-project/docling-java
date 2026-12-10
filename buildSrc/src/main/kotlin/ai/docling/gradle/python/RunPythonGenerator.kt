@@ -36,7 +36,7 @@ import org.gradle.work.NormalizeLineEndings
  *
  * The script runs through `uv run --no-project --no-config --python <pinned patch version> --with name==version... script`.
  * `uv` comes from a checksum-verified release archive that the `docling-python-generator` plugin resolves and unpacks through Gradle, and it
- * downloads a uv-managed CPython plus the pinned wheels into its own cache. Nothing from the host (Python, uv, `PYTHON*` or most `UV_*` variables)
+ * downloads a uv-managed CPython plus the pinned wheels into its own cache. Nothing from the host (Python, uv, an activated virtual or Conda environment, `PYTHON*` or most `UV_*` variables)
  * is used. With Gradle's `--offline`, uv runs offline too and uses only its cache.
  *
  * Before the script starts, every entry of [packages] is checked with `importlib.metadata.version`, and the build fails if any differs from its pin.
@@ -85,8 +85,12 @@ abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {
   @get:Internal
   abstract val offline: Property<Boolean>
 
-  /** The exact CPython version, such as `3.12.16`. Pinning the patch keeps the output independent of the `uv` version. */
+  /**
+   * The exact CPython version, such as `3.12.16`. Pinning the patch keeps the output independent of the `uv` version. Optional only so that a
+   * missing value fails with the command that repairs it, rather than with Gradle's generic message.
+   */
   @get:Input
+  @get:Optional
   abstract val pythonVersion: Property<String>
 
   /** The `major.minor` Python that Docling Serve uses. When set, [pythonVersion] must belong to it. */
@@ -149,7 +153,13 @@ abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {
    */
   @TaskAction
   fun run(@Suppress("UNUSED_PARAMETER") inputChanges: InputChanges) {
-    val pinnedPython = pythonVersion.get()
+    // The refresh task builds this project too, so the commands below need an override to get past these checks while they repair gradle.properties.
+    val pinnedPython = pythonVersion.orNull
+      ?: throw GradleException(
+        "Gradle property 'pythonVersion' is missing from the generated block of gradle.properties. Regenerate it with Gradle on JDK 21+: " +
+          "./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions -PpythonVersion=<a patch release of doclingServePythonVersion, such as 3.12.16>, " +
+          "then commit gradle.properties. The override only lets the build run; the refresh writes the value of the pinned Docling Serve tag."
+      )
 
     expectedPythonMinor.orNull?.let { minor ->
       val actualMinor = pinnedPython.split('.')
@@ -157,7 +167,11 @@ abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {
         .joinToString(".")
 
       if (actualMinor != minor) {
-        throw GradleException("Gradle property 'pythonVersion' ($pinnedPython) is not a $minor release, but Docling Serve uses Python $minor. Run :docling-version-tests:refreshDoclingServeVersions on JDK 21+ to update the generated 'pythonVersion', then commit gradle.properties.")
+        throw GradleException(
+          "Gradle property 'pythonVersion' ($pinnedPython) is not a $minor release, but 'doclingServePythonVersion' is $minor. " +
+            "Regenerate both with Gradle on JDK 21+: ./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions -PdoclingServePythonVersion=$actualMinor, " +
+            "then commit gradle.properties. The override only lets the build run; the refresh writes the values of the pinned Docling Serve tag."
+        )
       }
     }
 
@@ -269,10 +283,13 @@ abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {
       "UV_PYTHON_INSTALL_MIRROR",
     )
 
+    /** An activated virtual or Conda environment, which uv would consider as the interpreter even with only managed Pythons allowed. */
+    val ACTIVE_ENVIRONMENT_VARIABLES = setOf("VIRTUAL_ENV", "CONDA_PREFIX")
+
     fun isScrubbed(name: String): Boolean {
       val key = name.uppercase()
 
-      return key.startsWith("PYTHON") || (key == "VIRTUAL_ENV") || (key.startsWith("UV_") && (key !in PASSED_THROUGH_UV_VARIABLES))
+      return key.startsWith("PYTHON") || (key in ACTIVE_ENVIRONMENT_VARIABLES) || (key.startsWith("UV_") && (key !in PASSED_THROUGH_UV_VARIABLES))
     }
   }
 }

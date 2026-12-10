@@ -267,7 +267,7 @@ Behavior to know about:
 - Duplicate or colliding package names and duplicate properties are rejected before any lookup or write.
 - Gradle resolves `doclingServeTag` and the `<name>Version` properties from `-P` arguments, `ORG_GRADLE_PROJECT_*` environment variables, and `~/.gradle/gradle.properties` before the root `gradle.properties`, while the refresh and verify tasks read only the file. Don't define these properties in your user-level `gradle.properties`. To build against another image once, pass `-PdoclingServeTag=<tag>`.
 - Only transient failures (I/O errors, timeouts, HTTP 408, 429 and 5xx) are retried, three times with exponential backoff. A 404 is not retried.
-- The build-time Python generators (`docling-python-generator`) fail when `pythonVersion` is not a `doclingServePythonVersion` release, and when `pythonVersion` is missing (Gradle reports that the input has no configured value). In both cases run the refresh task and commit `gradle.properties`.
+- The build-time Python generators (`docling-python-generator`) fail when `pythonVersion` is not a `doclingServePythonVersion` release, when `pythonVersion` is missing, and when a pinned `<name>Version` is missing. The refresh task builds `docling-core` and so runs those generators too: rerun it with the `-P` override the error message gives (such as `-PdoclingServePythonVersion=3.12` or `-PpythonVersion=3.12.16`), which only lets the build run, and commit the repaired `gradle.properties`. See the troubleshooting table in [buildSrc/README.md](../../buildSrc/README.md#troubleshooting).
 
 #### Reading a version from another module
 

@@ -15,7 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 /**
  * The CPython builds that one uv release can download, read from the {@code download-metadata.json} that uv embeds.
  * <p>
- * Only stable, default-variant CPython builds count. A patch release qualifies only when it can be downloaded for every platform in
+ * Only stable, default-variant CPython builds for the baseline CPU of each architecture count. A patch release qualifies only when it can be downloaded for every platform in
  * {@link #REQUIRED_PLATFORMS}, so a patch that python-build-standalone has published for some platforms only is never selected.
  */
 public final class PythonDownloads {
@@ -117,9 +117,12 @@ public final class PythonDownloads {
   }
 
   private static boolean hasVersionAndArch(JsonNode node) {
-    return node.path("major").canConvertToInt() && node.path("minor").canConvertToInt() && node.path("patch").canConvertToInt() && node.path("arch")
-        .path("family")
-        .isTextual();
+    var arch = node.path("arch");
+    var archVariant = arch.path("variant");
+
+    // A CPU-specific build (x86_64 v2, v3, v4) doesn't run on every CPU of its family, so only the baseline build counts
+    return node.path("major").canConvertToInt() && node.path("minor").canConvertToInt() && node.path("patch").canConvertToInt() && arch.path("family")
+        .isTextual() && (archVariant.isMissingNode() || archVariant.isNull());
   }
 
   private static Build newBuild(JsonNode node) {

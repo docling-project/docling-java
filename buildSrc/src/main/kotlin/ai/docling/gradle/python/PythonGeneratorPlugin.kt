@@ -47,8 +47,9 @@ class PythonGeneratorPlugin : Plugin<Project> {
         ?.orElse(null)
       ?: throw GradleException("The docling-python-generator plugin needs a 'uv' version in the 'libs' version catalog")
 
-    val platform = UvRelease.HostPlatform.current()
-    val asset = project.providers.provider { UvRelease.assetFor(platform) }
+    val isMusl = project.providers.of(MuslLibc::class.java) {}
+    val platform = isMusl.map { UvRelease.HostPlatform(System.getProperty("os.name"), System.getProperty("os.arch"), it) }
+    val asset = project.providers.provider { UvRelease.assetFor(platform.get()) }
 
     project.repositories.exclusiveContent {
       forRepository {
@@ -110,7 +111,7 @@ class PythonGeneratorPlugin : Plugin<Project> {
     project.tasks.withType(RunPythonGenerator::class.java).configureEach {
       this.uvDirectory.from(uvDirectory)
       this.uvVersion.set(uvVersion)
-      hostPlatform.set(platform.toString())
+      hostPlatform.set(platform.map { it.toString() })
       uvTargetTriple.set(asset.map { it.targetTriple })
       uvHome.set(cacheRoot.map { it.dir(uvVersion) })
       offline.set(isOffline)

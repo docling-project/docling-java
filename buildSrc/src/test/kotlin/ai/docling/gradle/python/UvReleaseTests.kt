@@ -50,15 +50,21 @@ class UvReleaseTests {
   }
 
   @Test
-  fun detectsTheMuslLoader(@TempDir tempDir: Path) {
-    val lib = tempDir.toFile()
+  fun detectsMuslFromTheLoaderTheProcessUses() {
+    val alpine = """
+      7f3a1c000000-7f3a1c014000 r--p 00000000 08:01 1234 /usr/lib/jvm/java-21-openjdk/lib/server/libjvm.so
+      7f3a1d000000-7f3a1d04c000 r-xp 00000000 08:01 5678 /lib/ld-musl-x86_64.so.1
+    """.trimIndent()
 
-    assertThat(HostPlatform.hasMuslLoader(lib)).isFalse()
-    assertThat(HostPlatform.hasMuslLoader(lib.resolve("missing"))).isFalse()
+    // A glibc host with Debian's musl package installed: the loader exists on disk, but the JVM uses glibc
+    val debianWithMuslInstalled = """
+      7f3a1c000000-7f3a1c014000 r--p 00000000 08:01 1234 /usr/lib/x86_64-linux-gnu/libc.so.6
+      7f3a1d000000-7f3a1d02a000 r-xp 00000000 08:01 5678 /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+    """.trimIndent()
 
-    lib.resolve("ld-musl-x86_64.so.1").writeText("")
-
-    assertThat(HostPlatform.hasMuslLoader(lib)).isTrue()
+    assertThat(MuslLibc.usesMusl(alpine.lineSequence())).isTrue()
+    assertThat(MuslLibc.usesMusl(debianWithMuslInstalled.lineSequence())).isFalse()
+    assertThat(MuslLibc.usesMusl(emptySequence())).isFalse()
   }
 
   @Test

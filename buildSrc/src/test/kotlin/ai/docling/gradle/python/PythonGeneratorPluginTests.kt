@@ -317,7 +317,9 @@ class PythonGeneratorPluginTests {
 
   @Test
   fun failsWhenPythonMinorDiffersFromDoclingServe() {
-    assertThat(runAndFail("generate", "-PdoclingServePythonVersion=3.13").output).contains("'pythonVersion' (3.12.16) is not a 3.13 release")
+    assertThat(runAndFail("generate", "-PdoclingServePythonVersion=3.13").output)
+      .contains("'pythonVersion' (3.12.16) is not a 3.13 release")
+      .contains("refreshDoclingServeVersions -PdoclingServePythonVersion=3.12")
   }
 
   @Test
@@ -327,7 +329,10 @@ class PythonGeneratorPluginTests {
 
     assertThat(runAndFail("generate").output)
       .contains("'pythonVersion' (3.12.16) is not a 3.13 release")
-      .contains("refreshDoclingServeVersions")
+      .contains("refreshDoclingServeVersions -PdoclingServePythonVersion=3.12")
+
+    // The suggested override lets the build run, as the refresh task needs it to
+    assertThat(outcome(run("generate", "-PdoclingServePythonVersion=3.12"))).isEqualTo(TaskOutcome.SUCCESS)
   }
 
   @Test
@@ -341,7 +346,20 @@ class PythonGeneratorPluginTests {
   fun failsWhenPythonVersionIsNotGenerated() {
     replaceInProperties("pythonVersion=3.12.16\n", "")
 
-    assertThat(runAndFail("generate").output).contains("property 'pythonVersion' doesn't have a configured value")
+    assertThat(runAndFail("generate").output)
+      .contains("Gradle property 'pythonVersion' is missing")
+      .contains("refreshDoclingServeVersions -PpythonVersion=")
+
+    // The suggested override lets the build run, as the refresh task needs it to
+    assertThat(outcome(run("generate", "-PpythonVersion=3.12.16"))).isEqualTo(TaskOutcome.SUCCESS)
+  }
+
+  @Test
+  fun failsWhenAPackageVersionIsNotGenerated() {
+    replaceInProperties("wcwidthVersion=0.9.5\n", "")
+
+    assertThat(runAndFail("generate").output).contains("'packages'")
+    assertThat(outcome(run("generate", "-PwcwidthVersion=0.9.5"))).isEqualTo(TaskOutcome.SUCCESS)
   }
 
   @Test
@@ -388,12 +406,12 @@ class PythonGeneratorPluginTests {
   }
 
   @Test
-  fun dropsPythonAndUvEnvironmentOverridesAndPassesOfflineOn() {
+  fun dropsPythonUvAndActiveEnvironmentOverridesAndPassesOfflineOn() {
     projectDir.resolve("src/gen.py").toFile().writeText(
       """
       import os, sys
       with open(sys.argv[-1], "w") as f:
-          f.write(",".join(sorted(k for k in os.environ if k in ("PYTHONPATH", "UV_PYTHON", "UV_INDEX_URL", "UV_CACHE_DIR", "UV_OFFLINE"))))
+          f.write(",".join(sorted(k for k in os.environ if k in ("PYTHONPATH", "UV_PYTHON", "UV_INDEX_URL", "UV_CACHE_DIR", "UV_OFFLINE", "CONDA_PREFIX", "VIRTUAL_ENV"))))
       """.trimIndent() + "\n"
     )
     projectDir.resolve("build.gradle.kts").toFile().appendText(
@@ -405,7 +423,13 @@ class PythonGeneratorPluginTests {
       """.trimIndent()
     )
 
-    val environment = System.getenv() - "UV_OFFLINE" + mapOf("PYTHONPATH" to "/nowhere", "UV_PYTHON" to "/usr/bin/python3", "UV_INDEX_URL" to "https://pypi.org/simple")
+    val environment = System.getenv() - "UV_OFFLINE" + mapOf(
+      "PYTHONPATH" to "/nowhere",
+      "UV_PYTHON" to "/usr/bin/python3",
+      "UV_INDEX_URL" to "https://pypi.org/simple",
+      "CONDA_PREFIX" to "/opt/conda/envs/host",
+      "VIRTUAL_ENV" to "/tmp/host-venv",
+    )
 
     assertThat(outcome(runner("generate").withEnvironment(environment).build())).isEqualTo(TaskOutcome.SUCCESS)
     assertThat(result()).isEqualTo("UV_CACHE_DIR,UV_INDEX_URL")

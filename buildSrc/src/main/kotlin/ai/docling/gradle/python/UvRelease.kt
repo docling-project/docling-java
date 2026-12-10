@@ -35,19 +35,6 @@ internal object UvRelease {
    */
   data class HostPlatform(val osName: String, val osArch: String, val isMusl: Boolean) {
     override fun toString() = if (isMusl) "$osName $osArch (musl)" else "$osName $osArch"
-
-    companion object {
-      fun current(): HostPlatform {
-        val osName = System.getProperty("os.name")
-        val isLinux = osName.lowercase().contains("linux")
-
-        return HostPlatform(osName, System.getProperty("os.arch"), isLinux && hasMuslLoader(File("/lib")))
-      }
-
-      internal fun hasMuslLoader(libDirectory: File) = libDirectory.listFiles { file -> file.name.startsWith("ld-musl-") }
-        ?.isNotEmpty()
-        ?: false
-    }
   }
 
   /** Maps a platform to the matching `uv` release asset, or `null` when the build doesn't support it. */

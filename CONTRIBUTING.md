@@ -52,7 +52,7 @@ Use the wcwidth generators in `docling-core/build.gradle.kts` as the example:
 3. Register a `RunPythonGenerator` task (`scriptName`, `packages`, `outputPath`, `outputDirectory`, and `sourceSet = "test"` for test-only output) in a module that applies `docling-python-generator`. A task that reads its result uses the generator's `outputFile`.
 4. To produce Java, render it from the JSON with a small Kotlin task in `buildSrc` that carries `@javax.annotation.processing.Generated` (fully qualified, no imports) and has unit tests, and add `requires static java.compiler;` to the module's `module-info.java`.
 
-See [AGENTS.md](AGENTS.md#build-time-python-generators) for details.
+[buildSrc/README.md](buildSrc/README.md#build-time-python-generators) is the full guide: the script contract, every task property with its meaning, renderers, an example with several pinned packages, input data and a directory of output files, and troubleshooting.
 
 ## Before you contribute
 

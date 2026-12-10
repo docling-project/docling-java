@@ -243,6 +243,55 @@ class PythonGeneratorPluginTests {
   }
 
   @Test
+  fun writesADirectoryOfFilesWithInputsAndSeveralPins() {
+    // The pattern for many outputs, such as golden files: outputPath names a directory that the script creates.
+    projectDir.resolve("data").toFile().mkdirs()
+    projectDir.resolve("data/a.txt").toFile().writeText("alpha\n")
+    projectDir.resolve("data/b.txt").toFile().writeText("beta\n")
+    projectDir.resolve("src/gen.py").toFile().writeText(
+      """
+      import argparse, os
+      from importlib.metadata import version
+
+      parser = argparse.ArgumentParser()
+      parser.add_argument("--data", required=True)
+      parser.add_argument("--output", required=True)
+      args = parser.parse_args()
+
+      os.makedirs(args.output)
+      for name in sorted(os.listdir(args.data)):
+          with open(os.path.join(args.data, name), encoding="utf-8") as source, open(os.path.join(args.output, name + ".out"), "w", encoding="utf-8") as target:
+              target.write(source.read().strip().upper() + " " + version("wcwidth") + " " + version("tabulate") + "\n")
+      """.trimIndent() + "\n"
+    )
+    projectDir.resolve("build.gradle.kts").toFile().writeText(
+      """
+      plugins { id("docling-python-generator") }
+
+      tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generate") {
+        script = layout.projectDirectory.file("src/gen.py")
+        packages.put("wcwidth", providers.gradleProperty("wcwidthVersion"))
+        packages.put("tabulate", "0.9.0")
+        inputFiles.from(layout.projectDirectory.dir("data"))
+        arguments.addAll("--data", layout.projectDirectory.dir("data").asFile.absolutePath)
+        outputPath = "golden"
+        outputDirectory = layout.buildDirectory.dir("generated/python")
+      }
+      """.trimIndent() + "\n"
+    )
+
+    assertThat(outcome(run("generate"))).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(projectDir.resolve("build/generated/python/golden/a.txt.out")).hasContent("ALPHA 0.9.5 0.9.0")
+    assertThat(projectDir.resolve("build/generated/python/golden/b.txt.out")).hasContent("BETA 0.9.5 0.9.0")
+
+    // Changing an input file reruns the task
+    projectDir.resolve("data/b.txt").toFile().writeText("gamma\n")
+
+    assertThat(outcome(run("generate"))).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(projectDir.resolve("build/generated/python/golden/b.txt.out")).hasContent("GAMMA 0.9.5 0.9.0")
+  }
+
+  @Test
   fun rerunsWhenAPinChanges() {
     run("generate")
 

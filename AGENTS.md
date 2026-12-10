@@ -27,7 +27,7 @@ Gradle project names do not always match directory paths. Always address a proje
 | `docling-testing/docling-version-tests` | `:docling-version-tests` | Quarkus/Picocli CLI that checks compatibility across Docling Serve image versions and maintains the pinned tag, the Python versions and the locked package versions in the root `gradle.properties` (not published). **Only included when Gradle runs on JDK 21+.** |
 | `docs` | `:docs` | MkDocs Material documentation site. |
 | `test-report-aggregation` | `:test-report-aggregation` | Aggregated JaCoCo and JUnit reports. |
-| `buildSrc` | `:buildSrc` | Convention plugins and custom Spotless steps (has its own tests). |
+| `buildSrc` | `:buildSrc` | Convention plugins, custom tasks such as the build-time Python generators ([guide](buildSrc/README.md)), and custom Spotless steps (has its own tests). |
 
 ## Build and test commands
 
@@ -130,7 +130,7 @@ Prerequisites: only network access to GitHub releases (the `uv` archive) and PyP
 
 ### How to add a build-time Python generator
 
-The wcwidth generators in `docling-core/build.gradle.kts` are the worked example.
+**Read [buildSrc/README.md](buildSrc/README.md#build-time-python-generators) first.** It is the full guide: how a generator runs, the script contract, every `RunPythonGenerator` property, renderers, a sketch for golden files with input data (#851), and troubleshooting. The steps below are the summary. The wcwidth generators in `docling-core/build.gradle.kts` are the worked example.
 
 1. Write the script under `src/<source set>/scripts/<use case>/`. It takes `--output <path>` and writes data only (JSON, TSV). Don't repeat the version check; `bootstrap.py` fails the task if an installed package differs from its pin.
 2. Pin the package in the generated block of `gradle.properties` by adding it to `doclingServeTrackedPackages` and running the refresh task, so it matches Docling Serve's `uv.lock`. Read it with `providers.gradleProperty("<name>Version")`.

@@ -46,6 +46,18 @@ import org.gradle.work.NormalizeLineEndings
  *
  * The script receives [arguments] followed by `--output <absolute path of [outputFile]>`. The task creates the parent directories of that file.
  * Gradle deletes the files of the previous run before each run, so an output that is renamed or no longer written doesn't linger.
+ *
+ * ```kotlin
+ * tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateWcWidthCorpus") {
+ *   scriptName = "wcwidth/generate_wcwidth_corpus.py"                 // src/test/scripts/wcwidth/...
+ *   packages.put("wcwidth", providers.gradleProperty("wcwidthVersion"))
+ *   outputPath = "export/wcwidth_corpus.tsv"
+ *   outputDirectory = layout.buildDirectory.dir("generated/resources/wcwidthCorpus")
+ *   sourceSet = "test"                                                 // a test resources root
+ * }
+ * ```
+ *
+ * `buildSrc/README.md` is the guide: the script contract, every property, renderers and troubleshooting.
  */
 @CacheableTask
 abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {

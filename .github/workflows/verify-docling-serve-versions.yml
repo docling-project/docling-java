@@ -26,7 +26,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check whether gradle.properties changed
+      - name: Check whether the version inputs changed
         id: detect
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
@@ -35,11 +35,15 @@ jobs:
           elif ! git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
             echo "Could not resolve base parent commit; running Docling Serve version verification."
             echo "should-verify=true" >> "$GITHUB_OUTPUT"
-          elif ! git diff --quiet HEAD^1 HEAD -- gradle.properties; then
-            echo "gradle.properties changed; running Docling Serve version verification."
+          elif ! git diff --quiet HEAD^1 HEAD -- gradle.properties buildSrc/src/main/resources/ai/docling/gradle/python/uv-checksums.properties; then
+            echo "gradle.properties or the uv checksums changed; running Docling Serve version verification."
+            echo "should-verify=true" >> "$GITHUB_OUTPUT"
+          elif git diff -U0 HEAD^1 HEAD -- gradle/libs.versions.toml | grep -E '^[+-]uv *=' >/dev/null; then
+            # Only the uv version matters in the catalog, so other dependency bumps don't run the upstream lookups.
+            echo "The uv version changed; running Docling Serve version verification."
             echo "should-verify=true" >> "$GITHUB_OUTPUT"
           else
-            echo "gradle.properties unchanged; skipping Docling Serve version verification."
+            echo "gradle.properties and the uv version unchanged; skipping Docling Serve version verification."
             echo "should-verify=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -58,6 +62,6 @@ jobs:
         if: steps.detect.outputs.should-verify == 'true'
         run: |
           if ! ./gradlew --no-daemon -Pjava.version=25 :docling-version-tests:verifyDoclingServeVersions; then
-            echo "::error title=Docling Serve version verification failed::See the log of this step for the cause. If it lists differences in the generated versions, run ./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions on JDK 21+ and commit gradle.properties."
+            echo "::error title=Docling Serve version verification failed::See the log of this step for the cause. If it lists differences in the generated versions, run ./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions on JDK 21+ and commit gradle.properties. A uv bump can change the newest Python patch release, or move uv's Python download metadata file."
             exit 1
           fi

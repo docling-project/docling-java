@@ -100,6 +100,8 @@ Please feel free to connect with us using the [discussion section](https://githu
 
 Please read [Contributing to Docling Java](CONTRIBUTING.md) for details.
 
+Parts of the library are ported from Python packages that Docling Serve ships, and the build generates code and test data from them with Python at build time. You don't need Python installed, but the first build needs network access. To add such a generator, see [Build-time Python generators](buildSrc/README.md#build-time-python-generators).
+
 ## License
 
 The Docling codebase is under MIT license.

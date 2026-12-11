@@ -65,8 +65,9 @@ These map to the Picocli command `docling-serve-version-tests`.
 - `-o, --output` (path, default `results`): Output directory. A timestamped subfolder is created per run.
 - `-t, --tags` (multiple): Explicit list of tags to test. If omitted, the tool fetches all available version tags from the registry.
 - `-g, --create-github-issue` (boolean, default `false`): When enabled, and if configured with credentials, creates a GitHub issue on test failures and opens/comments on a deduplicated metadata issue on candidate-tag lockfile lookup failures.
-- `--update-default-image` (boolean, negatable, default `false`): Reconciles `doclingServeTag` and the tracked Python package versions in the root `gradle.properties` from the in-memory test results (only runs for the official `ghcr.io/docling-project/docling-serve` image).
-- `--properties-file` (path): Path to the root `gradle.properties` file. Required when `--update-default-image` is enabled.
+- `--update-default-image` (boolean, negatable, default `false`): Reconciles `doclingServeTag`, the Python versions and the tracked Python package versions in the root `gradle.properties` from the in-memory test results (only runs for the official `ghcr.io/docling-project/docling-serve` image).
+- `--properties-file` (path): Path to the root `gradle.properties` file. Required when `--update-default-image` is enabled; a missing one is a usage error before any image is tested.
+- `--uv-version` (version): The uv release (such as `0.13.13`) that the build downloads Python with, normally the `uv` version of `gradle/libs.versions.toml`. Required when `--update-default-image` is enabled; a missing one is a usage error before any image is tested. The Python patch release written to `gradle.properties` is the newest one that this uv can download on every supported platform.
 - `--dry-run` (boolean, negatable, default `false`): Computes and logs the candidate metadata update without modifying `--properties-file`, signaling PR eligibility, or opening a metadata GitHub issue.
 - `--metadata-output` (path): Appends machine-readable `key=value` lines summarizing the metadata update for CI/workflow steps (for example, `--metadata-output "$GITHUB_OUTPUT"` in GitHub Actions). Writes `metadata-status` (`ok`, `skipped`, `lookup-failed`, `lookup-transient`), `current-tag`, `selected-tag`, `update-type` (`bump`, `refresh`, `none`), `updated` (`true`/`false`), `dry-run` (`true`/`false`), and `newer-failed-tags` (comma-separated). Downstream workflow steps read these keys directly without parsing logs or `results.md`.
 
@@ -91,17 +92,17 @@ Examples:
 
 ## Docling Serve version metadata
 
-The root `gradle.properties` pins one Docling Serve image tag (`doclingServeTag`) and records the versions of a configurable list of Python packages (`doclingServeTrackedPackages`) as locked by that tag's upstream `uv.lock`. The default image of `docling-testcontainers` and those package versions both derive from the tag. Run Gradle on JDK 21 or later to use the maintainer tasks:
+The root `gradle.properties` pins one Docling Serve image tag (`doclingServeTag`) and records the Python versions of that tag (`doclingServePythonVersion`, and the exact patch `pythonVersion` that the build-time Python generators use) and the versions of a configurable list of Python packages (`doclingServeTrackedPackages`) as locked by that tag's upstream `uv.lock`. The default image of `docling-testcontainers` and those package versions both derive from the tag. Run Gradle on JDK 21 or later to use the maintainer tasks:
 
 ```bash
-# Refresh the tracked package versions for the current doclingServeTag
+# Refresh the Python and tracked package versions for the current doclingServeTag
 ./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions
 
 # Report drift without writing
 ./gradlew --no-daemon :docling-version-tests:verifyDoclingServeVersions
 ```
 
-Edit only `doclingServeTag` and `doclingServeTrackedPackages` by hand. The versions between the `# BEGIN generated` and `# END generated` markers are rewritten by the refresh task, which also removes packages you stop tracking. Other modules read a value, for example `providers.gradleProperty("wcwidthVersion")`. See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#docling-serve-version-metadata) for the details.
+Edit only `doclingServeTag` and `doclingServeTrackedPackages` by hand. The Python and package versions between the `# BEGIN generated` and `# END generated` markers are rewritten by the refresh task, which also removes packages you stop tracking. Other modules read a value, for example `providers.gradleProperty("wcwidthVersion")`. See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#docling-serve-version-metadata) for the details.
 
 ## What the tool verifies
 

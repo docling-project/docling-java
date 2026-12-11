@@ -26,11 +26,11 @@ import io.quarkiverse.wiremock.devservice.ConnectWireMock;
 
 @QuarkusTest
 @ConnectWireMock
-class LockfileClientTests {
+class DoclingServeRepositoryClientTests {
   private static final String LOCKFILE = "version = 1\n";
 
   @Inject
-  LockfileClient client;
+  DoclingServeRepositoryClient client;
 
   WireMock wireMock;
 
@@ -95,7 +95,7 @@ class LockfileClientTests {
     stub(tag, "persistent", Scenario.STARTED, Scenario.STARTED, 503);
 
     assertThatThrownBy(() -> this.client.fetchLockfile(tag))
-        .isInstanceOf(LockfileUnavailableException.class)
+        .isInstanceOf(RepositoryFileUnavailableException.class)
         .hasMessageContaining(tag)
         .hasMessageContaining("HTTP 503");
 
@@ -109,7 +109,7 @@ class LockfileClientTests {
     stub(tag, "not-found", Scenario.STARTED, Scenario.STARTED, 404);
 
     assertThatThrownBy(() -> this.client.fetchLockfile(tag))
-        .isInstanceOf(LockfileRejectedException.class)
+        .isInstanceOf(RepositoryFileRejectedException.class)
         .hasMessage("Could not read uv.lock for tag v-not-found: HTTP 404");
 
     verifyRequests(1, tag);
@@ -121,7 +121,7 @@ class LockfileClientTests {
     stub(tag, "forbidden", Scenario.STARTED, Scenario.STARTED, 403);
 
     assertThatThrownBy(() -> this.client.fetchLockfile(tag))
-        .isInstanceOf(LockfileRejectedException.class)
+        .isInstanceOf(RepositoryFileRejectedException.class)
         .hasMessageContaining("HTTP 403");
 
     verifyRequests(1, tag);
@@ -137,5 +137,60 @@ class LockfileClientTests {
         .isEqualTo(LOCKFILE);
 
     verifyRequests(2, tag);
+  }
+
+  @Test
+  void fetchesThePythonVersionOfATag() {
+    var tag = "v-python";
+    var mapping = get(urlPathEqualTo("/docling-project/docling-serve/%s/.python-version".formatted(tag)))
+        .willReturn(aResponse().withStatus(200).withBody("3.12\n"));
+    this.stubs.add(this.wireMock.register(mapping));
+
+    assertThat(this.client.fetchPythonVersion(tag))
+        .isEqualTo("3.12\n");
+  }
+
+  @Test
+  void retriesATransientFailureWhileFetchingThePythonVersion() {
+    var tag = "v-python-transient";
+    var path = "/docling-project/docling-serve/%s/.python-version".formatted(tag);
+    this.stubs.add(this.wireMock.register(get(urlPathEqualTo(path)).inScenario("python-transient")
+        .whenScenarioStateIs(Scenario.STARTED)
+        .willSetStateTo("second")
+        .willReturn(aResponse().withStatus(503))));
+    this.stubs.add(this.wireMock.register(get(urlPathEqualTo(path)).inScenario("python-transient")
+        .whenScenarioStateIs("second")
+        .willReturn(aResponse().withStatus(200).withBody("3.13"))));
+
+    assertThat(this.client.fetchPythonVersion(tag))
+        .isEqualTo("3.13");
+
+    this.wireMock.verify(2, getRequestedFor(urlPathEqualTo(path)));
+  }
+
+  @Test
+  void aMissingPythonVersionFileIsRejectedWithoutRetryAndNamesTheFile() {
+    var tag = "v-python-missing";
+    var path = "/docling-project/docling-serve/%s/.python-version".formatted(tag);
+    this.stubs.add(this.wireMock.register(get(urlPathEqualTo(path)).willReturn(aResponse().withStatus(404))));
+
+    assertThatThrownBy(() -> this.client.fetchPythonVersion(tag))
+        .isInstanceOf(RepositoryFileRejectedException.class)
+        .hasMessage("Could not read .python-version for tag v-python-missing: HTTP 404");
+
+    this.wireMock.verify(1, getRequestedFor(urlPathEqualTo(path)));
+  }
+
+  @Test
+  void aPersistentFailureWhileFetchingThePythonVersionNamesTheFile() {
+    var tag = "v-python-persistent";
+    var path = "/docling-project/docling-serve/%s/.python-version".formatted(tag);
+    this.stubs.add(this.wireMock.register(get(urlPathEqualTo(path)).willReturn(aResponse().withStatus(503))));
+
+    assertThatThrownBy(() -> this.client.fetchPythonVersion(tag))
+        .isInstanceOf(RepositoryFileUnavailableException.class)
+        .hasMessage("Could not read .python-version for tag v-python-persistent: HTTP 503");
+
+    this.wireMock.verify(4, getRequestedFor(urlPathEqualTo(path)));
   }
 }

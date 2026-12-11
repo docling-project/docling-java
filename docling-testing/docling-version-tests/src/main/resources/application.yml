@@ -8,7 +8,10 @@ quarkus:
       logging:
         scope: request-response
       follow-redirects: true
-    docling-serve-lockfile:
+    docling-serve-repository:
+      url: https://raw.githubusercontent.com
+      follow-redirects: true
+    uv-repository:
       url: https://raw.githubusercontent.com
       follow-redirects: true
   qute:
@@ -46,7 +49,9 @@ quarkus:
       github-container-registry:
         enable-local-proxy: false
         url: http://localhost:${quarkus.wiremock.devservices.port}
-      docling-serve-lockfile:
+      docling-serve-repository:
+        url: http://localhost:${quarkus.wiremock.devservices.port}
+      uv-repository:
         url: http://localhost:${quarkus.wiremock.devservices.port}
     wiremock:
       devservices:
@@ -64,7 +69,12 @@ quarkus:
         "io.quarkiverse.wiremock.devservice.WireMockServer":
           level: ERROR
     fault-tolerance:
-      "ai.docling.client.tester.versions.client.LockfileClient/fetchLockfile":
+      "ai.docling.client.tester.versions.client.DoclingServeRepositoryClient":
+        retry:
+          delay: 1
+          delay-unit: millis
+          jitter: 0
+      "ai.docling.client.tester.versions.client.UvRepositoryClient":
         retry:
           delay: 1
           delay-unit: millis

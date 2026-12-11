@@ -11,7 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ai.docling.client.tester.versions.VersionFixtures;
-import ai.docling.client.tester.versions.client.LockfileUnavailableException;
+import ai.docling.client.tester.versions.client.RepositoryFileUnavailableException;
 import ai.docling.client.tester.versions.command.DoclingServeVersionsCommand.Operation;
 import ai.docling.client.tester.versions.domain.LockedPackageNotFoundException;
 import ai.docling.client.tester.versions.domain.VersionMetadataExitCodes;
@@ -30,12 +30,14 @@ class DoclingServeVersionsCommandTests {
     this.service = mock(DoclingServeVersionsService.class);
     this.command = new DoclingServeVersionsCommand(this.service);
     this.command.propertiesFile = FILE;
+    this.command.uvVersion.uvVersion = VersionFixtures.UV;
   }
 
   @Test
   void refreshExitsWithZero() {
     this.command.operation = Operation.REFRESH;
-    when(this.service.refresh(FILE)).thenReturn(new RefreshResult("v1.41.0", VersionFixtures.resolve(VersionFixtures.lockfile(), VersionFixtures.BASELINE_PACKAGES), true));
+    when(this.service.refresh(FILE, VersionFixtures.UV)).thenReturn(new RefreshResult("v1.41.0", VersionFixtures.resolve(VersionFixtures
+        .lockfile(), VersionFixtures.BASELINE_PACKAGES), true));
 
     assertThat(this.command.call())
         .isEqualTo(VersionMetadataExitCodes.OK);
@@ -44,7 +46,7 @@ class DoclingServeVersionsCommandTests {
   @Test
   void verifyExitsWithZeroWhenCurrent() {
     this.command.operation = Operation.VERIFY;
-    when(this.service.verify(FILE)).thenReturn(new VerificationResult("v1.41.0", List.of()));
+    when(this.service.verify(FILE, VersionFixtures.UV)).thenReturn(new VerificationResult("v1.41.0", List.of()));
 
     assertThat(this.command.call())
         .isEqualTo(VersionMetadataExitCodes.OK);
@@ -53,7 +55,7 @@ class DoclingServeVersionsCommandTests {
   @Test
   void verifyExitsWithDriftWhenTheFileIsStale() {
     this.command.operation = Operation.VERIFY;
-    when(this.service.verify(FILE)).thenReturn(new VerificationResult("v1.41.0", List.of("stale wcwidthVersion=0.9.4, expected 0.9.5")));
+    when(this.service.verify(FILE, VersionFixtures.UV)).thenReturn(new VerificationResult("v1.41.0", List.of("stale wcwidthVersion=0.9.4, expected 0.9.5")));
 
     assertThat(this.command.call())
         .isEqualTo(VersionMetadataExitCodes.DRIFT);
@@ -62,7 +64,7 @@ class DoclingServeVersionsCommandTests {
   @Test
   void validationAndLookupFailuresExitWithFailed() {
     this.command.operation = Operation.REFRESH;
-    when(this.service.refresh(FILE)).thenThrow(new LockedPackageNotFoundException("no-such-package", "v1.41.0"));
+    when(this.service.refresh(FILE, VersionFixtures.UV)).thenThrow(new LockedPackageNotFoundException("no-such-package", "v1.41.0"));
 
     assertThat(this.command.call())
         .isEqualTo(VersionMetadataExitCodes.FAILED);
@@ -71,7 +73,7 @@ class DoclingServeVersionsCommandTests {
   @Test
   void anUnavailableLockfileExitsWithItsOwnCode() {
     this.command.operation = Operation.VERIFY;
-    when(this.service.verify(FILE)).thenThrow(new LockfileUnavailableException("v1.41.0", "HTTP 503", null));
+    when(this.service.verify(FILE, VersionFixtures.UV)).thenThrow(new RepositoryFileUnavailableException("v1.41.0", "uv.lock", "HTTP 503", null));
 
     assertThat(this.command.call())
         .isEqualTo(VersionMetadataExitCodes.UNAVAILABLE);

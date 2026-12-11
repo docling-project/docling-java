@@ -9,7 +9,7 @@ Guidance for coding agents (Claude Code, Codex, Copilot, and others) working in 
 - Multi-module Gradle build (Kotlin DSL). Convention plugins live in `buildSrc/`.
 - Java 17 is the baseline (`java.version=17` in `gradle.properties`). CI builds against 17, 21, 25 and 27.
 - The project version is read from `.github/project.yml` (`release.current-version`). Never set or bump a version in a build file.
-- The default Docling Serve image tag (`doclingServeTag`) and the tracked Python package list (`doclingServeTrackedPackages`) live in the root `gradle.properties` and are edited by hand. The `<name>Version` lines between the `# BEGIN generated` and `# END generated` markers are generated: never edit them or the markers. After changing the tag or the list, run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions` (Gradle on JDK 21+) and commit `gradle.properties`. Read a version with `providers.gradleProperty("<name>Version")`. `DoclingServeContainerConfig.DOCLING_IMAGE_VERSION` is generated from `doclingServeTag`; never put a literal back.
+- The default Docling Serve image tag (`doclingServeTag`) and the tracked Python package list (`doclingServeTrackedPackages`) live in the root `gradle.properties` and are edited by hand. The `<name>Version` lines between the `# BEGIN generated` and `# END generated` markers are generated: never edit them or the markers. That includes `doclingServePythonVersion` (the Python minor from the tag's `.python-version`) and `pythonVersion` (the newest patch of it that the pinned `uv` can download on every platform). Never set either by hand, and rerun the refresh task after bumping `uv` in `gradle/libs.versions.toml`. After changing the tag or the list, run `./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions` (Gradle on JDK 21+) and commit `gradle.properties`. Read a version with `providers.gradleProperty("<name>Version")`. `DoclingServeContainerConfig.DOCLING_IMAGE_VERSION` is generated from `doclingServeTag`; never put a literal back.
 - All dependency versions live in the version catalog `gradle/libs.versions.toml`. Reference dependencies as `libs.*` and never hardcode a version in `build.gradle.kts`.
 
 ## Repository layout
@@ -24,10 +24,10 @@ Gradle project names do not always match directory paths. Always address a proje
 | `docling-testcontainers` | `:docling-testcontainers` | `DoclingServeContainer` for running Docling Serve in tests. Its default image tag is generated from `doclingServeTag` in the root `gradle.properties`. |
 | `docling-bom` | `:docling-bom` | Maven BOM aligning all published modules. |
 | `docling-testing/docling-native-tests` | `:docling-native-tests` | GraalVM Native Image serialization and client smoke tests (not published). |
-| `docling-testing/docling-version-tests` | `:docling-version-tests` | Quarkus/Picocli CLI that checks compatibility across Docling Serve image versions and maintains the pinned tag and locked package versions in the root `gradle.properties` (not published). **Only included when Gradle runs on JDK 21+.** |
+| `docling-testing/docling-version-tests` | `:docling-version-tests` | Quarkus/Picocli CLI that checks compatibility across Docling Serve image versions and maintains the pinned tag, the Python versions and the locked package versions in the root `gradle.properties` (not published). **Only included when Gradle runs on JDK 21+.** |
 | `docs` | `:docs` | MkDocs Material documentation site. |
 | `test-report-aggregation` | `:test-report-aggregation` | Aggregated JaCoCo and JUnit reports. |
-| `buildSrc` | `:buildSrc` | Convention plugins and custom Spotless steps (has its own tests). |
+| `buildSrc` | `:buildSrc` | Convention plugins, custom tasks such as the build-time Python generators ([guide](buildSrc/README.md)), and custom Spotless steps (has its own tests). |
 
 ## Build and test commands
 
@@ -99,7 +99,7 @@ Every published Java library (`docling-core`, `docling-serve-api`, `docling-serv
 
 ### Native Image metadata
 
-`docling-core` and `docling-serve-api` apply `docling-native-image`, which generates GraalVM reachability metadata into `META-INF/native-image/ai.docling/<project>` at build time. `docling-native-tests` verifies it with `--exact-reachability-metadata`. New model types are picked up automatically; packages that must be skipped go in the module's `nativeImageMetadata { excludedPackages }` block.
+`docling-core` and `docling-serve-api` apply `docling-native-image`, which generates GraalVM reachability metadata into `META-INF/native-image/ai.docling/<project>` at build time. `docling-native-tests` verifies it with `--exact-reachability-metadata`. New model types are picked up automatically; packages that must be skipped go in the module's `nativeImageMetadata { excludePackages(...) }` block, and single classes (such as the generated `WcWidthTables`) in `excludeClasses(...)`.
 
 ## Convention plugins (`buildSrc/src/main/kotlin`)
 
@@ -109,10 +109,35 @@ Every published Java library (`docling-core`, `docling-serve-api`, `docling-serv
 | `docling-java-shared` | `java-library`, JaCoCo, Spotless, JUnit Jupiter + AssertJ, JSpecify as `api`, parallel test forks, verbose test logging, Javadoc and sources jars. |
 | `docling-lombok` | Applies `io.freefair.lombok`; temporarily renames `module-info.java` during `delombok`. |
 | `docling-native-image` | Generates Native Image reachability metadata (see above). |
+| `docling-generated-sources` | Adds the `outputDirectory` of any `GeneratedSourceRoot` task (`sourceSet`, `outputKind`) to that source set as a Java or resources root, so build scripts need no `sourceSets` block. |
+| `docling-python-generator` | Runs Python scripts at build time through `RunPythonGenerator` with a checksum-verified, Gradle-provisioned `uv` (unpacked once per machine by the `ExtractUv` artifact transform) and a uv-managed CPython (see "Build-time Python generators"). Adds a `pythonScripts` directory set (`src/<source set>/scripts`) to every source set. Applies `docling-generated-sources`. |
 | `docling-release` | `maven-publish` setup for Maven Central (released with JReleaser, `jreleaser.yml`). |
-| `docling-sbom` | CycloneDX SBOM per module. |
+| `docling-sbom` | CycloneDX SBOM per module. Leaves out the `uvTool*` configurations, which hold a build tool, not a dependency. |
+
+`docling-generated-sources` and `docling-python-generator` are binary plugins (classes registered in `buildSrc/build.gradle.kts` under `gradlePlugin {}`), not precompiled script plugins, so that they can be unit tested with `ProjectBuilder` and TestKit.
 
 Custom Spotless steps live in `buildSrc/src/main/kotlin/ai/docling/gradle/spotless/` (`BlankLinesAroundBlockStatements`, `CompoundExpressionParentheses`), with tests in `buildSrc/src/test/kotlin`.
+
+## Build-time Python generators
+
+`docling-core` generates `WcWidthTables` (a package-private Java class) and the `wcwidth_corpus.tsv` test resource on every build from the `wcwidth` package pinned by `wcwidthVersion`. Nothing generated is checked in, and a `wcwidthVersion` bump in the weekly Docling Serve PR regenerates both and reruns the tests.
+
+Prerequisites: only network access to GitHub releases (the `uv` archive) and PyPI/python-build-standalone on a cold run. No host Python and no extra JDK. The task runs `uv` from a checksum-verified Gradle download, with only managed Pythons, and ignores the user site directory, `PYTHON*`, `VIRTUAL_ENV`, `CONDA_PREFIX` and most `UV_*` variables (mirror, TLS, timeout and offline settings are kept). Its cache is `~/.gradle/caches/docling-uv/<uv version>/` (override with `docling.python.cacheDir`; `cleanPythonCache` deletes it).
+
+- **Supported platforms:** macOS, Windows and glibc-based Linux, on x86_64 and aarch64 (musl is detected from the C library the Gradle JVM loaded, so a glibc host with musl installed still counts as glibc). On any other platform (musl Linux such as Alpine, ppc64le, s390x, riscv64, FreeBSD) only the generator tasks fail, with a message naming the platform; configuring the build and tasks that don't need Python still work. The platform list in `UvRelease` and `uv-checksums.properties` (buildSrc) must match `PythonDownloads.REQUIRED_PLATFORMS` (`docling-version-tests`).
+- **Offline and hermetic builds:** with `--offline`, Gradle passes `UV_OFFLINE=1` to uv, so a warm cache works and a cold one fails clearly. A build without network access needs the uv archive in the Gradle cache and a seeded uv cache: run the generators once with network access and copy `~/.gradle/caches/` (or point `docling.python.cacheDir` at a prepared directory). Behind a mirror, `UV_INDEX_URL`/`UV_DEFAULT_INDEX` and `UV_PYTHON_INSTALL_MIRROR` are passed through to uv.
+- **Line endings:** `.gitattributes` keeps `*.py` LF on every checkout, and the script inputs use `@NormalizeLineEndings`, so the build cache keys are the same on every OS. It also keeps `docling-core`'s export fixtures (`src/test/resources/export/**`) LF, because the export tests compare them byte for byte with the serializer's LF output; add an `eol=lf` rule for any new golden files that run on Windows.
+
+### How to add a build-time Python generator
+
+**Read [buildSrc/README.md](buildSrc/README.md#build-time-python-generators) first.** It is the full guide: how a generator runs, the script contract, every `RunPythonGenerator` property, renderers, a sketch for golden files with input data (#851), and troubleshooting. The steps below are the summary. The wcwidth generators in `docling-core/build.gradle.kts` are the worked example.
+
+1. Write the script under `src/<source set>/scripts/<use case>/`. It takes `--output <path>` and writes data only (JSON, TSV). Don't repeat the version check; `bootstrap.py` fails the task if an installed package differs from its pin.
+2. Pin the package in the generated block of `gradle.properties` by adding it to `doclingServeTrackedPackages` and running the refresh task, so it matches Docling Serve's `uv.lock`. Read it with `providers.gradleProperty("<name>Version")`.
+3. Register one `RunPythonGenerator` task: `scriptName` (a path inside the `scripts` directory, not a pattern), `packages.put("<name>", <version provider>)`, `outputPath` (relative to `outputDirectory`), `outputDirectory` under `build/generated/...` and of its own, and `sourceSet = "test"` if the output only feeds tests. Add `arguments` or `inputFiles` when needed. Applying `docling-python-generator` and setting `sourceSet` is all the wiring a resources root needs.
+4. For generated Java, add a renderer task that implements `GeneratedSourceRoot` and takes the JSON from the generator task through its `outputFile` (`tablesJson = generateWcWidthTablesData.flatMap { it.outputFile }`; see `GenerateWcWidthTables`, with unit tests in `buildSrc`). Python emits data and Kotlin renders the source. Default `generatedBy` to the task's `path`. If the class is internal, add it to `nativeImageMetadata { excludeClasses(...) }`.
+5. Every generated Java source carries the fully qualified `@javax.annotation.processing.Generated(value = "<task path>", comments = "<input, e.g. wcwidth 0.9.5>")` and no imports. The module needs `requires static java.compiler;` in `module-info.java`.
+6. Don't hand-set `pythonVersion`; the weekly refresh writes it, and the task fails when its minor differs from `doclingServePythonVersion`.
 
 ## Code conventions
 
@@ -200,9 +225,9 @@ All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| `build.yml` | push/PR to `main` | Builds each module on Java 17/21/25/27, runs `:buildSrc:test`, native tests (Jackson 2 and 3) on PRs, and builds the docs. |
+| `build.yml` | push/PR to `main` | Builds each module on Java 17/21/25/27, runs `:buildSrc:test` and `:docling-core:test` (the Python generators) on Linux x86_64 and aarch64, macOS and Windows (gated by the required `buildsrc-test` check), native tests (Jackson 2 and 3) on PRs, and builds the docs. |
 | `spotless.yml` | PR to `main` | `spotlessCheck` on Java 25. |
-| `verify-docling-serve-versions.yml` | PR to `main` / manual | Verifies tracked Docling Serve package versions against `uv.lock` when `gradle.properties` changed (no-op otherwise, safe as a required check). |
+| `verify-docling-serve-versions.yml` | PR to `main` / manual | Verifies the generated Docling Serve versions (Python and tracked packages) against upstream when `gradle.properties`, the `uv` version or its checksums changed (no-op otherwise, safe as a required check). |
 | `test-reporting.yml` | after `build.yml` | Publishes test and coverage reports. |
 | `docs.yml` | push to `main`, release | Publishes the docs site to GitHub Pages. |
 | `release.yml` | merged PR changing `.github/project.yml` | Releases to Maven Central with JReleaser. |
@@ -214,7 +239,8 @@ All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html
 - **`delombok` and `module-info.java`:** the Lombok plugin cannot process `module-info.java`, so `docling-lombok` renames it to `module-info.java.bak` during `delombok` and restores it afterward. Do not remove this workaround. If a build is interrupted and a `.bak` file is left behind, restore it.
 - **`:docling-version-tests` is missing on JDK 17:** Quarkus needs Java 21+ at configuration time, so `settings.gradle.kts` includes the project only on JDK 21+. Run Gradle itself on JDK 21+ to build it.
 - **Configuration cache is on** (`org.gradle.configuration-cache=true`). Build logic must be configuration-cache compatible: use providers and lazy task configuration, and don't read project state at execution time.
-- **`verify-docling-serve-versions` fails on a PR:** the generated versions in `gradle.properties` don't match the tag's `uv.lock`. Run the refresh task and commit the result; don't hand-edit the values. The step's log lists each difference.
+- **`verify-docling-serve-versions` fails on a PR:** the generated versions in `gradle.properties` don't match the tag's `uv.lock` and `.python-version`, or the Python patch that the pinned `uv` can download. Run the refresh task and commit the result; don't hand-edit the values. The step's log lists each difference. If the refresh itself fails in `docling-core`'s Python generators because the generated values are missing or inconsistent, rerun it with the `-P` override that the error message gives (see the troubleshooting table in [buildSrc/README.md](buildSrc/README.md#troubleshooting)).
 - **`DoclingServeImageVersion` cannot be resolved in the IDE:** it is generated into `docling-testcontainers/build/generated/sources/doclingImageVersion` by `:docling-testcontainers:generateDoclingImageVersion`. Run `./gradlew --no-daemon :docling-testcontainers:compileJava` once after a fresh clone or a clean.
+- **`WcWidthTables` cannot be resolved in the IDE:** it is generated into `docling-core/build/generated/sources/wcwidthTables` by `:docling-core:generateWcWidthTables`. Run `./gradlew --no-daemon :docling-core:compileJava` once after a fresh clone or a clean. The first run downloads `uv` and a CPython (about 65 MB).
 - **Container runtime:** Testcontainers tests fail without Docker or Podman. If the image pull times out, raise `TESTCONTAINERS_PULL_TIMEOUT` (CI uses 600 seconds).
 - **Unknown enum values:** upstream enums such as `FailureCategory` are extensible. The default mappers in `docling-serve-client` read unknown values as `UNKNOWN`; keep that behavior when adding enums mirrored from Docling Serve.

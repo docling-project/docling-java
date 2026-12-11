@@ -32,6 +32,10 @@ abstract class GenerateNativeImageMetadata : DefaultTask() {
   @get:Input
   abstract val excludedPackages: ListProperty<String>
 
+  /** Exact binary class names to omit, supplied by the nativeImageMetadata extension. */
+  @get:Input
+  abstract val excludedClasses: ListProperty<String>
+
   /** Directory containing the generated reflect-config.json, before it is copied into JAR resources. */
   @get:OutputDirectory
   abstract val outputDirectory: DirectoryProperty
@@ -62,7 +66,7 @@ abstract class GenerateNativeImageMetadata : DefaultTask() {
         // Preserve '$' in binary names such as DoclingDocument$SectionHeaderItem$Builder.
         .map { it.removeSuffix(".class").replace('/', '.') }
         .toList()
-    }.distinct().sorted()
+    }.distinct().sorted() - excludedClasses.get().toSet()
 
     val entries = names.map { name ->
       // Follow the existing Jackson2*/Jackson3* helper naming convention. Register these helpers

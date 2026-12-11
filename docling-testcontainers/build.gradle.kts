@@ -1,5 +1,6 @@
 plugins {
   id("docling-java-shared")
+  id("docling-generated-sources")
   id("docling-release")
   alias(libs.plugins.module.info)
 }
@@ -13,15 +14,11 @@ extraJavaModuleInfo {
   automaticModule("org.rnorth.visible-assertions:visible-assertions", "org.rnorth.visibleassertions")
 }
 
-val generateDoclingImageVersion = tasks.register<ai.docling.gradle.testcontainers.GenerateDoclingImageVersion>("generateDoclingImageVersion") {
+tasks.register<ai.docling.gradle.testcontainers.GenerateDoclingImageVersion>("generateDoclingImageVersion") {
   group = "build"
   description = "Generates the package-private DoclingServeImageVersion constant from the doclingServeTag Gradle property."
   doclingServeTag = providers.gradleProperty("doclingServeTag")
   outputDirectory = layout.buildDirectory.dir("generated/sources/doclingImageVersion/java/main")
-}
-
-sourceSets.named("main") {
-  java.srcDir(generateDoclingImageVersion.flatMap { it.outputDirectory })
 }
 
 tasks.withType<Test>().configureEach {

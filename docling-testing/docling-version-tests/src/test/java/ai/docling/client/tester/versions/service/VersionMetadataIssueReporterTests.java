@@ -23,7 +23,7 @@ import org.kohsuke.github.PagedIterator;
 import org.mockito.ArgumentCaptor;
 
 import ai.docling.client.tester.config.Config;
-import ai.docling.client.tester.versions.client.LockfileRejectedException;
+import ai.docling.client.tester.versions.client.RepositoryFileRejectedException;
 import ai.docling.client.tester.versions.domain.AmbiguousLockedVersionException;
 import ai.docling.client.tester.versions.domain.LockedPackageNotFoundException;
 import ai.docling.client.tester.versions.domain.MalformedLockfileException;
@@ -119,7 +119,7 @@ class VersionMetadataIssueReporterTests {
         .contains("Malformed `uv.lock`")
         .contains("unexpected EOF");
 
-    assertThat(VersionMetadataIssueReporter.formatBody("v1.42.0", new LockfileRejectedException("v1.42.0", 404)))
+    assertThat(VersionMetadataIssueReporter.formatBody("v1.42.0", new RepositoryFileRejectedException("v1.42.0", "uv.lock", 404)))
         .contains("v1.42.0")
         .contains("HTTP 404");
   }

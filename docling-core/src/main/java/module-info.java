@@ -1,4 +1,5 @@
 open module ai.docling.core {
+  requires static java.compiler;
   requires static org.jspecify;
   requires static lombok;
   requires static com.fasterxml.jackson.annotation;

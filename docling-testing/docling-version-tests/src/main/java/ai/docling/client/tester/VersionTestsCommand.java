@@ -1,7 +1,11 @@
 package ai.docling.client.tester;
 
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Mixin;
+import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
+import picocli.CommandLine.ParameterException;
+import picocli.CommandLine.Spec;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -22,6 +26,7 @@ import ai.docling.client.tester.service.NamedThreadFactory;
 import ai.docling.client.tester.service.TagsTester;
 import ai.docling.client.tester.service.results.ResultsHandlers;
 import ai.docling.client.tester.versions.command.DoclingServeVersionsCommand;
+import ai.docling.client.tester.versions.command.UvVersionOption;
 import ai.docling.client.tester.versions.service.VersionMetadataUpdater;
 import ai.docling.client.tester.versions.service.VersionMetadataUpdater.UpdateOptions;
 import ai.docling.testcontainers.serve.config.DoclingServeContainerConfig;
@@ -99,6 +104,9 @@ public class VersionTestsCommand implements Callable<Integer> {
   }, description = "Path to the root gradle.properties file to update when --update-default-image is enabled.")
   Path propertiesFile;
 
+  @Mixin
+  UvVersionOption uvVersion = new UvVersionOption();
+
   @Option(names = {
       "--dry-run"
   }, description = "Compute the metadata update without modifying the properties file or signaling PR eligibility.", negatable = true, defaultValue = "false")
@@ -111,6 +119,9 @@ public class VersionTestsCommand implements Callable<Integer> {
       "Writes metadata-status, current-tag, selected-tag, update-type, updated, dry-run, and newer-failed-tags so downstream steps can act on the result without parsing logs or results.md."
   })
   Path metadataOutput;
+
+  @Spec
+  CommandSpec spec;
 
   private final RegistryClientFactory clientFactory;
   private final TagsTester versionTester;
@@ -127,6 +138,9 @@ public class VersionTestsCommand implements Callable<Integer> {
 
   @Override
   public Integer call() {
+    // Checked before any image is tested, so a missing option is a usage error instead of a failure after hours of compatibility tests.
+    requireMetadataUpdateOptions();
+
     var executor = Executors.newFixedThreadPool(this.parallelism, new NamedThreadFactory("VersionTester"));
 
     try {
@@ -141,7 +155,7 @@ public class VersionTestsCommand implements Callable<Integer> {
 
       var metadataOutcome = this.versionMetadataUpdater.update(
           results, new UpdateOptions(
-              this.updateDefaultImage, this.propertiesFile, this.dryRun, this.createGithubIssue, this.metadataOutput
+              this.updateDefaultImage, this.propertiesFile, this.uvVersion.value(), this.dryRun, this.createGithubIssue, this.metadataOutput
           )
       );
 
@@ -149,6 +163,16 @@ public class VersionTestsCommand implements Callable<Integer> {
     }
     finally {
       executor.shutdown();
+    }
+  }
+
+  private void requireMetadataUpdateOptions() {
+    if (this.updateDefaultImage) {
+      if (this.propertiesFile == null) {
+        throw new ParameterException(this.spec.commandLine(), "Missing required option: '--properties-file=<propertiesFile>', needed by --update-default-image");
+      }
+
+      this.uvVersion.require(this.spec);
     }
   }
 

@@ -82,3 +82,5 @@ Not covered:
 - tabulate's multi-line mode, which a cell containing `\r` switches on
 - Python's load-time repairs: inline-group spacing for documents older than schema 1.11.0, misplaced list items, table children from rich cells (documents exported by docling-core/docling-serve already include these)
 - Complex emoji sequences may not be measured exactly like wcwidth
+
+The display-width tables behind the Markdown table layout are not hand-written. The build generates them, and the differential test corpus, from the `wcwidth` version that Docling Serve locks (`wcwidthVersion` in `gradle.properties`), so they follow Docling Serve automatically. Building `docling-core` needs network access on the first build, to download `uv` and a Python, but no installed Python.

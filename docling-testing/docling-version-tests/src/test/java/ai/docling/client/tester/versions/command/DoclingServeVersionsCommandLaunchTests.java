@@ -19,7 +19,9 @@ class DoclingServeVersionsCommandLaunchTests {
       "serve-versions",
       "verify",
       "--properties-file",
-      "build/does-not-exist.properties"
+      "build/does-not-exist.properties",
+      "--uv-version",
+      "0.13.13"
   }, exitCode = VersionMetadataExitCodes.FAILED)
   void isRegisteredAsASubcommandAndReportsAnUnreadableFile(LaunchResult result) {
     assertThat(result.getOutput())
@@ -42,7 +44,9 @@ class DoclingServeVersionsCommandLaunchTests {
       "serve-versions",
       "VERIFY",
       "-f",
-      "build/does-not-exist.properties"
+      "build/does-not-exist.properties",
+      "--uv-version",
+      "0.13.13"
   }, exitCode = VersionMetadataExitCodes.FAILED)
   void acceptsTheOperationInAnyCase(LaunchResult result) {
     assertThat(result.getOutput())
@@ -59,5 +63,31 @@ class DoclingServeVersionsCommandLaunchTests {
   void rejectsAnUnknownOperationAsAUsageError(LaunchResult result) {
     assertThat(result.getErrorOutput())
         .contains("bogus");
+  }
+
+  @Test
+  @Launch(value = {
+      "serve-versions",
+      "verify",
+      "-f",
+      "build/does-not-exist.properties"
+  }, exitCode = CommandLine.ExitCode.USAGE)
+  void requiresTheUvVersion(LaunchResult result) {
+    assertThat(result.getErrorOutput())
+        .contains("--uv-version");
+  }
+
+  @Test
+  @Launch(value = {
+      "serve-versions",
+      "verify",
+      "-f",
+      "build/does-not-exist.properties",
+      "--uv-version",
+      "latest"
+  }, exitCode = CommandLine.ExitCode.USAGE)
+  void rejectsAMalformedUvVersionAsAUsageError(LaunchResult result) {
+    assertThat(result.getErrorOutput())
+        .contains("'latest' is not a uv release version");
   }
 }

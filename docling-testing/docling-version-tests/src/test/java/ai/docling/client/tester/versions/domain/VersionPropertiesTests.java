@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import ai.docling.client.tester.versions.VersionFixtures;
 
 class VersionPropertiesTests {
-  private static final List<ResolvedPackage> BASELINE = VersionFixtures.resolve(VersionFixtures.lockfile(), VersionFixtures.BASELINE_PACKAGES);
+  private static final ResolvedVersions BASELINE = VersionFixtures.resolve(VersionFixtures.lockfile(), VersionFixtures.BASELINE_PACKAGES);
   private static final String LIST_LINE = "doclingServeTrackedPackages=docling-slim,docling-core,tabulate,wcwidth";
   private static final String GENERATED_LINES = "(?m)^[A-Za-z]+Version=.*\\R";
 
@@ -202,13 +202,15 @@ class VersionPropertiesTests {
 
       assertThat(VersionProperties.parse(content).render(VersionFixtures.resolve(VersionFixtures.lockfile(), names)))
           .contains("""
-              # BEGIN generated Docling Serve package versions
+              # BEGIN generated Docling Serve versions
               # Do not edit these values by hand. The next run will overwrite them.
+              doclingServePythonVersion=3.12
+              pythonVersion=3.12.16
               wcwidthVersion=0.9.5
               doclingSlimVersion=2.155.0
               doclingCoreVersion=2.108.0
               tabulateVersion=0.10.0
-              # END generated Docling Serve package versions
+              # END generated Docling Serve versions
               """);
     }
 
@@ -231,8 +233,8 @@ class VersionPropertiesTests {
     @Test
     void toleratesExtraWhitespaceAroundTheMarkersAndKeepsThem() {
       var content = VersionFixtures.expectedProperties()
-          .replace(VersionProperties.BLOCK_BEGIN, "  #  BEGIN generated Docling Serve package versions  ")
-          .replace(VersionProperties.BLOCK_END, "#END generated Docling Serve package versions\t");
+          .replace(VersionProperties.BLOCK_BEGIN, "  #  BEGIN generated Docling Serve versions  ")
+          .replace(VersionProperties.BLOCK_END, "#END generated Docling Serve versions\t");
       var properties = VersionProperties.parse(content);
 
       assertThat(properties.render(BASELINE))
@@ -244,8 +246,8 @@ class VersionPropertiesTests {
 
     @ParameterizedTest
     @CsvSource({
-        "'# BEGIN generated Docling Serve package versions', found 0 and 1",
-        "'# END generated Docling Serve package versions', found 1 and 0"
+        "'# BEGIN generated Docling Serve versions', found 0 and 1",
+        "'# END generated Docling Serve versions', found 1 and 0"
     })
     void failsWhenAMarkerIsMissing(String marker, String counts) {
       var content = VersionFixtures.expectedProperties().replace(marker + "\n", "");
@@ -368,8 +370,57 @@ class VersionPropertiesTests {
     void reportsStaleValues() {
       assertThat(VersionProperties.parse(VersionFixtures.staleProperties()).differences(BASELINE))
           .containsExactly(
-              "stale doclingSlimVersion=2.100.0, expected 2.155.0", "stale tabulateVersion=0.9.0, expected 0.10.0", "stale wcwidthVersion=0.9.4, expected 0.9.5"
+              "stale doclingServePythonVersion=3.11, expected 3.12", "stale pythonVersion=3.11.9, expected 3.12.16", "stale doclingSlimVersion=2.100.0, expected 2.155.0", "stale tabulateVersion=0.9.0, expected 0.10.0", "stale wcwidthVersion=0.9.4, expected 0.9.5"
           );
+    }
+
+    @Test
+    void reportsAMissingPythonVersion() {
+      var content = VersionFixtures.expectedProperties().replace("pythonVersion=3.12.16\n", "");
+
+      assertThat(VersionProperties.parse(content).differences(BASELINE))
+          .containsExactly("missing pythonVersion=3.12.16");
+    }
+
+    @Test
+    void reportsAHandSetPythonVersionThatIsStale() {
+      var content = VersionFixtures.expectedProperties().replace("pythonVersion=3.12.16", "pythonVersion=3.12.3");
+
+      assertThat(VersionProperties.parse(content).differences(BASELINE))
+          .containsExactly("stale pythonVersion=3.12.3, expected 3.12.16");
+    }
+
+    @Test
+    void reportsAPythonPatchThatMovedOnToANewMinor() {
+      var moved = new ResolvedVersions(new ResolvedPython("3.13", "3.13.6"), BASELINE.packages());
+
+      assertThat(VersionProperties.parse(VersionFixtures.expectedProperties()).differences(moved))
+          .containsExactly("stale doclingServePythonVersion=3.12, expected 3.13", "stale pythonVersion=3.12.16, expected 3.13.6");
+    }
+
+    @Test
+    void rejectsAHandSetPythonVersionOutsideTheBlock() {
+      var content = VersionFixtures.expectedProperties().replace("pythonVersion=3.12.16\n", "") + "pythonVersion=3.12.16\n";
+
+      assertThatThrownBy(() -> VersionProperties.parse(content))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining("'pythonVersion' is generated")
+          .hasMessageContaining("Remove the hand-set line");
+
+      // With the old hand-set line next to a generated one, the duplicate is reported first.
+      assertThatThrownBy(() -> VersionProperties.parse("pythonVersion=3.12.16\n" + VersionFixtures.expectedProperties()))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining("'pythonVersion' is defined more than once");
+    }
+
+    @Test
+    void rejectsATrackedPackageThatDerivesAPythonVersionProperty() {
+      var content = VersionFixtures.expectedProperties().replace(LIST_LINE, LIST_LINE + ",python");
+
+      assertThatThrownBy(() -> VersionProperties.parse(content))
+          .isInstanceOf(VersionPropertiesException.class)
+          .hasMessageContaining("pythonVersion")
+          .hasMessageContaining("Python version property");
     }
 
     @Test

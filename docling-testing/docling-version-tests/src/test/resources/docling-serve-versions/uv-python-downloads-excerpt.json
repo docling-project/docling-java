@@ -1,0 +1,495 @@
+{
+  "cpython-3.12.15-darwin-aarch64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "darwin",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 15,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.16-darwin-aarch64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "darwin",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 16,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.17-darwin-aarch64-none-debug": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "darwin",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 17,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": "debug",
+    "build": "20260101"
+  },
+  "cpython-3.13.6-darwin-aarch64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "darwin",
+    "libc": "none",
+    "major": 3,
+    "minor": 13,
+    "patch": 6,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.15-darwin-x86_64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "darwin",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 15,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.16-darwin-x86_64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "darwin",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 16,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.17-darwin-x86_64-none-debug": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "darwin",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 17,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": "debug",
+    "build": "20260101"
+  },
+  "cpython-3.13.6-darwin-x86_64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "darwin",
+    "libc": "none",
+    "major": 3,
+    "minor": 13,
+    "patch": 6,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.15-linux-x86_64-gnu-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "linux",
+    "libc": "gnu",
+    "major": 3,
+    "minor": 12,
+    "patch": 15,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.16-linux-x86_64-gnu-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "linux",
+    "libc": "gnu",
+    "major": 3,
+    "minor": 12,
+    "patch": 16,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.17-linux-x86_64-gnu-debug": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "linux",
+    "libc": "gnu",
+    "major": 3,
+    "minor": 12,
+    "patch": 17,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": "debug",
+    "build": "20260101"
+  },
+  "cpython-3.13.6-linux-x86_64-gnu-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "linux",
+    "libc": "gnu",
+    "major": 3,
+    "minor": 13,
+    "patch": 6,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.15-linux-aarch64-gnu-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "linux",
+    "libc": "gnu",
+    "major": 3,
+    "minor": 12,
+    "patch": 15,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.16-linux-aarch64-gnu-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "linux",
+    "libc": "gnu",
+    "major": 3,
+    "minor": 12,
+    "patch": 16,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.17-linux-aarch64-gnu-debug": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "linux",
+    "libc": "gnu",
+    "major": 3,
+    "minor": 12,
+    "patch": 17,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": "debug",
+    "build": "20260101"
+  },
+  "cpython-3.13.6-linux-aarch64-gnu-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "linux",
+    "libc": "gnu",
+    "major": 3,
+    "minor": 13,
+    "patch": 6,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.15-windows-x86_64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "windows",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 15,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.16-windows-x86_64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "windows",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 16,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.17-windows-x86_64-none-debug": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "windows",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 17,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": "debug",
+    "build": "20260101"
+  },
+  "cpython-3.13.6-windows-x86_64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "windows",
+    "libc": "none",
+    "major": 3,
+    "minor": 13,
+    "patch": 6,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.15-windows-aarch64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "windows",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 15,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.16-windows-aarch64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "windows",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 16,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.17-windows-aarch64-none-debug": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "windows",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 17,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": "debug",
+    "build": "20260101"
+  },
+  "cpython-3.13.6-windows-aarch64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "windows",
+    "libc": "none",
+    "major": 3,
+    "minor": 13,
+    "patch": 6,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.18-linux-x86_64-gnu-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "linux",
+    "libc": "gnu",
+    "major": 3,
+    "minor": 12,
+    "patch": 18,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.19rc1-darwin-aarch64-none-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "aarch64",
+      "variant": null
+    },
+    "os": "darwin",
+    "libc": "none",
+    "major": 3,
+    "minor": 12,
+    "patch": 19,
+    "prerelease": "rc1",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.20-emscripten-wasm32-musl-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "wasm32",
+      "variant": null
+    },
+    "os": "emscripten",
+    "libc": "musl",
+    "major": 3,
+    "minor": 12,
+    "patch": 20,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.12.21-linux-x86_64-gnu-None": {
+    "name": "pypy",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "linux",
+    "libc": "gnu",
+    "major": 3,
+    "minor": 12,
+    "patch": 21,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  },
+  "cpython-3.11.9-linux-x86_64-gnu-None": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "linux",
+    "libc": "gnu",
+    "major": 3,
+    "minor": 11,
+    "patch": 9,
+    "prerelease": "",
+    "url": "https://example.invalid/x",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "variant": null,
+    "build": "20260101"
+  }
+}

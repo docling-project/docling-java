@@ -149,26 +149,13 @@ tasks.withType<Test>().configureEach {
 
 ### Example: golden files with input data (#851)
 
-A generator that writes many files from input data combines the pieces above. Sketch, for golden files exported by Python docling-core and tabulate:
+`docling-core` generates the Markdown/text export golden files this way (see [`docling-core/build.gradle.kts`](../docling-core/build.gradle.kts) and [`generate_golden_files.py`](../docling-core/src/test/scripts/export/generate_golden_files.py)):
 
-```kotlin
-tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateGoldenFiles") {
-  description = "Exports the docling-core test documents with the pinned docling-core to golden Markdown and text files."
-  scriptName = "export/generate_golden_files.py"                // src/test/scripts/export/generate_golden_files.py
-  packages.put("docling-core", providers.gradleProperty("doclingCoreVersion"))
-  packages.put("tabulate", providers.gradleProperty("tabulateVersion"))
-  inputFiles.from(goldenSources)                                // the source documents, tracked as inputs
-  arguments.addAll("--sources", "<how the script finds them>")
-  outputPath = "export/golden"                                  // a directory the script creates
-  outputDirectory = layout.buildDirectory.dir("generated/resources/goldenFiles")
-  sourceSet = "test"
-}
-```
-
-- `docling-core` and `tabulate` are already tracked, so `doclingCoreVersion` and `tabulateVersion` exist; step 1 is done.
-- Each pinned package gets its own `packages.put`. `--with` pins only the listed packages; their dependencies resolve to the newest compatible versions. If a transitive dependency changes the output, pin it too (track it in `doclingServeTrackedPackages`).
-- Input data that isn't in the repository, such as docling-core's [`tests/data/doc`](https://github.com/docling-project/docling-core/tree/v2.108.0/tests/data/doc) at the tag of `doclingCoreVersion`, should be resolved by Gradle (for example a dependency on the GitHub source archive through an `ivy` repository, as the plugin does for uv, or a small download task) and passed through `inputFiles`, not downloaded by the script. Gradle then caches and tracks it, and `--offline` works.
-- Point the script at its inputs without absolute paths in `arguments` where you can, to keep the build cache key the same on every machine.
+- `generateGoldenFiles` pins `docling-core`, `tabulate` and `wcwidth` (`doclingCoreVersion`, `tabulateVersion`, `wcwidthVersion`), writes the directory `export/golden` and is a test resources root (`sourceSet = "test"`).
+- `extractDoclingCoreTestData` ([`ExtractDoclingCoreTestData`](src/main/kotlin/ai/docling/gradle/export/ExtractDoclingCoreTestData.kt)) resolves the GitHub source archive of docling-core at the tag of `doclingCoreVersion` through an `ivy` repository, as the plugin does for uv, and extracts `tests/data/doc`. The task passes that directory through `inputFiles` and `--sources`, so Gradle caches and tracks it and `--offline` works once it is cached.
+- `wcwidth` is pinned too, although docling-core doesn't depend on it: `tabulate` pads wide characters with `wcwidth` when it is installed, as it is in the Docling Serve image. `--with` pins only the listed packages; the other dependencies of docling-core resolve to the newest compatible versions, so if one of them changes the output, pin it too (track it in `doclingServeTrackedPackages`).
+- `generateDoclingCoreVersion` ([`GenerateDoclingCoreVersion`](src/main/kotlin/ai/docling/gradle/export/GenerateDoclingCoreVersion.kt)) generates the package-private `DoclingCoreVersion` constant, which the Javadoc of `DoclingDocument.toMarkdown()` and `toText()` reads with `{@value}`. The docs read the same property as `{{ gradle.docling_core_version }}`.
+- The generated absolute `--sources` path is part of the cache key, so the build cache is machine-specific for this task.
 
 ### Gradle properties
 

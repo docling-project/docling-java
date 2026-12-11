@@ -120,7 +120,7 @@ Custom Spotless steps live in `buildSrc/src/main/kotlin/ai/docling/gradle/spotle
 
 ## Build-time Python generators
 
-`docling-core` generates `WcWidthTables` (a package-private Java class) and the `wcwidth_corpus.tsv` test resource on every build from the `wcwidth` package pinned by `wcwidthVersion`. Nothing generated is checked in, and a `wcwidthVersion` bump in the weekly Docling Serve PR regenerates both and reruns the tests.
+`docling-core` generates `WcWidthTables` (a package-private Java class) and the `wcwidth_corpus.tsv` test resource on every build from the `wcwidth` package pinned by `wcwidthVersion`. It also generates the Markdown/text export golden files (`export/golden`, `generateGoldenFiles`) from `doclingCoreVersion`, `tabulateVersion` and `wcwidthVersion`, with the docling-core test documents resolved by Gradle, and the package-private `DoclingCoreVersion` constant that the Javadoc of `toMarkdown()`/`toText()` reads with `{@value}`. Nothing generated is checked in, and a `wcwidthVersion` bump in the weekly Docling Serve PR regenerates both and reruns the tests.
 
 Prerequisites: only network access to GitHub releases (the `uv` archive) and PyPI/python-build-standalone on a cold run. No host Python and no extra JDK. The task runs `uv` from a checksum-verified Gradle download, with only managed Pythons, and ignores the user site directory, `PYTHON*`, `VIRTUAL_ENV`, `CONDA_PREFIX` and most `UV_*` variables (mirror, TLS, timeout and offline settings are kept). Its cache is `~/.gradle/caches/docling-uv/<uv version>/` (override with `docling.python.cacheDir`; `cleanPythonCache` deletes it).
 

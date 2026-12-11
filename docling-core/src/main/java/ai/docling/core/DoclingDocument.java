@@ -109,7 +109,7 @@ public class DoclingDocument {
 
   /**
    * Exports the document to Markdown, like {@code DoclingDocument.export_to_markdown()} with its
-   * default arguments in Python docling-core 2.108.0.
+   * default arguments in Python docling-core {@value DoclingCoreVersion#VALUE}.
    * <p>
    * Only the default export is supported: all body content, pictures as {@code <!-- image -->}
    * placeholders, no page breaks and no text wrapping. Custom meta fields (for example
@@ -126,7 +126,7 @@ public class DoclingDocument {
 
   /**
    * Exports the document to plain text, like {@code DoclingDocument.export_to_text()} with its
-   * default arguments in Python docling-core 2.108.0: the Markdown export without escaping, heading
+   * default arguments in Python docling-core {@value DoclingCoreVersion#VALUE}: the Markdown export without escaping, heading
    * markers, text formatting, hyperlinks, code fences or picture placeholders.
    * <p>
    * The document is treated as Docling's immutable result; the export is computed on the first call

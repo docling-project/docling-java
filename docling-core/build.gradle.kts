@@ -9,8 +9,8 @@ plugins {
 description = "Docling Core"
 
 nativeImageMetadata {
-  // A generated, package-private constants holder: WcWidth reads its arrays directly and nothing reflects on it.
-  excludeClasses("ai.docling.core.WcWidthTables")
+  // Generated, package-private constants holders: WcWidth reads its arrays directly, the Javadoc reads the version, and nothing reflects on either.
+  excludeClasses("ai.docling.core.WcWidthTables", "ai.docling.core.DoclingCoreVersion")
 }
 
 val generateWcWidthTablesData = tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateWcWidthTablesData") {
@@ -34,6 +34,63 @@ tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateWcWidthCorp
   packages.put("wcwidth", providers.gradleProperty("wcwidthVersion"))
   outputPath = "export/wcwidth_corpus.tsv"
   outputDirectory = layout.buildDirectory.dir("generated/resources/wcwidthCorpus")
+  sourceSet = "test"
+}
+
+// The Markdown/text export golden files (#851): docling-core's tests/data/doc at the tag of doclingCoreVersion,
+// downloaded by Gradle from the GitHub source archive so it is cached and --offline works.
+val pinnedDoclingCoreVersion = providers.gradleProperty("doclingCoreVersion")
+
+tasks.register<ai.docling.gradle.export.GenerateDoclingCoreVersion>("generateDoclingCoreVersion") {
+  group = "build"
+  description = "Generates the package-private DoclingCoreVersion constant, which the Javadoc of the Markdown/text export names, from the doclingCoreVersion Gradle property."
+  doclingCoreVersion.set(pinnedDoclingCoreVersion)
+  outputDirectory = layout.buildDirectory.dir("generated/sources/doclingCoreVersion/java/main")
+}
+
+repositories {
+  exclusiveContent {
+    forRepository {
+      ivy {
+        name = "doclingCoreSources"
+        setUrl("https://github.com/docling-project/docling-core/archive/refs/tags/")
+        patternLayout { artifact("v[revision].[ext]") }
+        metadataSources { artifact() }
+      }
+    }
+    filter { includeGroup("docling-project.docling-core") }
+  }
+}
+
+val doclingCoreSourceArchiveDependencies = configurations.dependencyScope("doclingCoreSourceArchive") {
+  withDependencies {
+    pinnedDoclingCoreVersion.orNull?.let { add(project.dependencies.create("docling-project.docling-core:docling-core-sources:$it@tar.gz")) }
+  }
+}
+val doclingCoreSourceArchive = configurations.resolvable("doclingCoreSourceArchiveFiles") {
+  extendsFrom(doclingCoreSourceArchiveDependencies.get())
+  isTransitive = false
+}
+
+val extractDoclingCoreTestData = tasks.register<ai.docling.gradle.export.ExtractDoclingCoreTestData>("extractDoclingCoreTestData") {
+  description = "Extracts tests/data/doc from the source archive of docling-core at the tag of doclingCoreVersion."
+  sourceArchive.from(doclingCoreSourceArchive)
+  into(layout.buildDirectory.dir("docling-core-test-data/doc"))
+}
+
+val goldenSources = extractDoclingCoreTestData.map { it.destinationDir }
+
+tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateGoldenFiles") {
+  description = "Runs generate_golden_files.py with the pinned docling-core, tabulate and wcwidth to write the Markdown/text export golden files."
+  scriptName = "export/generate_golden_files.py"
+  packages.put("docling-core", pinnedDoclingCoreVersion)
+  packages.put("tabulate", providers.gradleProperty("tabulateVersion"))
+  // tabulate pads wide (CJK) characters with wcwidth when wcwidth is installed, as it is in the Docling Serve image.
+  packages.put("wcwidth", providers.gradleProperty("wcwidthVersion"))
+  inputFiles.from(goldenSources)
+  arguments.addAll(goldenSources.map { listOf("--sources", it.absolutePath) })
+  outputPath = "export/golden"
+  outputDirectory = layout.buildDirectory.dir("generated/resources/goldenFiles")
   sourceSet = "test"
 }
 

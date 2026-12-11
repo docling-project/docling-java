@@ -73,7 +73,7 @@ String markdown = doc.toMarkdown();
 String text = doc.toText();
 ```
 
-The output matches `export_to_markdown()` and `export_to_text()` of Python docling-core 2.108.0 with their default options: all body content, picture placeholders (`<!-- image -->`), no page breaks and no text wrapping. `toText()` is the Markdown export without Markdown syntax. Both results are computed on the first call and cached; the document is treated as Docling's immutable result.
+The output matches `export_to_markdown()` and `export_to_text()` of Python docling-core {{ gradle.docling_core_version }} with their default options: all body content, picture placeholders (`<!-- image -->`), no page breaks and no text wrapping. `toText()` is the Markdown export without Markdown syntax. Both results are computed on the first call and cached; the document is treated as Docling's immutable result.
 
 Not covered:
 

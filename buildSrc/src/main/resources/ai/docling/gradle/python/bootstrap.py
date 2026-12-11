@@ -1,6 +1,7 @@
 """Runs a generator script after checking that every pinned package is installed at exactly the pinned version.
 
-Versions are compared after PEP 440 normalization, so a pin of 1.0.0b1 matches an installed 1.0.0-beta1.
+Versions are compared after PEP 440 normalization, so a pin of 1.0.0b1 matches an installed 1.0.0-beta1
+and a pin of 1.0+build.01 matches an installed 1.0+build.1.
 
 Usage: bootstrap.py <pins.json> <script> [script arguments...]
 """
@@ -44,7 +45,12 @@ def normalize(text):
     pre = (_PRE_RELEASE_LABELS[match["pre_l"].lower()], int(match["pre_n"] or 0)) if match["pre_l"] else None
     post = int(match["post_n1"] or match["post_n2"] or 0) if (match["post_n1"] or match["post_l"]) else None
     dev = int(match["dev_n"] or 0) if match["dev_l"] else None
-    local = re.sub(r"[-_]", ".", match["local"].lower()) if match["local"] else None
+    # PEP 440 compares numeric local segments as integers, so +build.01 equals +build.1.
+    local = (
+        tuple(int(part) if part.isdigit() else part for part in re.split(r"[-_.]", match["local"].lower()))
+        if match["local"]
+        else None
+    )
 
     return (int(match["epoch"] or 0), tuple(release), pre, post, dev, local)
 

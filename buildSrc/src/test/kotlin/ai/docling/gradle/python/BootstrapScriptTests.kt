@@ -38,6 +38,27 @@ class BootstrapScriptTests {
   }
 
   @Test
+  fun comparesNumericLocalSegmentsAsIntegers(@TempDir tempDir: Path) {
+    val result = run(tempDir, installed = "1.0+build.1", pins = """{"fake-package": "1.0+Build-01"}""")
+
+    assertThat(result)
+      .returns(0, Result::exitCode)
+      .extracting(Result::output, STRING)
+      .contains("script ran")
+  }
+
+  @Test
+  fun failsWhenLocalSegmentsDiffer(@TempDir tempDir: Path) {
+    val result = run(tempDir, installed = "1.0+build.1", pins = """{"fake-package": "1.0+build.10"}""")
+
+    assertThat(result)
+      .doesNotReturn(0, Result::exitCode)
+      .extracting(Result::output, STRING)
+      .contains("fake-package: expected 1.0+build.10, found 1.0+build.1")
+      .doesNotContain("script ran")
+  }
+
+  @Test
   fun failsNamingPackageExpectedAndFoundVersion(@TempDir tempDir: Path) {
     val result = run(tempDir, installed = "1.2.3", pins = """{"fake-package": "0.0.1", "no-such-package-xyz": "1.0"}""")
 

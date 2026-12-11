@@ -8,7 +8,7 @@
       
       
       
-        <link rel="canonical" href="https://docling-project.github.io/docling-java/0.8.0/whats-new/">
+        <link rel="canonical" href="https://docling-project.github.io/docling-java/0.8.1/whats-new/">
       
       
         <link rel="prev" href="../getting-started/">
@@ -479,9 +479,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#080" class="md-nav__link">
+  <a href="#081" class="md-nav__link">
     <span class="md-ellipsis">
-      0.8.0
+      0.8.1
     </span>
   </a>
   
@@ -539,9 +539,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#080_1" class="md-nav__link">
+  <a href="#081_1" class="md-nav__link">
     <span class="md-ellipsis">
-      0.8.0
+      0.8.1
     </span>
   </a>
   
@@ -976,9 +976,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#080" class="md-nav__link">
+  <a href="#081" class="md-nav__link">
     <span class="md-ellipsis">
-      0.8.0
+      0.8.1
     </span>
   </a>
   
@@ -1036,9 +1036,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#080_1" class="md-nav__link">
+  <a href="#081_1" class="md-nav__link">
     <span class="md-ellipsis">
-      0.8.0
+      0.8.1
     </span>
   </a>
   
@@ -1183,9 +1183,9 @@
 
 
 <h1 id="whats-new-in-docling-java">What's New in Docling Java<a class="headerlink" href="#whats-new-in-docling-java" title="Permanent link">#</a></h1>
-<p>Docling Java 0.8.0 includes important breaking changes, along with new features, enhancements, and bug fixes. This page includes the highlights of the release, but you can also check out the full <a href="https://github.com/docling-project/docling-java/releases">release notes</a> for more details about each change.</p>
+<p>Docling Java 0.8.1 includes important breaking changes, along with new features, enhancements, and bug fixes. This page includes the highlights of the release, but you can also check out the full <a href="https://github.com/docling-project/docling-java/releases">release notes</a> for more details about each change.</p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">#</a></h2>
-<h3 id="080">0.8.0<a class="headerlink" href="#080" title="Permanent link">#</a></h3>
+<h3 id="081">0.8.1<a class="headerlink" href="#081" title="Permanent link">#</a></h3>
 <ul>
 <li><strong>Typed labels on all document items in <code>docling-core</code></strong> — <strong>Breaking:</strong> <code>PictureItem</code>, <code>TableItem</code>, <code>KeyValueItem</code> and <code>FormItem</code> now type <code>label</code> as <code>DocItemLabel</code> instead of <code>String</code>, like Python docling-core does. <code>getLabel()</code> returns a <code>DocItemLabel</code>, and the builders take one: <code>PictureItem.builder().label(DocItemLabel.CHART)</code> replaces <code>.label("chart")</code>. A JSON label that is not a <code>DocItemLabel</code> is rejected, as it is for text items.</li>
 <li><strong><code>DocItem.getLabel()</code> is never <code>null</code></strong> — Every document item type now has a default label, such as <code>title</code> for <code>TitleItem</code>, <code>text</code> for <code>TextItem</code>, <code>picture</code> for <code>PictureItem</code> and <code>field_item</code> for <code>FieldItem</code>, so an item built without a label has its default label, and <code>.label(null)</code> on a builder throws <code>IllegalArgumentException</code>. A picture, track, table, key-value item, form, field region or field item that is read from JSON without a label gets its default label, as in Python, and writes it when it is serialized. Text items still need their label in the JSON, because it is their type id. This is more lenient than Python in two ways: an explicit <code>"label": null</code> is also read as the default label, where Python rejects it, and these items accept any <code>DocItemLabel</code>, where Python only allows <code>picture</code> or <code>chart</code> for a picture and <code>table</code> or <code>document_index</code> for a table. For example, <code>{"label": "table"}</code> is a valid <code>PictureItem</code> here, but not in Python.</li>
@@ -1227,7 +1227,7 @@
 <li>New <code>docling-core</code> module with <code>DoclingDocument</code> API mirroring the <a href="https://github.com/docling-project/docling-core">docling-core</a> Python library's document representation model.</li>
 </ul>
 <h2 id="docling-serve">Docling Serve<a class="headerlink" href="#docling-serve" title="Permanent link">#</a></h2>
-<h3 id="080_1">0.8.0<a class="headerlink" href="#080_1" title="Permanent link">#</a></h3>
+<h3 id="081_1">0.8.1<a class="headerlink" href="#081_1" title="Permanent link">#</a></h3>
 <ul>
 <li><strong>Breaking change for Docling Serve providers and callers.</strong> Version 0.8.0 removes <code>DoclingServeApiBuilderFactory</code>, <code>DoclingServeApi.DoclingApiBuilder</code>, <code>DoclingServeApi.toBuilder()</code>, and <code>DoclingServeClientBuilderFactory</code>. Register a <code>DoclingServeApiProvider</code> to supply an implementation. Use <code>api.config().toBuilder()</code> to copy shared settings or a concrete Jackson client's <code>toBuilder()</code> to retain its mapper settings and redirect policy. Replace <code>DoclingServeClientBuilderFactory.newBuilder()</code> with <code>DoclingServeClient.builder()</code>. See the <a href="../docling-serve/serve-api-provider-migration/">provider migration guide</a>.</li>
 <li><strong>The default Docling Serve image is generated from one pinned tag</strong> — The tag is now <code>doclingServeTag</code> in the root <code>gradle.properties</code>, and <code>DoclingServeContainerConfig.DOCLING_IMAGE_VERSION</code> and <code>DOCLING_IMAGE</code> are generated from it at build time. They stay compile-time constants, so annotations can still use them. The weekly version tests update the tag, the Python versions (<code>doclingServePythonVersion</code> from the tag's <code>.python-version</code>, and <code>pythonVersion</code>, the newest patch of it that the pinned <code>uv</code> can download on every supported platform) and the locked versions of a configurable list of Python packages from that tag's <code>uv.lock</code>, in one pull request. <code>verifyDoclingServeVersions</code> reports a stale or missing value, and also runs on pull requests that change the <code>uv</code> version. This is a change to how the project is built, not to the API.</li>

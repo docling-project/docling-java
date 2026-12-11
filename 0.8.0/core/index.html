@@ -959,6 +959,7 @@ reflection hints for these models are unnecessary.</p>
 <li>Python's load-time repairs: inline-group spacing for documents older than schema 1.11.0, misplaced list items, table children from rich cells (documents exported by docling-core/docling-serve already include these)</li>
 <li>Complex emoji sequences may not be measured exactly like wcwidth</li>
 </ul>
+<p>The display-width tables behind the Markdown table layout are not hand-written. The build generates them, and the differential test corpus, from the <code>wcwidth</code> version that Docling Serve locks (<code>wcwidthVersion</code> in <code>gradle.properties</code>), so they follow Docling Serve automatically. Building <code>docling-core</code> needs network access on the first build, to download <code>uv</code> and a Python, but no installed Python.</p>
 
 
 

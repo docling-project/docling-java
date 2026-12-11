@@ -1,3 +1,7 @@
 # Python scripts run at build time and are fingerprinted as build inputs: keep them LF on every OS (Windows checkouts included),
 # so the generated output and its build cache keys are the same everywhere.
 *.py text eol=lf
+
+# docling-core's export golden files are compared byte for byte with MarkdownSerializer output, which always uses LF:
+# keep them LF on Windows checkouts too (core.autocrlf=true would otherwise turn them into CRLF and fail the tests).
+docling-core/src/test/resources/export/** text eol=lf

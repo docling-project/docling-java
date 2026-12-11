@@ -126,7 +126,7 @@ Prerequisites: only network access to GitHub releases (the `uv` archive) and PyP
 
 - **Supported platforms:** macOS, Windows and glibc-based Linux, on x86_64 and aarch64 (musl is detected from the C library the Gradle JVM loaded, so a glibc host with musl installed still counts as glibc). On any other platform (musl Linux such as Alpine, ppc64le, s390x, riscv64, FreeBSD) only the generator tasks fail, with a message naming the platform; configuring the build and tasks that don't need Python still work. The platform list in `UvRelease` and `uv-checksums.properties` (buildSrc) must match `PythonDownloads.REQUIRED_PLATFORMS` (`docling-version-tests`).
 - **Offline and hermetic builds:** with `--offline`, Gradle passes `UV_OFFLINE=1` to uv, so a warm cache works and a cold one fails clearly. A build without network access needs the uv archive in the Gradle cache and a seeded uv cache: run the generators once with network access and copy `~/.gradle/caches/` (or point `docling.python.cacheDir` at a prepared directory). Behind a mirror, `UV_INDEX_URL`/`UV_DEFAULT_INDEX` and `UV_PYTHON_INSTALL_MIRROR` are passed through to uv.
-- **Line endings:** `.gitattributes` keeps `*.py` LF on every checkout, and the script inputs use `@NormalizeLineEndings`, so the build cache keys are the same on every OS.
+- **Line endings:** `.gitattributes` keeps `*.py` LF on every checkout, and the script inputs use `@NormalizeLineEndings`, so the build cache keys are the same on every OS. It also keeps `docling-core`'s export fixtures (`src/test/resources/export/**`) LF, because the export tests compare them byte for byte with the serializer's LF output; add an `eol=lf` rule for any new golden files that run on Windows.
 
 ### How to add a build-time Python generator
 

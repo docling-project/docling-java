@@ -9,8 +9,8 @@ plugins {
 description = "Docling Core"
 
 nativeImageMetadata {
-  // Generated, package-private constants holders: WcWidth reads its arrays directly, the Javadoc reads the version, and nothing reflects on either.
-  excludeClasses("ai.docling.core.WcWidthTables", "ai.docling.core.DoclingCoreVersion")
+  // Generated, package-private constants holder: WcWidth reads its arrays directly and nothing reflects on it.
+  excludeClasses("ai.docling.core.WcWidthTables")
 }
 
 val generateWcWidthTablesData = tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateWcWidthTablesData") {
@@ -41,11 +41,12 @@ tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateWcWidthCorp
 // downloaded by Gradle from the GitHub source archive so it is cached and --offline works.
 val pinnedDoclingCoreVersion = providers.gradleProperty("doclingCoreVersion")
 
-tasks.register<ai.docling.gradle.export.GenerateDoclingCoreVersion>("generateDoclingCoreVersion") {
-  group = "build"
-  description = "Generates the package-private DoclingCoreVersion constant, which the Javadoc of the Markdown/text export names, from the doclingCoreVersion Gradle property."
-  doclingCoreVersion.set(pinnedDoclingCoreVersion)
-  outputDirectory = layout.buildDirectory.dir("generated/sources/doclingCoreVersion/java/main")
+tasks.named<Javadoc>("javadoc") {
+  // The Javadoc of toMarkdown() and toText() names the docling-core version that the export matches.
+  inputs.property("doclingCoreVersion", pinnedDoclingCoreVersion)
+  (options as StandardJavadocDocletOptions).tags(
+    "pythonExport:m:Python docling-core ${pinnedDoclingCoreVersion.get()}"
+  )
 }
 
 repositories {
@@ -62,19 +63,24 @@ repositories {
   }
 }
 
-val doclingCoreSourceArchiveDependencies = configurations.dependencyScope("doclingCoreSourceArchive") {
-  withDependencies {
-    pinnedDoclingCoreVersion.orNull?.let { add(project.dependencies.create("docling-project.docling-core:docling-core-sources:$it@tar.gz")) }
-  }
-}
-val doclingCoreSourceArchive = configurations.resolvable("doclingCoreSourceArchiveFiles") {
-  extendsFrom(doclingCoreSourceArchiveDependencies.get())
-  isTransitive = false
+// The golden file name and upstream file name of each document that generate_golden_files.py exports. Gradle extracts exactly these
+// documents, and the script reads the same file, so the two cannot drift apart.
+val goldenManifest = layout.projectDirectory.file("src/test/scripts/export/golden_sources.tsv")
+val goldenDocuments = providers.fileContents(goldenManifest).asText.map { manifest ->
+  manifest.lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t')[1] }
 }
 
-val extractDoclingCoreTestData = tasks.register<ai.docling.gradle.export.ExtractDoclingCoreTestData>("extractDoclingCoreTestData") {
-  description = "Extracts tests/data/doc from the source archive of docling-core at the tag of doclingCoreVersion."
-  sourceArchive.from(doclingCoreSourceArchive)
+// A detached configuration keeps the source archive out of the published dependency metadata (and the SBOM).
+val extractDoclingCoreTestData = tasks.register<Sync>("extractDoclingCoreTestData") {
+  description = "Extracts the documents of golden_sources.tsv from the source archive of docling-core at the tag of doclingCoreVersion."
+  val archive = configurations.detachedConfiguration(
+    dependencies.create("docling-project.docling-core:docling-core-sources:${pinnedDoclingCoreVersion.get()}@tar.gz")
+  )
+  from(tarTree(archive.elements.map { it.single() })) {
+    include(goldenDocuments.get().map { "*/tests/data/doc/$it" })
+    eachFile { relativePath = RelativePath(true, *relativePath.segments.drop(4).toTypedArray()) }
+    includeEmptyDirs = false
+  }
   into(layout.buildDirectory.dir("docling-core-test-data/doc"))
 }
 
@@ -87,8 +93,11 @@ tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateGoldenFiles
   packages.put("tabulate", providers.gradleProperty("tabulateVersion"))
   // tabulate pads wide (CJK) characters with wcwidth when wcwidth is installed, as it is in the Docling Serve image.
   packages.put("wcwidth", providers.gradleProperty("wcwidthVersion"))
-  inputFiles.from(goldenSources)
-  arguments.addAll(goldenSources.map { listOf("--sources", it.absolutePath) })
+  inputFiles.from(goldenSources, goldenManifest)
+  // Relative to the working directory of the runner (temporaryDir), so identical checkouts share one build cache key.
+  val workingDirectory = temporaryDir
+  arguments.addAll(goldenSources.map { listOf("--sources", it.relativeTo(workingDirectory).invariantSeparatorsPath) })
+  arguments.addAll(listOf("--manifest", goldenManifest.asFile.relativeTo(workingDirectory).invariantSeparatorsPath))
   outputPath = "export/golden"
   outputDirectory = layout.buildDirectory.dir("generated/resources/goldenFiles")
   sourceSet = "test"

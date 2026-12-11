@@ -2,11 +2,13 @@
 
 Gradle runs this at build time (the ``generateGoldenFiles`` task of ``docling-core``),
 with docling-core, tabulate and wcwidth pinned to the versions that the pinned Docling
-Serve image locks. The source documents are docling-core's ``tests/data/doc`` at the tag
-of that docling-core version; Gradle downloads and extracts that source archive and
-passes the directory as ``--sources``. Nothing generated is checked in: the golden files
-are test resources under ``export/golden``, so a Docling Serve bump that changes
-docling-core, tabulate or wcwidth regenerates them and reruns the export tests.
+Serve image locks. The source documents are the ones listed in ``golden_sources.tsv``
+(golden name and file name) from docling-core's ``tests/data/doc`` at the tag of that
+docling-core version; Gradle downloads that source archive, extracts only the listed
+documents and passes the directory as ``--sources`` and the list as ``--manifest``.
+Nothing generated is checked in: the golden files are test resources under
+``export/golden``, so a Docling Serve bump that changes docling-core, tabulate or wcwidth
+regenerates them and reruns the export tests.
 
 For each source document this writes <name>.json (pretty-printed with indent=1),
 <name>.md (export_to_markdown()) and <name>.txt (export_to_text()). The JSON is
@@ -22,7 +24,7 @@ trimmed document after it is reloaded:
 
 Usage (Gradle runs this, with the pinned packages installed):
 
-    generate_golden_files.py --sources <docling-core tests/data/doc> --output <dir>
+    generate_golden_files.py --sources <dir> --manifest <golden_sources.tsv> --output <dir>
 """
 
 import argparse
@@ -34,21 +36,16 @@ from pathlib import Path
 from docling_core.types.doc import DocItemLabel, DoclingDocument, ImageRef
 from docling_core.types.doc.common.reference import MediaRef
 
-SOURCES = {
-    "2206.01062": "2206.01062.yaml.dt.json",
-    "2408.09869v3_enriched": "2408.09869v3_enriched.json",
-    "activities": "activities.json",
-    "barchart": "barchart.json",
-    "checkboxes": "checkboxes.json",
-    "constructed_doc": "constructed_doc.embedded.json.gt",
-    "cross_page_lists": "cross_page_lists.json",
-    "dummy_doc": "dummy_doc.yaml",
-    "inline_and_formatting": "inline_and_formatting.yaml",
-    "multi_captions_footnotes": "multi_captions_footnotes.json",
-    "polymers": "polymers.json",
-    "rich_table": "rich_table.out.yaml",
-    "table_footnotes_496": "table_footnotes_496.json",
-}
+
+def read_manifest(path: Path) -> dict:
+    """Map each golden name to its file name in tests/data/doc (blank lines and # comments are skipped)."""
+    entries = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            name, source = line.split("\t")
+            entries[name] = source
+    return entries
+
 
 KNOWN_ANNOTATION_KINDS = {"classification", "description", "molecule_data", "tabular_chart_data"}
 CUSTOM_FIELD = re.compile(r"^[A-Za-z0-9_]+?__[A-Za-z0-9_]+$")
@@ -117,13 +114,14 @@ def write(path, content):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--sources", required=True, help="docling-core's tests/data/doc directory at the pinned tag")
+    parser.add_argument("--sources", required=True, help="directory with the documents of the manifest, extracted from docling-core's tests/data/doc at the pinned tag")
+    parser.add_argument("--manifest", required=True, help="tab-separated golden name and file name of each source document")
     parser.add_argument("--output", required=True, help="directory to create and write the golden files into")
     args = parser.parse_args()
 
     src_dir, out_dir = Path(args.sources), Path(args.output)
     os.makedirs(out_dir)
-    for name, src in SOURCES.items():
+    for name, src in read_manifest(Path(args.manifest)).items():
         path = src_dir / src
         doc = DoclingDocument.load_from_yaml(path) if src.endswith(".yaml") else DoclingDocument.load_from_json(path)
         write_golden(name, doc, out_dir)

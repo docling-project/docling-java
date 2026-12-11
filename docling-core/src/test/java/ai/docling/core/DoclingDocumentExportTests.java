@@ -21,16 +21,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Tests {@link DoclingDocument#toMarkdown()} and {@link DoclingDocument#toText()} against golden
- * files written by Python docling-core (see {@code docling-core/src/test/python/generate_golden_files.py}
- * and {@code export/DOCLING_CORE_VERSION} in the test resources).
+ * files that Python docling-core writes at build time (see {@code docling-core/src/test/scripts/export/generate_golden_files.py}
+ * and the {@code generateGoldenFiles} task of {@code docling-core}).
  */
 class DoclingDocumentExportTests {
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
   static Stream<String> goldenFiles() {
-    return Stream
-        .of("2206.01062", "2408.09869v3_enriched", "activities", "barchart", "checkboxes", "constructed_doc", "cross_page_lists", "dummy_doc", "inline_and_formatting", "multi_captions_footnotes", "polymers", "rich_table", "table_footnotes_496", "tracks");
+    var manifestCases = resource("golden_sources.tsv").lines()
+        .filter(line -> !line.isBlank() && !line.startsWith("#"))
+        .map(line -> line.split("\t", 2)[0]);
+
+    // The tracks document is built in generate_golden_files.py, so it is not in the manifest.
+    return Stream.concat(manifestCases, Stream.of("tracks"));
   }
 
   @ParameterizedTest

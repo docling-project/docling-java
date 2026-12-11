@@ -108,8 +108,7 @@ public class DoclingDocument {
   private final String cachedText = MarkdownSerializer.toText(this);
 
   /**
-   * Exports the document to Markdown, like {@code DoclingDocument.export_to_markdown()} with its
-   * default arguments in Python docling-core 2.108.0.
+   * Exports the document to Markdown.
    * <p>
    * Only the default export is supported: all body content, pictures as {@code <!-- image -->}
    * placeholders, no page breaks and no text wrapping. Custom meta fields (for example
@@ -118,6 +117,7 @@ public class DoclingDocument {
    * The document is treated as Docling's immutable result; the export is computed on the first call
    * and cached.
    *
+   * @pythonExport Matches {@code DoclingDocument.export_to_markdown()} called with its default arguments.
    * @return the document as Markdown
    */
   public String toMarkdown() {
@@ -125,13 +125,13 @@ public class DoclingDocument {
   }
 
   /**
-   * Exports the document to plain text, like {@code DoclingDocument.export_to_text()} with its
-   * default arguments in Python docling-core 2.108.0: the Markdown export without escaping, heading
-   * markers, text formatting, hyperlinks, code fences or picture placeholders.
+   * Exports the document to plain text: the Markdown export without escaping, heading markers, text formatting,
+   * hyperlinks, code fences or picture placeholders.
    * <p>
    * The document is treated as Docling's immutable result; the export is computed on the first call
    * and cached.
    *
+   * @pythonExport Matches {@code DoclingDocument.export_to_text()} called with its default arguments.
    * @return the document as plain text
    */
   public String toText() {

@@ -1,0 +1,15 @@
+# The docling-core test documents that generate_golden_files.py exports, from tests/data/doc at the tag of doclingCoreVersion.
+# One per line: <golden file name>, a tab, <file name in tests/data/doc>. Gradle extracts exactly these files from the source archive.
+2206.01062	2206.01062.yaml.dt.json
+2408.09869v3_enriched	2408.09869v3_enriched.json
+activities	activities.json
+barchart	barchart.json
+checkboxes	checkboxes.json
+constructed_doc	constructed_doc.embedded.json.gt
+cross_page_lists	cross_page_lists.json
+dummy_doc	dummy_doc.yaml
+inline_and_formatting	inline_and_formatting.yaml
+multi_captions_footnotes	multi_captions_footnotes.json
+polymers	polymers.json
+rich_table	rich_table.out.yaml
+table_footnotes_496	table_footnotes_496.json

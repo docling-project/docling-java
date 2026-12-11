@@ -149,26 +149,13 @@ tasks.withType<Test>().configureEach {
 
 ### Example: golden files with input data (#851)
 
-A generator that writes many files from input data combines the pieces above. Sketch, for golden files exported by Python docling-core and tabulate:
+`docling-core` generates the Markdown/text export golden files this way (see [`docling-core/build.gradle.kts`](../docling-core/build.gradle.kts) and [`generate_golden_files.py`](../docling-core/src/test/scripts/export/generate_golden_files.py)):
 
-```kotlin
-tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateGoldenFiles") {
-  description = "Exports the docling-core test documents with the pinned docling-core to golden Markdown and text files."
-  scriptName = "export/generate_golden_files.py"                // src/test/scripts/export/generate_golden_files.py
-  packages.put("docling-core", providers.gradleProperty("doclingCoreVersion"))
-  packages.put("tabulate", providers.gradleProperty("tabulateVersion"))
-  inputFiles.from(goldenSources)                                // the source documents, tracked as inputs
-  arguments.addAll("--sources", "<how the script finds them>")
-  outputPath = "export/golden"                                  // a directory the script creates
-  outputDirectory = layout.buildDirectory.dir("generated/resources/goldenFiles")
-  sourceSet = "test"
-}
-```
-
-- `docling-core` and `tabulate` are already tracked, so `doclingCoreVersion` and `tabulateVersion` exist; step 1 is done.
-- Each pinned package gets its own `packages.put`. `--with` pins only the listed packages; their dependencies resolve to the newest compatible versions. If a transitive dependency changes the output, pin it too (track it in `doclingServeTrackedPackages`).
-- Input data that isn't in the repository, such as docling-core's [`tests/data/doc`](https://github.com/docling-project/docling-core/tree/v2.108.0/tests/data/doc) at the tag of `doclingCoreVersion`, should be resolved by Gradle (for example a dependency on the GitHub source archive through an `ivy` repository, as the plugin does for uv, or a small download task) and passed through `inputFiles`, not downloaded by the script. Gradle then caches and tracks it, and `--offline` works.
-- Point the script at its inputs without absolute paths in `arguments` where you can, to keep the build cache key the same on every machine.
+- `generateGoldenFiles` pins `docling-core`, `tabulate` and `wcwidth` (`doclingCoreVersion`, `tabulateVersion`, `wcwidthVersion`), writes the directory `export/golden` and is a test resources root (`sourceSet = "test"`).
+- [`registerDoclingCoreExportFixtures`](src/main/kotlin/ai/docling/gradle/export/DoclingCoreExportFixtures.kt) registers the `extractDoclingCoreTestData` task. It resolves the GitHub source archive at the pinned tag through a scoped Ivy repository and a detached configuration, which keeps the archive out of the module's SBOM. A built-in `Sync` task over `tarTree` extracts the 13 documents listed in [`golden_sources.tsv`](../docling-core/src/test/resources/export/golden/golden_sources.tsv). The manifest maps each golden case name to its upstream filename. Gradle uses it to select archive entries, Python reads it through `--manifest`, and the export tests read it from the test classpath. The generator tracks both the manifest and the extracted documents as inputs, so renaming a case reruns generation.
+- `wcwidth` is pinned too, although docling-core doesn't depend on it: `tabulate` pads wide characters with `wcwidth` when it is installed, as it is in the Docling Serve image. `--with` pins only the listed packages; the other dependencies of docling-core resolve to the newest compatible versions, so if one of them changes the output, pin it too (track it in `doclingServeTrackedPackages`).
+- The Javadoc of `DoclingDocument.toMarkdown()` and `toText()` names the version through a custom `@pythonExport` tag that `docling-core/build.gradle.kts` configures with `doclingCoreVersion` as an input of the `javadoc` task. The docs read the same property as `{{ gradle.docling_core_version }}`.
+- `--sources` and `--manifest` are passed relative to the generator's working directory (`temporaryDir`) with invariant separators, so identical checkouts share one build cache key.
 
 ### Gradle properties
 
@@ -186,7 +173,9 @@ tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateGoldenFiles
 
 Generators run on macOS, Windows and glibc-based Linux, on x86_64 and aarch64. musl is detected from the C library the Gradle JVM loaded ([`MuslLibc`](src/main/kotlin/ai/docling/gradle/python/MuslLibc.kt)), not from the files on disk, so a glibc host with musl installed still works. On other platforms (musl Linux, ppc64le, s390x, riscv64, FreeBSD), only the generator tasks fail, naming the platform. Adding a platform means a row in [`uv-checksums.properties`](src/main/resources/ai/docling/gradle/python/uv-checksums.properties), a case in [`UvRelease.assetFor`](src/main/kotlin/ai/docling/gradle/python/UvRelease.kt), and an entry in [`PythonDownloads.REQUIRED_PLATFORMS`](../docling-testing/docling-version-tests/src/main/java/ai/docling/client/tester/versions/domain/PythonDownloads.java) of [`docling-version-tests`](../docling-testing/docling-version-tests).
 
-A cold build downloads about 65 MB (uv, a CPython, the wheels). For a build without network access, run the generators once with network access, keep the Gradle user home's `caches/` (or point `docling.python.cacheDir` at a prepared cache), and build with `--offline`.
+Compiling `docling-core` on a cold cache runs the `wcwidth` generators, which put about 100 MB in the uv cache (uv, a CPython, `wcwidth`). Running the export tests also runs `generateGoldenFiles`: it downloads the docling-core source archive (about 82 MiB, into Gradle's cache; only the 13 documents of `golden_sources.tsv`, about 9.6 MB, are extracted) and installs docling-core, tabulate and wcwidth with their dependencies, so the uv cache grows to about 300 MB.
+
+For a build without network access, run `:docling-core:test` once with network access, keep the Gradle user home's `caches/` (or point `docling.python.cacheDir` at a prepared uv cache) and build with `--offline`. Compiling offline needs only the `uv` archive and the uv cache seeded by the `wcwidth` generators; running the tests offline needs both Gradle's cached docling-core source archive and uv's cached interpreter and packages.
 
 ### Troubleshooting
 

@@ -1,22 +1,14 @@
-"""Regenerate the Markdown and plain-text export golden files with Python docling-core.
+"""Write the Markdown and plain-text export golden files with Python docling-core.
 
-The golden files are pinned to docling-core v2.108.0 (the version recorded in
-``docling-core/src/test/resources/export/DOCLING_CORE_VERSION``). To regenerate them,
-from the root of this repository:
-
-1. Create a virtual environment and install that exact version::
-
-       python -m venv .venv
-       .venv/bin/pip install docling-core==2.108.0
-
-2. Clone docling-core at the same tag, for its test data::
-
-       git clone --branch v2.108.0 --depth 1 https://github.com/docling-project/docling-core.git ../docling-core-py
-
-3. Run this script, which writes into the golden directory of the test resources::
-
-       .venv/bin/python docling-core/src/test/python/generate_golden_files.py \
-           ../docling-core-py/tests/data/doc docling-core/src/test/resources/export/golden
+Gradle runs this at build time (the ``generateGoldenFiles`` task of ``docling-core``),
+with docling-core, tabulate and wcwidth pinned to the versions that the pinned Docling
+Serve image locks. The source documents are the ones listed in ``golden_sources.tsv``
+(golden name and file name) from docling-core's ``tests/data/doc`` at the tag of that
+docling-core version; Gradle downloads that source archive, extracts only the listed
+documents and passes the directory as ``--sources`` and the list as ``--manifest``.
+Nothing generated is checked in: the golden files are test resources under
+``export/golden``, so a Docling Serve bump that changes docling-core, tabulate or wcwidth
+regenerates them and reruns the export tests.
 
 For each source document this writes <name>.json (pretty-printed with indent=1),
 <name>.md (export_to_markdown()) and <name>.txt (export_to_text()). The JSON is
@@ -29,32 +21,31 @@ trimmed document after it is reloaded:
   fields Python creates for unknown legacy annotations) and legacy annotations of
   other kinds than classification, description, molecule_data and
   tabular_chart_data are dropped, since the Java export does not render them.
+
+Usage (Gradle runs this, with the pinned packages installed):
+
+    generate_golden_files.py --sources <dir> --manifest <golden_sources.tsv> --output <dir>
 """
 
+import argparse
 import json
+import os
 import re
-import sys
-from importlib.metadata import version
 from pathlib import Path
 
 from docling_core.types.doc import DocItemLabel, DoclingDocument, ImageRef
 from docling_core.types.doc.common.reference import MediaRef
 
-SOURCES = {
-    "2206.01062": "2206.01062.yaml.dt.json",
-    "2408.09869v3_enriched": "2408.09869v3_enriched.json",
-    "activities": "activities.json",
-    "barchart": "barchart.json",
-    "checkboxes": "checkboxes.json",
-    "constructed_doc": "constructed_doc.embedded.json.gt",
-    "cross_page_lists": "cross_page_lists.json",
-    "dummy_doc": "dummy_doc.yaml",
-    "inline_and_formatting": "inline_and_formatting.yaml",
-    "multi_captions_footnotes": "multi_captions_footnotes.json",
-    "polymers": "polymers.json",
-    "rich_table": "rich_table.out.yaml",
-    "table_footnotes_496": "table_footnotes_496.json",
-}
+
+def read_manifest(path: Path) -> dict:
+    """Map each golden name to its file name in tests/data/doc (blank lines and # comments are skipped)."""
+    entries = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            name, source = line.split("\t")
+            entries[name] = source
+    return entries
+
 
 KNOWN_ANNOTATION_KINDS = {"classification", "description", "molecule_data", "tabular_chart_data"}
 CUSTOM_FIELD = re.compile(r"^[A-Za-z0-9_]+?__[A-Za-z0-9_]+$")
@@ -110,27 +101,43 @@ def write_golden(name, doc, out_dir):
     again = DoclingDocument.model_validate(json.loads(text))
     assert again.export_to_markdown() == markdown and again.export_to_text() == plain, name
     assert not any(has_custom_fields(item.get("meta")) for key in ITEM_LISTS for item in trimmed.get(key, [])), name
-    (out_dir / f"{name}.json").write_text(text, encoding="utf-8")
-    (out_dir / f"{name}.md").write_text(markdown, encoding="utf-8")
-    (out_dir / f"{name}.txt").write_text(plain, encoding="utf-8")
+    write(out_dir / f"{name}.json", text)
+    write(out_dir / f"{name}.md", markdown)
+    write(out_dir / f"{name}.txt", plain)
 
 
-src_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
-out_dir.mkdir(parents=True, exist_ok=True)
-for name, src in SOURCES.items():
-    path = src_dir / src
-    doc = DoclingDocument.load_from_yaml(path) if src.endswith(".yaml") else DoclingDocument.load_from_json(path)
-    write_golden(name, doc, out_dir)
+def write(path, content):
+    # newline="\n" keeps LF on Windows too; the export tests compare the files byte for byte
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(content)
 
-doc = DoclingDocument(name="tracks")
-caption = doc.add_text(label=DocItemLabel.CAPTION, text="Interview")
-track = doc.add_track(
-    caption=caption,
-    image=ImageRef(mimetype="image/png", dpi=72, size={"width": 1, "height": 1}, uri="cover.png"),
-    video=MediaRef(mimetype="video/mp4", uri="interview.mp4"),
-)
-doc.add_text(label=DocItemLabel.TEXT, text="Opening remarks", parent=track)
-track = doc.add_track(audio=MediaRef(mimetype="audio/mpeg", uri="closing.mp3"))
-doc.add_text(label=DocItemLabel.TEXT, text="Closing remarks", parent=track)
-write_golden("tracks", doc, out_dir)
-(out_dir.parent / "DOCLING_CORE_VERSION").write_text(version("docling-core") + "\n", encoding="utf-8")
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--sources", required=True, help="directory with the documents of the manifest, extracted from docling-core's tests/data/doc at the pinned tag")
+    parser.add_argument("--manifest", required=True, help="tab-separated golden name and file name of each source document")
+    parser.add_argument("--output", required=True, help="directory to create and write the golden files into")
+    args = parser.parse_args()
+
+    src_dir, out_dir = Path(args.sources), Path(args.output)
+    os.makedirs(out_dir)
+    for name, src in read_manifest(Path(args.manifest)).items():
+        path = src_dir / src
+        doc = DoclingDocument.load_from_yaml(path) if src.endswith(".yaml") else DoclingDocument.load_from_json(path)
+        write_golden(name, doc, out_dir)
+
+    doc = DoclingDocument(name="tracks")
+    caption = doc.add_text(label=DocItemLabel.CAPTION, text="Interview")
+    track = doc.add_track(
+        caption=caption,
+        image=ImageRef(mimetype="image/png", dpi=72, size={"width": 1, "height": 1}, uri="cover.png"),
+        video=MediaRef(mimetype="video/mp4", uri="interview.mp4"),
+    )
+    doc.add_text(label=DocItemLabel.TEXT, text="Opening remarks", parent=track)
+    track = doc.add_track(audio=MediaRef(mimetype="audio/mpeg", uri="closing.mp3"))
+    doc.add_text(label=DocItemLabel.TEXT, text="Closing remarks", parent=track)
+    write_golden("tracks", doc, out_dir)
+
+
+if __name__ == "__main__":
+    main()

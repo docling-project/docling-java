@@ -1,5 +1,6 @@
 package ai.docling.serve.client;
 
+import static ai.docling.serve.api.util.ValidationUtils.ensureNotBlank;
 import static ai.docling.serve.api.util.ValidationUtils.ensureNotNull;
 
 import java.io.IOException;
@@ -523,11 +524,8 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
    * @param <C> the type of {@link DoclingServeClient} being built
    * @param <B> the type of the builder implementation
    */
-  @SuppressWarnings({
-      "unchecked",
-      "removal"
-  })
-  public abstract static class DoclingServeClientBuilder<C extends DoclingServeClient, B extends DoclingServeClientBuilder<C, B>> implements DoclingApiBuilder<C, B> {
+  @SuppressWarnings("unchecked")
+  public abstract static class DoclingServeClientBuilder<C extends DoclingServeClient, B extends DoclingServeClientBuilder<C, B>> {
     private DoclingServeApiBuilder settings;
     private HttpClient.Builder httpClientBuilder;
 
@@ -573,12 +571,22 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
     /**
      * Sets the base URL for the client.
      *
+     * @param baseUrl the base URL to use
+     * @return this builder instance for method chaining
+     * @throws IllegalArgumentException if the URL is null, blank, or invalid
+     */
+    public B baseUrl(String baseUrl) {
+      return baseUrl(URI.create(ensureNotBlank(baseUrl, "baseUrl")));
+    }
+
+    /**
+     * Sets the base URL for the client.
+     *
      * @param baseUrl the base URL to use, as a {@link URI}
      * @return this builder instance for method chaining
      * @throws IllegalArgumentException if {@code baseUrl} is null
      * @see DoclingServeApiConfig#BASE_URL
      */
-    @Override
     public B baseUrl(URI baseUrl) {
       this.settings.baseUrl(baseUrl);
       return (B) this;
@@ -606,7 +614,6 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
      * @return this builder instance for method chaining
      * @see DoclingServeApiConfig#API_KEY
      */
-    @Override
     public B apiKey(@Nullable String apiKey) {
       this.settings.apiKey(apiKey);
       return (B) this;
@@ -614,9 +621,6 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
 
     /**
      * Sets the bearer token used to authenticate requests.
-     *
-     * <p>Deliberately not part of {@link DoclingApiBuilder}: that interface is deprecated and will not gain
-     * new configuration options, so a third-party implementation of it keeps compiling.
      *
      * @param bearerToken the bearer token, or {@code null} to unset it
      * @return this builder instance for method chaining
@@ -628,16 +632,33 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
     }
 
     /**
+     * Enables request logging.
+     *
+     * @return this builder instance for method chaining
+     */
+    public B logRequests() {
+      return logRequests(true);
+    }
+
+    /**
      * Sets whether requests are logged.
      *
      * @param logRequests {@code true} to log requests
      * @return this builder instance for method chaining
      * @see DoclingServeApiConfig#LOG_REQUESTS
      */
-    @Override
     public B logRequests(boolean logRequests) {
       this.settings.logRequests(logRequests);
       return (B) this;
+    }
+
+    /**
+     * Enables response logging.
+     *
+     * @return this builder instance for method chaining
+     */
+    public B logResponses() {
+      return logResponses(true);
     }
 
     /**
@@ -647,10 +668,18 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
      * @return this builder instance for method chaining
      * @see DoclingServeApiConfig#LOG_RESPONSES
      */
-    @Override
     public B logResponses(boolean logResponses) {
       this.settings.logResponses(logResponses);
       return (B) this;
+    }
+
+    /**
+     * Enables pretty-printing of JSON requests and responses.
+     *
+     * @return this builder instance for method chaining
+     */
+    public B prettyPrint() {
+      return prettyPrint(true);
     }
 
     /**
@@ -660,7 +689,6 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
      * @return this builder instance for method chaining
      * @see DoclingServeApiConfig#PRETTY_PRINT
      */
-    @Override
     public B prettyPrint(boolean prettyPrint) {
       this.settings.prettyPrint(prettyPrint);
       return (B) this;
@@ -674,7 +702,6 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
      * @throws IllegalArgumentException if {@code connectTimeout} is null, zero or negative
      * @see DoclingServeApiConfig#CONNECT_TIMEOUT
      */
-    @Override
     public B connectTimeout(Duration connectTimeout) {
       this.settings.connectTimeout(connectTimeout);
       return (B) this;
@@ -688,7 +715,6 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
      * @throws IllegalArgumentException if {@code readTimeout} is null, zero or negative
      * @see DoclingServeApiConfig#READ_TIMEOUT
      */
-    @Override
     public B readTimeout(Duration readTimeout) {
       this.settings.readTimeout(readTimeout);
       return (B) this;
@@ -702,7 +728,6 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
      * @throws IllegalArgumentException if {@code asyncPollInterval} is null, zero or negative
      * @see DoclingServeApiConfig#ASYNC_POLL_INTERVAL
      */
-    @Override
     public B asyncPollInterval(Duration asyncPollInterval) {
       this.settings.asyncPollInterval(asyncPollInterval);
       return (B) this;
@@ -716,7 +741,6 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
      * @throws IllegalArgumentException if {@code asyncTimeout} is null, zero or negative
      * @see DoclingServeApiConfig#ASYNC_TIMEOUT
      */
-    @Override
     public B asyncTimeout(Duration asyncTimeout) {
       this.settings.asyncTimeout(asyncTimeout);
       return (B) this;
@@ -737,6 +761,13 @@ public abstract class DoclingServeClient extends HttpOperations implements Docli
       this.settings.asyncExecutor(asyncExecutor);
       return (B) this;
     }
+
+    /**
+     * Builds the client with the configured settings.
+     *
+     * @return the configured client
+     */
+    public abstract C build();
   }
 
   private enum JacksonVersion {

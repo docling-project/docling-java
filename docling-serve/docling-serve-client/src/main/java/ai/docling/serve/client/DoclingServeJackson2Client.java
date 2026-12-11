@@ -24,8 +24,11 @@ public class DoclingServeJackson2Client extends DoclingServeClient {
     this.jsonMapper = ensureNotNull(builder.jsonMapperBuilder, "jsonMapperBuilder").build();
   }
 
-  @Override
-  @SuppressWarnings("removal")
+  /**
+   * Copies the shared configuration, JSON mapper settings, and HTTP redirect policy into a builder.
+   *
+   * @return a builder initialized from this client
+   */
   public Builder toBuilder() {
     return new Builder(this);
   }

@@ -47,5 +47,4 @@ open module ai.docling.serve.api {
   exports ai.docling.serve.api.spi;
 
   uses ai.docling.serve.api.spi.DoclingServeApiProvider;
-  uses ai.docling.serve.api.spi.DoclingServeApiBuilderFactory;
 }

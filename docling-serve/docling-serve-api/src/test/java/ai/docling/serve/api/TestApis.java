@@ -45,12 +45,6 @@ final class TestApis {
     }
 
     @Override
-    @SuppressWarnings("removal")
-    public <T extends DoclingServeApi, B extends DoclingApiBuilder<T, B>> DoclingApiBuilder<T, B> toBuilder() {
-      throw notStubbed("toBuilder");
-    }
-
-    @Override
     public HealthCheckResponse health() {
       throw notStubbed("health");
     }

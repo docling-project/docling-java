@@ -275,13 +275,13 @@ public final class DoclingServeApiBuilder {
 
     if (!warnings.isEmpty()) {
       LOG.warn(
-          "The following options were explicitly configured but are not supported by {} and will be ignored: [{}]", DoclingServeApiProviders.describe(provider), warnings.stream()
+          "The following options were explicitly configured but are not supported by {} and will be ignored: [{}]", provider.getClass().getName(), warnings.stream()
               .map(ConfigOption::name)
               .collect(Collectors.joining(", ")));
     }
 
     if (!failures.isEmpty()) {
-      throw new UnsupportedConfigurationException(DoclingServeApiProviders.describe(provider), failures);
+      throw new UnsupportedConfigurationException(provider.getClass().getName(), failures);
     }
   }
 

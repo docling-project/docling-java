@@ -77,10 +77,9 @@ Tests in `docling-serve-client` and `docling-testcontainers` start a real Doclin
 `DoclingServeApi.builder()` returns a `DoclingServeApiBuilder` that collects an immutable `DoclingServeApiConfig`. `build()` uses `java.util.ServiceLoader` to discover a `DoclingServeApiProvider` and calls `create(config)`.
 
 - Exactly one provider must be on the classpath. Zero or more than one throws `IllegalStateException`.
-- If no provider is found, deprecated `DoclingServeApiBuilderFactory` implementations are adapted as a fallback.
 - Providers declare options they cannot honor through `unsupportedOptions()`.
-- **Adding a client option:** add it to `DoclingServeApiConfig` (a constant in `ALL_OPTIONS`, an accessor and a builder setter). `DoclingServeApiConfigTests` guards this. Never add options to the deprecated `DoclingApiBuilder`.
-- Every `DoclingServeApi` implements the abstract `config()`, which must report the effective value of every option. `DoclingServeApi.toBuilder()` is deprecated in favor of `config().toBuilder()`.
+- **Adding a client option:** add it to `DoclingServeApiConfig` (a constant in `ALL_OPTIONS`, an accessor and a builder setter). `DoclingServeApiConfigTests` guards this.
+- Every `DoclingServeApi` implements the abstract `config()`, which must report the effective value of every option. Use `api.config().toBuilder()` to copy the shared settings through the provider.
 - `docling-serve-client` registers `DoclingServeClientProvider`.
 
 `DoclingServeApi` extends `DoclingServeHealthApi`, `DoclingServeConvertApi`, `DoclingServeChunkApi`, `DoclingServeClearApi` and `DoclingServeTaskApi`. In `docling-serve-client`, the abstract `DoclingServeClient` holds all HTTP logic and `DoclingServeJackson2Client` / `DoclingServeJackson3Client` supply the JSON mapping.

@@ -29,8 +29,12 @@ class DoclingDocumentExportTests {
   private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
   static Stream<String> goldenFiles() {
-    return Stream
-        .of("2206.01062", "2408.09869v3_enriched", "activities", "barchart", "checkboxes", "constructed_doc", "cross_page_lists", "dummy_doc", "inline_and_formatting", "multi_captions_footnotes", "polymers", "rich_table", "table_footnotes_496", "tracks");
+    var manifestCases = resource("golden_sources.tsv").lines()
+        .filter(line -> !line.isBlank() && !line.startsWith("#"))
+        .map(line -> line.split("\t", 2)[0]);
+
+    // The tracks document is built in generate_golden_files.py, so it is not in the manifest.
+    return Stream.concat(manifestCases, Stream.of("tracks"));
   }
 
   @ParameterizedTest

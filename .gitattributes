@@ -5,6 +5,3 @@
 # docling-core's export golden files are compared byte for byte with MarkdownSerializer output, which always uses LF:
 # keep them LF on Windows checkouts too (core.autocrlf=true would otherwise turn them into CRLF and fail the tests).
 docling-core/src/test/resources/export/** text eol=lf
-
-# The manifest of the golden files generator is split on tabs and newlines by Python and Gradle: keep it LF.
-docling-core/src/test/scripts/export/golden_sources.tsv text eol=lf

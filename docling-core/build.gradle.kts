@@ -65,7 +65,11 @@ repositories {
 
 // The golden file name and upstream file name of each document that generate_golden_files.py exports. Gradle extracts exactly these
 // documents, and the script reads the same file, so the two cannot drift apart.
-val goldenManifest = layout.projectDirectory.file("src/test/scripts/export/golden_sources.tsv")
+val goldenManifest = layout.file(sourceSets.test.map { test ->
+  test.resources.matching {
+    include("export/golden/golden_sources.tsv")
+  }.singleFile
+})
 val goldenDocuments = providers.fileContents(goldenManifest).asText.map { manifest ->
   manifest.lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t')[1] }
 }
@@ -97,7 +101,9 @@ tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateGoldenFiles
   // Relative to the working directory of the runner (temporaryDir), so identical checkouts share one build cache key.
   val workingDirectory = temporaryDir
   arguments.addAll(goldenSources.map { listOf("--sources", it.relativeTo(workingDirectory).invariantSeparatorsPath) })
-  arguments.addAll(listOf("--manifest", goldenManifest.asFile.relativeTo(workingDirectory).invariantSeparatorsPath))
+  arguments.addAll(goldenManifest.map { manifest ->
+    listOf("--manifest", manifest.asFile.relativeTo(workingDirectory).invariantSeparatorsPath)
+  })
   outputPath = "export/golden"
   outputDirectory = layout.buildDirectory.dir("generated/resources/goldenFiles")
   sourceSet = "test"

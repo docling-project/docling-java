@@ -488,6 +488,15 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#074_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      0.7.4
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#052" class="md-nav__link">
     <span class="md-ellipsis">
       0.5.2
@@ -530,9 +539,18 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#074_1" class="md-nav__link">
+  <a href="#074_2" class="md-nav__link">
     <span class="md-ellipsis">
       0.7.4
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#07x" class="md-nav__link">
+    <span class="md-ellipsis">
+      0.7.x
     </span>
   </a>
   
@@ -967,6 +985,15 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#074_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      0.7.4
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#052" class="md-nav__link">
     <span class="md-ellipsis">
       0.5.2
@@ -1009,9 +1036,18 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#074_1" class="md-nav__link">
+  <a href="#074_2" class="md-nav__link">
     <span class="md-ellipsis">
       0.7.4
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#07x" class="md-nav__link">
+    <span class="md-ellipsis">
+      0.7.x
     </span>
   </a>
   
@@ -1151,6 +1187,23 @@
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">#</a></h2>
 <h3 id="074">0.7.4<a class="headerlink" href="#074" title="Permanent link">#</a></h3>
 <ul>
+<li><strong>Typed labels on all document items in <code>docling-core</code></strong> — <strong>Breaking:</strong> <code>PictureItem</code>, <code>TableItem</code>, <code>KeyValueItem</code> and <code>FormItem</code> now type <code>label</code> as <code>DocItemLabel</code> instead of <code>String</code>, like Python docling-core does. <code>getLabel()</code> returns a <code>DocItemLabel</code>, and the builders take one: <code>PictureItem.builder().label(DocItemLabel.CHART)</code> replaces <code>.label("chart")</code>. A JSON label that is not a <code>DocItemLabel</code> is rejected, as it is for text items.</li>
+<li><strong><code>DocItem.getLabel()</code> is never <code>null</code></strong> — Every document item type now has a default label, such as <code>title</code> for <code>TitleItem</code>, <code>text</code> for <code>TextItem</code>, <code>picture</code> for <code>PictureItem</code> and <code>field_item</code> for <code>FieldItem</code>, so an item built without a label has its default label, and <code>.label(null)</code> on a builder throws <code>IllegalArgumentException</code>. A picture, track, table, key-value item, form, field region or field item that is read from JSON without a label gets its default label, as in Python, and writes it when it is serialized. Text items still need their label in the JSON, because it is their type id. This is more lenient than Python in two ways: an explicit <code>"label": null</code> is also read as the default label, where Python rejects it, and these items accept any <code>DocItemLabel</code>, where Python only allows <code>picture</code> or <code>chart</code> for a picture and <code>table</code> or <code>document_index</code> for a table. For example, <code>{"label": "table"}</code> is a valid <code>PictureItem</code> here, but not in Python.</li>
+<li><strong>Class inheritance for meta and group types in <code>docling-core</code></strong> — <strong>Breaking:</strong> <code>PictureMeta</code> now extends <code>FloatingMeta</code>, which extends <code>BaseMeta</code>, like in Python docling-core, and <code>GroupItem</code> has the subclasses <code>ListGroup</code> and <code>InlineGroup</code>. Groups labeled <code>list</code> and <code>inline</code> are read as these subclasses, and the JSON is unchanged. The <code>ListGroup</code> and <code>InlineGroup</code> builders, including <code>toBuilder()</code>, start with their own label and throw <code>IllegalArgumentException</code> for any other label, while <code>GroupItem.builder()</code> takes any label and builds a plain <code>GroupItem</code>. To keep the JSON as it is, two kinds of groups are read differently from Python docling-core 2.108.0: a group labeled <code>ordered_list</code> stays a plain <code>GroupItem</code> labeled <code>ordered_list</code>, and a group without a label stays a plain <code>GroupItem</code> without a label, where Python reads both as a <code>ListGroup</code> labeled <code>list</code>. These classes now use Lombok's <code>@SuperBuilder</code>, so their builders are generic types (<code>BaseMeta.Builder&lt;?, ?&gt;</code> instead of <code>BaseMeta.Builder</code>), and a raw or non-generic reference to a builder type needs to change. <code>GroupItem</code> is now <code>sealed</code> and permits only these two subclasses, instead of being <code>final</code>.</li>
+<li>
+<p><strong><code>DocItem.labelName()</code>, <code>NodeMeta</code> and <code>FloatingNodeMeta</code> are removed</strong> — <strong>Breaking:</strong> these were added in 0.7.4, and the typed labels and the meta classes above replace them:</p>
+<ul>
+<li><code>DocItem.labelName()</code> → <code>DocItem.getLabel()</code></li>
+<li><code>NodeMeta</code> → <code>BaseMeta</code>, which <code>NodeItem.getMeta()</code> now returns</li>
+<li><code>FloatingNodeMeta</code> → <code>FloatingMeta</code>, which <code>FloatingItem.getMeta()</code> now returns</li>
+</ul>
+</li>
+<li>
+<p><strong>Unicode width tables are generated at build time</strong> — The tables that <code>DoclingDocument.toMarkdown()</code> uses to align table columns like Python's <code>wcwidth</code> are no longer pasted into <code>WcWidth</code>. The build generates them, and the differential test corpus, from the <code>wcwidth</code> version locked by the pinned Docling Serve image, so a Docling Serve bump regenerates both and reruns the tests. This changes nothing for users of the library. Contributors building <code>docling-core</code> need network access on the first build (a pinned <code>uv</code> and a managed CPython are downloaded and cached), but no installed Python.</p>
+</li>
+</ul>
+<h3 id="074_1">0.7.4<a class="headerlink" href="#074_1" title="Permanent link">#</a></h3>
+<ul>
 <li><strong>Media tracks</strong> — <code>DoclingDocument.getTracks()</code> exposes media transcripts. Markdown export includes track captions, a placeholder for the cover image when present, and child cues. Plain text includes the captions and cues.</li>
 <li><strong>Export a <code>DoclingDocument</code> to Markdown and plain text</strong> — <code>DoclingDocument.toMarkdown()</code> and <code>DoclingDocument.toText()</code> export a document the way <code>export_to_markdown()</code> and <code>export_to_text()</code> of Python docling-core 2.108.0 do with their default options. The result is computed on the first call and cached. See <a href="../core/#exporting-to-markdown-and-plain-text">Exporting to Markdown and plain text</a>.</li>
 <li><strong>Common node interfaces in <code>docling-core</code></strong> — The nodes of a <code>DoclingDocument</code> now share interfaces that mirror the class hierarchy of Python docling-core. <code>NodeItem</code>, <code>DocItem</code> and <code>FloatingItem</code> mirror the Python classes of the same names, and <code>NodeMeta</code> and <code>FloatingNodeMeta</code> mirror Python's <code>BaseMeta</code> and <code>FloatingMeta</code>. <code>NodeItem</code> is implemented by <code>GroupItem</code> and every document item. <code>DocItem</code> adds <code>prov</code>, <code>source</code>, <code>comments</code> and the label through <code>labelName()</code>. <code>FloatingItem</code> adds <code>captions</code>, <code>references</code>, <code>footnotes</code> and <code>image</code>, and is implemented by <code>TrackItem</code>, <code>PictureItem</code>, <code>TableItem</code>, <code>KeyValueItem</code>, <code>FormItem</code> and <code>CodeItem</code>. The meta classes implement <code>NodeMeta</code> or <code>FloatingNodeMeta</code>. The getters already existed, so the JSON is unchanged. <code>GroupItem</code>, <code>PictureItem</code>, <code>TableItem</code>, <code>KeyValueItem</code>, <code>FormItem</code>, <code>FieldRegionItem</code> and <code>FieldItem</code> are now <code>final</code>, like the text items already were. This is technically source-incompatible for anyone who subclassed them, which the builders and the JSON deserialization never supported. See <a href="../core/#walking-a-document">Walking a document</a>.</li>
@@ -1174,7 +1227,12 @@
 <li>New <code>docling-core</code> module with <code>DoclingDocument</code> API mirroring the <a href="https://github.com/docling-project/docling-core">docling-core</a> Python library's document representation model.</li>
 </ul>
 <h2 id="docling-serve">Docling Serve<a class="headerlink" href="#docling-serve" title="Permanent link">#</a></h2>
-<h3 id="074_1">0.7.4<a class="headerlink" href="#074_1" title="Permanent link">#</a></h3>
+<h3 id="074_2">0.7.4<a class="headerlink" href="#074_2" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Breaking change for Docling Serve providers and callers.</strong> Version 0.8.0 removes <code>DoclingServeApiBuilderFactory</code>, <code>DoclingServeApi.DoclingApiBuilder</code>, <code>DoclingServeApi.toBuilder()</code>, and <code>DoclingServeClientBuilderFactory</code>. Register a <code>DoclingServeApiProvider</code> to supply an implementation. Use <code>api.config().toBuilder()</code> to copy shared settings or a concrete Jackson client's <code>toBuilder()</code> to retain its mapper settings and redirect policy. Replace <code>DoclingServeClientBuilderFactory.newBuilder()</code> with <code>DoclingServeClient.builder()</code>. See the <a href="../docling-serve/serve-api-provider-migration/">provider migration guide</a>.</li>
+<li><strong>The default Docling Serve image is generated from one pinned tag</strong> — The tag is now <code>doclingServeTag</code> in the root <code>gradle.properties</code>, and <code>DoclingServeContainerConfig.DOCLING_IMAGE_VERSION</code> and <code>DOCLING_IMAGE</code> are generated from it at build time. They stay compile-time constants, so annotations can still use them. The weekly version tests update the tag, the Python versions (<code>doclingServePythonVersion</code> from the tag's <code>.python-version</code>, and <code>pythonVersion</code>, the newest patch of it that the pinned <code>uv</code> can download on every supported platform) and the locked versions of a configurable list of Python packages from that tag's <code>uv.lock</code>, in one pull request. <code>verifyDoclingServeVersions</code> reports a stale or missing value, and also runs on pull requests that change the <code>uv</code> version. This is a change to how the project is built, not to the API.</li>
+</ul>
+<h3 id="07x">0.7.x<a class="headerlink" href="#07x" title="Permanent link">#</a></h3>
 <ul>
 <li>Batch conversion requests now reject a missing target when <code>build()</code> is called. Set the target before building a <code>BatchConvertDocumentRequest</code>.</li>
 <li>

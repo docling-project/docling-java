@@ -751,6 +751,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#docling-serve-version-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      Docling Serve version metadata
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-the-tool-verifies" class="md-nav__link">
     <span class="md-ellipsis">
       What the tool verifies
@@ -897,6 +906,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#docling-serve-version-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      Docling Serve version metadata
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-the-tool-verifies" class="md-nav__link">
     <span class="md-ellipsis">
       What the tool verifies
@@ -1004,7 +1022,12 @@ java<span class="w"> </span>-jar<span class="w"> </span>docling-testing/docling-
 <li><code>-r, --registry</code> (string, default <code>ghcr.io</code>): Which registry to query for tags and pull from.</li>
 <li><code>-o, --output</code> (path, default <code>results</code>): Output directory. A timestamped subfolder is created per run.</li>
 <li><code>-t, --tags</code> (multiple): Explicit list of tags to test. If omitted, the tool fetches all available version tags from the registry.</li>
-<li><code>-g, --create-github-issue</code> (boolean, default <code>true</code>): When enabled, and if configured with credentials, creates/updates a GitHub issue on failures.</li>
+<li><code>-g, --create-github-issue</code> (boolean, default <code>false</code>): When enabled, and if configured with credentials, creates a GitHub issue on test failures and opens/comments on a deduplicated metadata issue on candidate-tag lockfile lookup failures.</li>
+<li><code>--update-default-image</code> (boolean, negatable, default <code>false</code>): Reconciles <code>doclingServeTag</code>, the Python versions and the tracked Python package versions in the root <code>gradle.properties</code> from the in-memory test results (only runs for the official <code>ghcr.io/docling-project/docling-serve</code> image).</li>
+<li><code>--properties-file</code> (path): Path to the root <code>gradle.properties</code> file. Required when <code>--update-default-image</code> is enabled; a missing one is a usage error before any image is tested.</li>
+<li><code>--uv-version</code> (version): The uv release (such as <code>0.13.13</code>) that the build downloads Python with, normally the <code>uv</code> version of <code>gradle/libs.versions.toml</code>. Required when <code>--update-default-image</code> is enabled; a missing one is a usage error before any image is tested. The Python patch release written to <code>gradle.properties</code> is the newest one that this uv can download on every supported platform.</li>
+<li><code>--dry-run</code> (boolean, negatable, default <code>false</code>): Computes and logs the candidate metadata update without modifying <code>--properties-file</code>, signaling PR eligibility, or opening a metadata GitHub issue.</li>
+<li><code>--metadata-output</code> (path): Appends machine-readable <code>key=value</code> lines summarizing the metadata update for CI/workflow steps (for example, <code>--metadata-output "$GITHUB_OUTPUT"</code> in GitHub Actions). Writes <code>metadata-status</code> (<code>ok</code>, <code>skipped</code>, <code>lookup-failed</code>, <code>lookup-transient</code>), <code>current-tag</code>, <code>selected-tag</code>, <code>update-type</code> (<code>bump</code>, <code>refresh</code>, <code>none</code>), <code>updated</code> (<code>true</code>/<code>false</code>), <code>dry-run</code> (<code>true</code>/<code>false</code>), and <code>newer-failed-tags</code> (comma-separated). Downstream workflow steps read these keys directly without parsing logs or <code>results.md</code>.</li>
 </ul>
 <p>Examples:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Test the latest published versions from GHCR, one at a time</span>
@@ -1022,6 +1045,15 @@ java<span class="w"> </span>-jar<span class="w"> </span>docling-testing/docling-
 <span class="w">  </span>-o<span class="w"> </span>./my-results<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--no-create-github-issue
 </code></pre></div>
+<h2 id="docling-serve-version-metadata">Docling Serve version metadata<a class="headerlink" href="#docling-serve-version-metadata" title="Permanent link">#</a></h2>
+<p>The root <code>gradle.properties</code> pins one Docling Serve image tag (<code>doclingServeTag</code>) and records the Python versions of that tag (<code>doclingServePythonVersion</code>, and the exact patch <code>pythonVersion</code> that the build-time Python generators use) and the versions of a configurable list of Python packages (<code>doclingServeTrackedPackages</code>) as locked by that tag's upstream <code>uv.lock</code>. The default image of <code>docling-testcontainers</code> and those package versions both derive from the tag. Run Gradle on JDK 21 or later to use the maintainer tasks:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Refresh the Python and tracked package versions for the current doclingServeTag</span>
+./gradlew<span class="w"> </span>--no-daemon<span class="w"> </span>:docling-version-tests:refreshDoclingServeVersions
+
+<span class="c1"># Report drift without writing</span>
+./gradlew<span class="w"> </span>--no-daemon<span class="w"> </span>:docling-version-tests:verifyDoclingServeVersions
+</code></pre></div>
+<p>Edit only <code>doclingServeTag</code> and <code>doclingServeTrackedPackages</code> by hand. The Python and package versions between the <code># BEGIN generated</code> and <code># END generated</code> markers are rewritten by the refresh task, which also removes packages you stop tracking. Other modules read a value, for example <code>providers.gradleProperty("wcwidthVersion")</code>. See the <a href="https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#docling-serve-version-metadata">module README</a> for the details.</p>
 <h2 id="what-the-tool-verifies">What the tool verifies<a class="headerlink" href="#what-the-tool-verifies" title="Permanent link">#</a></h2>
 <p>For each tag under test, the tool:</p>
 <ol>

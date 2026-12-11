@@ -704,15 +704,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#migrating-from-doclingserveapibuilderfactory" class="md-nav__link">
-    <span class="md-ellipsis">
-      Migrating from DoclingServeApiBuilderFactory
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -1587,15 +1578,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#migrating-from-doclingserveapibuilderfactory" class="md-nav__link">
-    <span class="md-ellipsis">
-      Migrating from DoclingServeApiBuilderFactory
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -2388,8 +2370,6 @@ provided by the <code>docling-serve-client</code> module.</p>
 <span class="p">}</span>
 </code></pre></div>
 <p>Options absent from this map are assumed to be honored. Providers must not silently ignore the base URL, the API key or the timeouts.</p>
-<h4 id="migrating-from-doclingserveapibuilderfactory">Migrating from <code>DoclingServeApiBuilderFactory</code><a class="headerlink" href="#migrating-from-doclingserveapibuilderfactory" title="Permanent link">#</a></h4>
-<p>The previous SPI, <code>ai.docling.serve.api.spi.DoclingServeApiBuilderFactory</code>, is deprecated for removal. It is still used when no <code>DoclingServeApiProvider</code> is available, but options added after its deprecation (such as <code>asyncExecutor</code>) make <code>build()</code> fail through it. See <a href="../serve-api-provider-migration/">Migrating to <code>DoclingServeApiProvider</code></a> for a step-by-step guide.</p>
 <h3 id="requests-convertdocumentrequest">Requests: <code>ConvertDocumentRequest</code><a class="headerlink" href="#requests-convertdocumentrequest" title="Permanent link">#</a></h3>
 <p>Create a request via the builder:</p>
 <div class="highlight"><pre><span></span><code><span class="n">ConvertDocumentRequest</span><span class="w"> </span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ConvertDocumentRequest</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>

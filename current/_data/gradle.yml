@@ -1,7 +1,8 @@
-project_version: 0.7.3
+project_version: 0.7.4
 project_groupId: ai.docling
 project_artifactId: docling-java
 serve_api_artifactId: docling-serve-api
 serve_client_artifactId: docling-serve-client
 testcontainers_artifactId: docling-testcontainers
 core_artifactId: docling-core
+docling_core_version: 2.108.0

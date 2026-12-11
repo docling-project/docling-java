@@ -942,7 +942,7 @@ reflection hints for these models are unnecessary.</p>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>DocItem</code> adds <code>getProv()</code>, <code>getSource()</code>, <code>getComments()</code> and <code>labelName()</code>, and <code>FloatingItem</code> adds <code>getCaptions()</code>, <code>getReferences()</code>, <code>getFootnotes()</code> and <code>getImage()</code>. Media transcripts are available through <code>getTracks()</code>. Each <code>TrackItem</code> holds its cue references as children and can include captions, a cover image, and audio or video references. The interfaces are sealed, so the set of node types is known.</p>
+<p><code>DocItem</code> adds <code>getProv()</code>, <code>getSource()</code>, <code>getComments()</code> and <code>getLabel()</code>, and <code>FloatingItem</code> adds <code>getCaptions()</code>, <code>getReferences()</code>, <code>getFootnotes()</code> and <code>getImage()</code>. Media transcripts are available through <code>getTracks()</code>. Each <code>TrackItem</code> holds its cue references as children and can include captions, a cover image, and audio or video references. The interfaces are sealed, so the set of node types is known.</p>
 <h2 id="exporting-to-markdown-and-plain-text">Exporting to Markdown and plain text<a class="headerlink" href="#exporting-to-markdown-and-plain-text" title="Permanent link">#</a></h2>
 <p><code>DoclingDocument</code> can export itself to Markdown and to plain text, like the <code>export_to_markdown()</code> and <code>export_to_text()</code> methods of Python docling-core:</p>
 <div class="highlight"><pre><span></span><code><span class="n">DoclingDocument</span><span class="w"> </span><span class="n">doc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">...;</span><span class="w"> </span><span class="c1">// for example, the result of a conversion with Docling Serve</span>
@@ -959,6 +959,7 @@ reflection hints for these models are unnecessary.</p>
 <li>Python's load-time repairs: inline-group spacing for documents older than schema 1.11.0, misplaced list items, table children from rich cells (documents exported by docling-core/docling-serve already include these)</li>
 <li>Complex emoji sequences may not be measured exactly like wcwidth</li>
 </ul>
+<p>The display-width tables behind the Markdown table layout are not hand-written. The build generates them, and the differential test corpus, from the <code>wcwidth</code> version that Docling Serve locks (<code>wcwidthVersion</code> in <code>gradle.properties</code>), so they follow Docling Serve automatically. Building <code>docling-core</code> needs network access on the first build, to download <code>uv</code> and a Python, but no installed Python.</p>
 
 
 

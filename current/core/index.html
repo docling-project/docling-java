@@ -8,7 +8,7 @@
       
       
       
-        <link rel="canonical" href="https://docling-project.github.io/docling-java/0.7.3/core/">
+        <link rel="canonical" href="https://docling-project.github.io/docling-java/0.7.4/core/">
       
       
         <link rel="prev" href="../whats-new/">
@@ -898,7 +898,7 @@
 
 
 <h1 id="docling-core">Docling Core<a class="headerlink" href="#docling-core" title="Permanent link">#</a></h1>
-<p><a href="https://docling-project.github.io/docling-java/0.7.3/core"><img alt="docling-core version" src="https://img.shields.io/badge/docling--core_v0.7.3-orange" /></a></p>
+<p><a href="https://docling-project.github.io/docling-java/0.7.4/core"><img alt="docling-core version" src="https://img.shields.io/badge/docling--core_v0.7.4-orange" /></a></p>
 <p>The <code>docling-core</code> module provides the core data types used by Docling for document representation. It defines the <code>DoclingDocument</code> model, which captures the structure and content of documents across various formats, along with utilities for working with these types.</p>
 <p>The base Java version is 17. This module has no external dependencies, making it lightweight and easy to integrate into your projects. It represents the foundational building block for the other Docling Java modules.</p>
 <h2 id="when-to-use-this-module">When to use this module<a class="headerlink" href="#when-to-use-this-module" title="Permanent link">#</a></h2>
@@ -909,7 +909,7 @@
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="n">dependencies</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">implementation</span><span class="p">(</span><span class="s">&quot;ai.docling:docling-core:0.7.3&quot;</span><span class="p">)</span>
+<span class="w">  </span><span class="n">implementation</span><span class="p">(</span><span class="s">&quot;ai.docling:docling-core:0.7.4&quot;</span><span class="p">)</span>
 <span class="p">}</span>
 </code></pre></div>
 </div>
@@ -917,7 +917,7 @@
 <div class="highlight"><pre><span></span><code><span class="nt">&lt;dependency&gt;</span>
 <span class="w">  </span><span class="nt">&lt;groupId&gt;</span>ai.docling<span class="nt">&lt;/groupId&gt;</span>
 <span class="w">  </span><span class="nt">&lt;artifactId&gt;</span>docling-core<span class="nt">&lt;/artifactId&gt;</span>
-<span class="w">  </span><span class="nt">&lt;version&gt;</span>0.7.3<span class="nt">&lt;/version&gt;</span>
+<span class="w">  </span><span class="nt">&lt;version&gt;</span>0.7.4<span class="nt">&lt;/version&gt;</span>
 <span class="nt">&lt;/dependency&gt;</span>
 </code></pre></div>
 </div>
@@ -942,7 +942,7 @@ reflection hints for these models are unnecessary.</p>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>DocItem</code> adds <code>getProv()</code>, <code>getSource()</code>, <code>getComments()</code> and <code>labelName()</code>, and <code>FloatingItem</code> adds <code>getCaptions()</code>, <code>getReferences()</code>, <code>getFootnotes()</code> and <code>getImage()</code>. Media transcripts are available through <code>getTracks()</code>. Each <code>TrackItem</code> holds its cue references as children and can include captions, a cover image, and audio or video references. The interfaces are sealed, so the set of node types is known.</p>
+<p><code>DocItem</code> adds <code>getProv()</code>, <code>getSource()</code>, <code>getComments()</code> and <code>getLabel()</code>, and <code>FloatingItem</code> adds <code>getCaptions()</code>, <code>getReferences()</code>, <code>getFootnotes()</code> and <code>getImage()</code>. Media transcripts are available through <code>getTracks()</code>. Each <code>TrackItem</code> holds its cue references as children and can include captions, a cover image, and audio or video references. The interfaces are sealed, so the set of node types is known.</p>
 <h2 id="exporting-to-markdown-and-plain-text">Exporting to Markdown and plain text<a class="headerlink" href="#exporting-to-markdown-and-plain-text" title="Permanent link">#</a></h2>
 <p><code>DoclingDocument</code> can export itself to Markdown and to plain text, like the <code>export_to_markdown()</code> and <code>export_to_text()</code> methods of Python docling-core:</p>
 <div class="highlight"><pre><span></span><code><span class="n">DoclingDocument</span><span class="w"> </span><span class="n">doc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">...;</span><span class="w"> </span><span class="c1">// for example, the result of a conversion with Docling Serve</span>
@@ -959,6 +959,7 @@ reflection hints for these models are unnecessary.</p>
 <li>Python's load-time repairs: inline-group spacing for documents older than schema 1.11.0, misplaced list items, table children from rich cells (documents exported by docling-core/docling-serve already include these)</li>
 <li>Complex emoji sequences may not be measured exactly like wcwidth</li>
 </ul>
+<p>The display-width tables behind the Markdown table layout are not hand-written. The build generates them, and the differential test corpus, from the <code>wcwidth</code> version that Docling Serve locks (<code>wcwidthVersion</code> in <code>gradle.properties</code>), so they follow Docling Serve automatically. Building <code>docling-core</code> needs network access on the first build, to download <code>uv</code> and a Python, but no installed Python.</p>
 
 
 

@@ -8,7 +8,7 @@
       
       
       
-        <link rel="canonical" href="https://docling-project.github.io/docling-java/0.7.3/docling-serve/serve-api-provider-migration/">
+        <link rel="canonical" href="https://docling-project.github.io/docling-java/0.7.4/docling-serve/serve-api-provider-migration/">
       
       
         <link rel="prev" href="../serve-client/">
@@ -686,15 +686,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#compatibility" class="md-nav__link">
-    <span class="md-ellipsis">
-      Compatibility
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#replace-the-factory-with-a-provider" class="md-nav__link">
     <span class="md-ellipsis">
       Replace the factory with a provider
@@ -741,18 +732,9 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#keep-tobuilder-for-now" class="md-nav__link">
+  <a href="#remove-the-old-builder-interface-and-api-override" class="md-nav__link">
     <span class="md-ellipsis">
-      Keep toBuilder() for now
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#detach-your-builder-from-doclingapibuilder" class="md-nav__link">
-    <span class="md-ellipsis">
-      Detach your builder from DoclingApiBuilder
+      Remove the old builder interface and API override
     </span>
   </a>
   
@@ -760,15 +742,6 @@
         
       </ul>
     </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#require-this-version-of-docling-java" class="md-nav__link">
-    <span class="md-ellipsis">
-      Require this version of Docling Java
-    </span>
-  </a>
   
 </li>
       
@@ -929,15 +902,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#compatibility" class="md-nav__link">
-    <span class="md-ellipsis">
-      Compatibility
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#replace-the-factory-with-a-provider" class="md-nav__link">
     <span class="md-ellipsis">
       Replace the factory with a provider
@@ -984,18 +948,9 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#keep-tobuilder-for-now" class="md-nav__link">
+  <a href="#remove-the-old-builder-interface-and-api-override" class="md-nav__link">
     <span class="md-ellipsis">
-      Keep toBuilder() for now
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#detach-your-builder-from-doclingapibuilder" class="md-nav__link">
-    <span class="md-ellipsis">
-      Detach your builder from DoclingApiBuilder
+      Remove the old builder interface and API override
     </span>
   </a>
   
@@ -1003,15 +958,6 @@
         
       </ul>
     </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#require-this-version-of-docling-java" class="md-nav__link">
-    <span class="md-ellipsis">
-      Require this version of Docling Java
-    </span>
-  </a>
   
 </li>
       
@@ -1086,23 +1032,16 @@
 
 
 <h1 id="migrating-to-doclingserveapiprovider">Migrating to <code>DoclingServeApiProvider</code><a class="headerlink" href="#migrating-to-doclingserveapiprovider" title="Permanent link">#</a></h1>
-<p>Docling Java 0.7.3 replaces the <code>DoclingServeApiBuilderFactory</code> service provider interface (SPI) with <code>DoclingServeApiProvider</code>. This page explains how to move an implementation to the new SPI, and how to update code that builds a <code>DoclingServeApi</code>.</p>
+<p>Docling Java 0.7.0 introduced the <code>DoclingServeApiProvider</code> service provider interface (SPI). Version 0.8.0 removes the deprecated <code>DoclingServeApiBuilderFactory</code> SPI. This page explains how to move an implementation to the new SPI, and how to update code that builds a <code>DoclingServeApi</code>.</p>
 <p>This page is for you if you:</p>
 <ul>
 <li>implement <code>DoclingServeApiBuilderFactory</code>, <code>DoclingServeApi</code> or <code>DoclingServeApi.DoclingApiBuilder</code>, or</li>
 <li>call <code>DoclingServeApi.builder()</code> and declare the builder with its type, use client-specific methods such as <code>httpClientBuilder(...)</code>, or copy an API with <code>toBuilder()</code>.</li>
 </ul>
-<p>If you only chain calls such as <code>DoclingServeApi.builder().baseUrl(...).build()</code>, nothing changes for you.</p>
+<p>Calls such as <code>DoclingServeApi.builder().baseUrl(...).build()</code> continue to work. Recompile applications that used methods inherited from <code>DoclingApiBuilder</code> on a reference client builder, even if their fluent calls need no source changes.</p>
 <h2 id="why-the-spi-changed">Why the SPI changed<a class="headerlink" href="#why-the-spi-changed" title="Permanent link">#</a></h2>
 <p><code>DoclingServeApiBuilderFactory</code> returned a <code>DoclingApiBuilder</code>, an interface that every implementation had to implement. Each new configuration option meant a new method on that interface, which either broke every implementation or needed a <code>default</code> method throwing <code>UnsupportedOperationException</code>.</p>
 <p>A <code>DoclingServeApiProvider</code> instead receives an immutable <code>DoclingServeApiConfig</code>, a final class owned by <code>docling-serve-api</code>. New options are added to that class, so they never break an existing provider.</p>
-<h2 id="compatibility">Compatibility<a class="headerlink" href="#compatibility" title="Permanent link">#</a></h2>
-<p><code>DoclingServeApiBuilderFactory</code>, <code>DoclingServeApi.DoclingApiBuilder</code> and <code>DoclingServeApi.toBuilder()</code> are deprecated for removal in a future release, as is <code>DoclingServeClientBuilderFactory</code> in <code>docling-serve-client</code>. Until then:</p>
-<ul>
-<li>A <code>DoclingServeApiBuilderFactory</code> is still used when no <code>DoclingServeApiProvider</code> is available. Options added after its deprecation, such as <code>asyncExecutor</code>, make <code>build()</code> throw an <code>UnsupportedConfigurationException</code> through it, because the old builder has no way to receive them.</li>
-<li>When both are available, the <code>DoclingServeApiProvider</code> is used, and a warning naming the ignored factory is logged every time an API is built.</li>
-</ul>
-<p><code>DoclingServeApi</code> also has a new abstract <code>config()</code> method, which every implementation must add: see <a href="#update-your-doclingserveapi-implementation">Update your <code>DoclingServeApi</code> implementation</a>.</p>
 <h2 id="replace-the-factory-with-a-provider">Replace the factory with a provider<a class="headerlink" href="#replace-the-factory-with-a-provider" title="Permanent link">#</a></h2>
 <p>A factory returned a builder, and <code>docling-serve-api</code> applied the caller's settings to it. A provider receives the settings and builds the API itself.</p>
 <p>Before:</p>
@@ -1160,7 +1099,7 @@ com.example.MyProvider
 <span class="c1">// After</span>
 <span class="n">provides</span><span class="w"> </span><span class="n">ai</span><span class="p">.</span><span class="na">docling</span><span class="p">.</span><span class="na">serve</span><span class="p">.</span><span class="na">api</span><span class="p">.</span><span class="na">spi</span><span class="p">.</span><span class="na">DoclingServeApiProvider</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">com</span><span class="p">.</span><span class="na">example</span><span class="p">.</span><span class="na">MyProvider</span><span class="p">;</span>
 </code></pre></div>
-<p>Remove the old registration: if both are present, the factory is ignored and a warning is logged every time an API is built.</p>
+<p>Remove the old factory registration from your distribution.</p>
 <h2 id="declare-the-options-you-cant-honor">Declare the options you can't honor<a class="headerlink" href="#declare-the-options-you-cant-honor" title="Permanent link">#</a></h2>
 <p>Some options may not make sense for your implementation. Declare them in <code>unsupportedOptions()</code>, together with what should happen when a caller explicitly sets them:</p>
 <table>
@@ -1244,14 +1183,9 @@ com.example.MyProvider
 <span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="na">config</span><span class="p">();</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Implementations compiled against an earlier version don't have this method, and calling <code>config()</code> on them throws an <code>AbstractMethodError</code>. Recompile them against this version.</p>
-<h3 id="keep-tobuilder-for-now">Keep <code>toBuilder()</code> for now<a class="headerlink" href="#keep-tobuilder-for-now" title="Permanent link">#</a></h3>
-<p><code>DoclingServeApi.toBuilder()</code> is deprecated for removal, and replaced by <code>config().toBuilder()</code>. It is still abstract, so keep your existing implementation until it is removed, and add <code>@SuppressWarnings("removal")</code> to it to silence the deprecation warning.</p>
-<h3 id="detach-your-builder-from-doclingapibuilder">Detach your builder from <code>DoclingApiBuilder</code><a class="headerlink" href="#detach-your-builder-from-doclingapibuilder" title="Permanent link">#</a></h3>
-<p>If your builder implements <code>DoclingServeApi.DoclingApiBuilder</code>, it keeps compiling, but the interface is deprecated for removal and won't gain new options. <code>asyncExecutor</code>, for example, isn't part of it.</p>
-<p>Before the interface is removed, drop the <code>implements DoclingApiBuilder&lt;...&gt;</code> clause and the <code>@Override</code> annotations of its methods. The methods themselves can stay. Add new options such as <code>asyncExecutor(Executor)</code> to your builder directly if your implementation supports them.</p>
-<h2 id="require-this-version-of-docling-java">Require this version of Docling Java<a class="headerlink" href="#require-this-version-of-docling-java" title="Permanent link">#</a></h2>
-<p>Shipping both a <code>DoclingServeApiBuilderFactory</code> and a <code>DoclingServeApiProvider</code> to support several versions of Docling Java isn't recommended: with this version, the factory is ignored and a warning is logged every time an API is built. Require Docling Java 0.7.3 or later, and ship only the provider.</p>
+<h3 id="remove-the-old-builder-interface-and-api-override">Remove the old builder interface and API override<a class="headerlink" href="#remove-the-old-builder-interface-and-api-override" title="Permanent link">#</a></h3>
+<p>When upgrading from 0.7.x to 0.8.0, delete any <code>DoclingServeApi.toBuilder()</code> override whose signature uses <code>DoclingApiBuilder</code>. Make this change together with the dependency upgrade because 0.7.x requires the override. If your concrete client offers its own copy builder, keep that method with its concrete return type and remove the obsolete <code>@Override</code>.</p>
+<p>Remove <code>implements DoclingServeApi.DoclingApiBuilder&lt;...&gt;</code> from your builder and remove the corresponding <code>@Override</code> annotations. If callers rely on the inherited convenience methods, declare <code>baseUrl(String)</code>, <code>logRequests()</code>, <code>logResponses()</code>, and <code>prettyPrint()</code> on your builder. Recompile your implementation against 0.8.0.</p>
 <h2 id="update-code-that-builds-a-doclingserveapi">Update code that builds a <code>DoclingServeApi</code><a class="headerlink" href="#update-code-that-builds-a-doclingserveapi" title="Permanent link">#</a></h2>
 <h3 id="the-builder-type">The builder type<a class="headerlink" href="#the-builder-type" title="Permanent link">#</a></h3>
 <p><code>DoclingServeApi.builder()</code> used to return the builder of the implementation, through a generic <code>&lt;T, B&gt; B</code> return type. It now returns a <code>DoclingServeApiBuilder</code>, whatever the implementation.</p>
@@ -1275,7 +1209,7 @@ com.example.MyProvider
 <span class="w">    </span><span class="p">.</span><span class="na">httpClientBuilder</span><span class="p">(</span><span class="n">HttpClient</span><span class="p">.</span><span class="na">newBuilder</span><span class="p">().</span><span class="na">proxy</span><span class="p">(</span><span class="n">proxySelector</span><span class="p">))</span>
 <span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div>
-<p><code>DoclingServeClientBuilderFactory.newBuilder()</code> is deprecated for removal. Replace it with <code>DoclingServeClient.builder()</code>, which returns the same builder. If you assign the result to the builder type of a concrete client, use the <code>builder()</code> of that client instead, e.g. <code>DoclingServeJackson3Client.builder()</code>.</p>
+<p>Replace calls to the removed <code>DoclingServeClientBuilderFactory.newBuilder()</code> with <code>DoclingServeClient.builder()</code>, which returns the same builder. If you assign the result to the builder type of a concrete client, use the <code>builder()</code> of that client instead, e.g. <code>DoclingServeJackson3Client.builder()</code>.</p>
 <h3 id="copying-an-api">Copying an API<a class="headerlink" href="#copying-an-api" title="Permanent link">#</a></h3>
 <p>Before:</p>
 <div class="highlight"><pre><span></span><code><span class="n">DoclingServeApi</span><span class="w"> </span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">api</span><span class="p">.</span><span class="na">toBuilder</span><span class="p">()</span>
@@ -1288,7 +1222,7 @@ com.example.MyProvider
 <span class="w">    </span><span class="p">.</span><span class="na">logRequests</span><span class="p">()</span>
 <span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div>
-<p>The copy is built through the provider, from the options of <code>DoclingServeApiConfig</code> only. To also keep the client-specific settings of the reference client, call <code>toBuilder()</code> on the concrete client type, which isn't deprecated:</p>
+<p>The copy is built through the provider, from the options of <code>DoclingServeApiConfig</code> only. To also keep the client-specific settings of the reference client, call <code>toBuilder()</code> on the concrete client type:</p>
 <div class="highlight"><pre><span></span><code><span class="n">DoclingServeJackson3Client</span><span class="w"> </span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="na">toBuilder</span><span class="p">()</span>
 <span class="w">    </span><span class="p">.</span><span class="na">logRequests</span><span class="p">()</span>
 <span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
@@ -1315,7 +1249,6 @@ com.example.MyProvider
 <span class="w">  </span><span class="n">assertThat</span><span class="p">(</span><span class="n">api</span><span class="p">.</span><span class="na">config</span><span class="p">().</span><span class="na">toBuilder</span><span class="p">().</span><span class="na">build</span><span class="p">().</span><span class="na">config</span><span class="p">()).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="n">api</span><span class="p">.</span><span class="na">config</span><span class="p">());</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Also check your logs for a warning starting with <code>Ignoring deprecated ai.docling.serve.api.spi.DoclingServeApiBuilderFactory implementation(s)</code>: it means an old registration is still on the classpath.</p>
 
 
 

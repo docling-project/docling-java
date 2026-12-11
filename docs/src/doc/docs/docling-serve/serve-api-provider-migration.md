@@ -1,28 +1,19 @@
 # Migrating to `DoclingServeApiProvider`
 
-Docling Java {{ gradle.project_version }} replaces the `DoclingServeApiBuilderFactory` service provider interface (SPI) with `DoclingServeApiProvider`. This page explains how to move an implementation to the new SPI, and how to update code that builds a `DoclingServeApi`.
+Docling Java 0.7.0 introduced the `DoclingServeApiProvider` service provider interface (SPI). Version 0.8.0 removes the deprecated `DoclingServeApiBuilderFactory` SPI. This page explains how to move an implementation to the new SPI, and how to update code that builds a `DoclingServeApi`.
 
 This page is for you if you:
 
 - implement `DoclingServeApiBuilderFactory`, `DoclingServeApi` or `DoclingServeApi.DoclingApiBuilder`, or
 - call `DoclingServeApi.builder()` and declare the builder with its type, use client-specific methods such as `httpClientBuilder(...)`, or copy an API with `toBuilder()`.
 
-If you only chain calls such as `DoclingServeApi.builder().baseUrl(...).build()`, nothing changes for you.
+Calls such as `DoclingServeApi.builder().baseUrl(...).build()` continue to work. Recompile applications that used methods inherited from `DoclingApiBuilder` on a reference client builder, even if their fluent calls need no source changes.
 
 ## Why the SPI changed
 
 `DoclingServeApiBuilderFactory` returned a `DoclingApiBuilder`, an interface that every implementation had to implement. Each new configuration option meant a new method on that interface, which either broke every implementation or needed a `default` method throwing `UnsupportedOperationException`.
 
 A `DoclingServeApiProvider` instead receives an immutable `DoclingServeApiConfig`, a final class owned by `docling-serve-api`. New options are added to that class, so they never break an existing provider.
-
-## Compatibility
-
-`DoclingServeApiBuilderFactory`, `DoclingServeApi.DoclingApiBuilder` and `DoclingServeApi.toBuilder()` are deprecated for removal in a future release, as is `DoclingServeClientBuilderFactory` in `docling-serve-client`. Until then:
-
-- A `DoclingServeApiBuilderFactory` is still used when no `DoclingServeApiProvider` is available. Options added after its deprecation, such as `asyncExecutor`, make `build()` throw an `UnsupportedConfigurationException` through it, because the old builder has no way to receive them.
-- When both are available, the `DoclingServeApiProvider` is used, and a warning naming the ignored factory is logged every time an API is built.
-
-`DoclingServeApi` also has a new abstract `config()` method, which every implementation must add: see [Update your `DoclingServeApi` implementation](#update-your-doclingserveapi-implementation).
 
 ## Replace the factory with a provider
 
@@ -98,7 +89,7 @@ provides ai.docling.serve.api.spi.DoclingServeApiBuilderFactory with com.example
 provides ai.docling.serve.api.spi.DoclingServeApiProvider with com.example.MyProvider;
 ```
 
-Remove the old registration: if both are present, the factory is ignored and a warning is logged every time an API is built.
+Remove the old factory registration from your distribution.
 
 ## Declare the options you can't honor
 
@@ -177,21 +168,11 @@ public DoclingServeApiConfig config() {
 }
 ```
 
-Implementations compiled against an earlier version don't have this method, and calling `config()` on them throws an `AbstractMethodError`. Recompile them against this version.
+### Remove the old builder interface and API override
 
-### Keep `toBuilder()` for now
+When upgrading from 0.7.x to 0.8.0, delete any `DoclingServeApi.toBuilder()` override whose signature uses `DoclingApiBuilder`. Make this change together with the dependency upgrade because 0.7.x requires the override. If your concrete client offers its own copy builder, keep that method with its concrete return type and remove the obsolete `@Override`.
 
-`DoclingServeApi.toBuilder()` is deprecated for removal, and replaced by `config().toBuilder()`. It is still abstract, so keep your existing implementation until it is removed, and add `@SuppressWarnings("removal")` to it to silence the deprecation warning.
-
-### Detach your builder from `DoclingApiBuilder`
-
-If your builder implements `DoclingServeApi.DoclingApiBuilder`, it keeps compiling, but the interface is deprecated for removal and won't gain new options. `asyncExecutor`, for example, isn't part of it.
-
-Before the interface is removed, drop the `implements DoclingApiBuilder<...>` clause and the `@Override` annotations of its methods. The methods themselves can stay. Add new options such as `asyncExecutor(Executor)` to your builder directly if your implementation supports them.
-
-## Require this version of Docling Java
-
-Shipping both a `DoclingServeApiBuilderFactory` and a `DoclingServeApiProvider` to support several versions of Docling Java isn't recommended: with this version, the factory is ignored and a warning is logged every time an API is built. Require Docling Java {{ gradle.project_version }} or later, and ship only the provider.
+Remove `implements DoclingServeApi.DoclingApiBuilder<...>` from your builder and remove the corresponding `@Override` annotations. If callers rely on the inherited convenience methods, declare `baseUrl(String)`, `logRequests()`, `logResponses()`, and `prettyPrint()` on your builder. Recompile your implementation against 0.8.0.
 
 ## Update code that builds a `DoclingServeApi`
 
@@ -233,7 +214,7 @@ DoclingServeApi api = DoclingServeClient.builder()
     .build();
 ```
 
-`DoclingServeClientBuilderFactory.newBuilder()` is deprecated for removal. Replace it with `DoclingServeClient.builder()`, which returns the same builder. If you assign the result to the builder type of a concrete client, use the `builder()` of that client instead, e.g. `DoclingServeJackson3Client.builder()`.
+Replace calls to the removed `DoclingServeClientBuilderFactory.newBuilder()` with `DoclingServeClient.builder()`, which returns the same builder. If you assign the result to the builder type of a concrete client, use the `builder()` of that client instead, e.g. `DoclingServeJackson3Client.builder()`.
 
 ### Copying an API
 
@@ -254,7 +235,7 @@ DoclingServeApi copy = api.config()
     .build();
 ```
 
-The copy is built through the provider, from the options of `DoclingServeApiConfig` only. To also keep the client-specific settings of the reference client, call `toBuilder()` on the concrete client type, which isn't deprecated:
+The copy is built through the provider, from the options of `DoclingServeApiConfig` only. To also keep the client-specific settings of the reference client, call `toBuilder()` on the concrete client type:
 
 ```java
 DoclingServeJackson3Client copy = client.toBuilder()
@@ -287,5 +268,3 @@ void configReportsTheEffectiveSettings() {
   assertThat(api.config().toBuilder().build().config()).isEqualTo(api.config());
 }
 ```
-
-Also check your logs for a warning starting with `Ignoring deprecated ai.docling.serve.api.spi.DoclingServeApiBuilderFactory implementation(s)`: it means an old registration is still on the classpath.

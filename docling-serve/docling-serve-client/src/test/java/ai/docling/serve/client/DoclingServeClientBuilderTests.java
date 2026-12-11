@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 import java.lang.reflect.Method;
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Arrays;
@@ -18,6 +19,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import ai.docling.serve.api.DoclingServeApi;
 import ai.docling.serve.api.DoclingServeApiBuilder;
+import ai.docling.serve.api.DoclingServeApiConfig;
 import ai.docling.serve.client.DoclingServeClient.DoclingServeClientBuilder;
 
 /**
@@ -53,12 +55,18 @@ class DoclingServeClientBuilderTests {
   void clientSpecificSettingsChainWithoutKnowingTheJacksonVersion() {
     // Compiling this chain on the wildcard type returned by builder() is part of what is tested
     DoclingServeApi api = DoclingServeClient.builder()
-        .baseUrl("http://localhost:5001")
+        .baseUrl("https://serve.example.com")
         .httpClientBuilder(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)))
         .logRequests()
+        .logResponses()
+        .prettyPrint()
         .build();
 
-    assertThat(api).isExactlyInstanceOf(DoclingServeJackson3Client.class);
+    assertThat(api)
+        .isExactlyInstanceOf(DoclingServeJackson3Client.class)
+        .extracting(DoclingServeApi::config)
+        .extracting(DoclingServeApiConfig::baseUrl, DoclingServeApiConfig::logRequests, DoclingServeApiConfig::logResponses, DoclingServeApiConfig::prettyPrint)
+        .containsExactly(URI.create("https://serve.example.com"), true, true, true);
   }
 
   @Test

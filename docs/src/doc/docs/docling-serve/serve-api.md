@@ -144,10 +144,6 @@ public Map<ConfigOption<?>, Unsupported> unsupportedOptions() {
 
 Options absent from this map are assumed to be honored. Providers must not silently ignore the base URL, the API key or the timeouts.
 
-#### Migrating from `DoclingServeApiBuilderFactory`
-
-The previous SPI, `ai.docling.serve.api.spi.DoclingServeApiBuilderFactory`, is deprecated for removal. It is still used when no `DoclingServeApiProvider` is available, but options added after its deprecation (such as `asyncExecutor`) make `build()` fail through it. See [Migrating to `DoclingServeApiProvider`](serve-api-provider-migration.md) for a step-by-step guide.
-
 ### Requests: `ConvertDocumentRequest`
 
 Create a request via the builder:

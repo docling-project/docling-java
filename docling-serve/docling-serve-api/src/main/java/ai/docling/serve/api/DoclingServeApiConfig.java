@@ -119,8 +119,7 @@ public final class DoclingServeApiConfig {
   public static final ConfigOption<Executor> ASYNC_EXECUTOR = ConfigOption.of("asyncExecutor", Executor.class);
 
   /**
-   * Every option, in declaration order. Package-private: used by the builder, the legacy provider
-   * adapter, and the tests guarding that every option has an accessor and a setter.
+   * Every option, in declaration order, used by the builder and the tests for option accessors and setters.
    */
   static final List<ConfigOption<?>> ALL_OPTIONS = List.of(
       BASE_URL, API_KEY, BEARER_TOKEN, LOG_REQUESTS, LOG_RESPONSES, PRETTY_PRINT, CONNECT_TIMEOUT, READ_TIMEOUT, ASYNC_POLL_INTERVAL, ASYNC_TIMEOUT, ASYNC_EXECUTOR);

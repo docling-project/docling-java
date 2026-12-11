@@ -36,7 +36,7 @@ import org.gradle.work.NormalizeLineEndings
  *
  * The script runs through `uv run --no-project --no-config --python <pinned patch version> --with name==version... script`.
  * `uv` comes from a checksum-verified release archive that the `docling-python-generator` plugin resolves and unpacks through Gradle, and it
- * downloads a uv-managed CPython plus the pinned wheels into its own cache. Nothing from the host (Python, uv, an activated virtual or Conda environment, `PYTHON*` or most `UV_*` variables)
+ * downloads a uv-managed CPython plus the pinned wheels into its own cache. Nothing from the host (Python, uv, an activated virtual or Conda environment, the user site directory, `PYTHON*` or most `UV_*` variables)
  * is used. With Gradle's `--offline`, uv runs offline too and uses only its cache.
  *
  * Before the script starts, every entry of [packages] is checked with `importlib.metadata.version`, and the build fails if any differs from its pin.
@@ -228,6 +228,9 @@ abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {
       environment("UV_PYTHON_PREFERENCE", "only-managed")
       environment("PYTHONHASHSEED", "0")
       environment("PYTHONUTF8", "1")
+
+      // Without --with pins uv runs the managed interpreter itself rather than an ephemeral venv, so keep the user site directory (and its usercustomize.py) off sys.path.
+      environment("PYTHONNOUSERSITE", "1")
 
       if (offline.get()) {
         environment("UV_OFFLINE", "1")

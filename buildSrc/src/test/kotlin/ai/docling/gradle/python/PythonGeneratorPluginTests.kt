@@ -440,6 +440,31 @@ class PythonGeneratorPluginTests {
   }
 
   @Test
+  fun keepsTheUserSiteDirectoryOutEvenWithoutPinnedPackages() {
+    // Without --with pins uv runs the managed interpreter directly, not an ephemeral venv, so only PYTHONNOUSERSITE keeps the user site out.
+    projectDir.resolve("src/gen.py").toFile().writeText(
+      """
+      import site, sys
+      with open(sys.argv[-1], "w") as f:
+          f.write(f"{sys.flags.no_user_site},{site.ENABLE_USER_SITE}")
+      """.trimIndent() + "\n"
+    )
+    projectDir.resolve("build.gradle.kts").toFile().appendText(
+      """
+
+      tasks.named<ai.docling.gradle.python.RunPythonGenerator>("generate") {
+        packages.empty()
+      }
+      """.trimIndent()
+    )
+
+    val environment = System.getenv() + ("PYTHONNOUSERSITE" to "")
+
+    assertThat(outcome(runner("generate").withEnvironment(environment).build())).isEqualTo(TaskOutcome.SUCCESS)
+    assertThat(result()).isEqualTo("1,False")
+  }
+
+  @Test
   fun cleanPythonCacheDeletesTheCacheRoot() {
     val cache = projectDir.resolve("cache").toFile().apply { resolve(uvVersion).mkdirs() }
 

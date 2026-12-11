@@ -225,7 +225,7 @@ All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| `build.yml` | push/PR to `main` | Builds each module on Java 17/21/25/27, runs `:buildSrc:test`, native tests (Jackson 2 and 3) on PRs, and builds the docs. |
+| `build.yml` | push/PR to `main` | Builds each module on Java 17/21/25/27, runs `:buildSrc:test` and `:docling-core:test` (the Python generators) on Linux x86_64 and aarch64, macOS and Windows (gated by the required `buildsrc-test` check), native tests (Jackson 2 and 3) on PRs, and builds the docs. |
 | `spotless.yml` | PR to `main` | `spotlessCheck` on Java 25. |
 | `verify-docling-serve-versions.yml` | PR to `main` / manual | Verifies the generated Docling Serve versions (Python and tracked packages) against upstream when `gradle.properties`, the `uv` version or its checksums changed (no-op otherwise, safe as a required check). |
 | `test-reporting.yml` | after `build.yml` | Publishes test and coverage reports. |

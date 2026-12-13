@@ -104,6 +104,16 @@ The root `gradle.properties` pins one Docling Serve image tag (`doclingServeTag`
 
 Edit only `doclingServeTag` and `doclingServeTrackedPackages` by hand. The Python and package versions between the `# BEGIN generated` and `# END generated` markers are rewritten by the refresh task, which also removes packages you stop tracking. Other modules read a value, for example `providers.gradleProperty("wcwidthVersion")`. See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#docling-serve-version-metadata) for the details.
 
+## Java model parity with docling-core
+
+The `model-parity` subcommand compares the Java `DoclingDocument` model with the JSON Schema of docling-core's `DoclingDocument` at the pinned `doclingCoreVersion`. The weekly version tests run it and keep a GitHub issue open while the Java model lags behind; it never fails a build. To run it locally (Gradle on JDK 21 or later):
+
+```bash
+./gradlew --no-daemon :docling-version-tests:checkDoclingModelParity
+```
+
+See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#java-model-parity-with-docling-core) for what it compares.
+
 ## What the tool verifies
 
 For each tag under test, the tool:

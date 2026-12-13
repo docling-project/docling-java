@@ -1,0 +1,63 @@
+package ai.docling.client.tester.model.command;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import picocli.CommandLine;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.Test;
+
+import ai.docling.client.tester.model.domain.ModelParityExitCodes;
+
+import io.quarkus.test.junit.main.Launch;
+import io.quarkus.test.junit.main.LaunchResult;
+import io.quarkus.test.junit.main.QuarkusMainLauncher;
+import io.quarkus.test.junit.main.QuarkusMainTest;
+
+@QuarkusMainTest
+class ModelParityCommandLaunchTests {
+  @Test
+  @Launch(value = {
+      "model-parity",
+      "--schema",
+      "build/does-not-exist.json",
+      "--docling-core-version",
+      "2.108.0"
+  }, exitCode = ModelParityExitCodes.FAILED)
+  void isRegisteredAsASubcommandAndReportsAnUnreadableSchema(LaunchResult result) {
+    assertThat(result.getOutput())
+        .contains("Model parity check failed")
+        .contains("does-not-exist.json");
+  }
+
+  @Test
+  @Launch(value = {
+      "model-parity",
+      "--schema",
+      "build/does-not-exist.json"
+  }, exitCode = CommandLine.ExitCode.USAGE)
+  void requiresTheDoclingCoreVersion(LaunchResult result) {
+    assertThat(result.getErrorOutput())
+        .contains("--docling-core-version");
+  }
+
+  @Test
+  void writesTheReportAndExitsWithDriftWhenTheModelDiffers(QuarkusMainLauncher launcher) throws IOException {
+    var directory = Files.createDirectories(Path.of("build", "tmp", "model-parity-launch-tests"));
+    var schema = Files.writeString(directory.resolve("DoclingDocument.json"), """
+        {"title": "DoclingDocument", "required": ["name"], "properties": {"name": {"type": "string"}, "summary": {"type": "string"}}}
+        """);
+    var report = directory.resolve("report/model-parity.md");
+    Files.deleteIfExists(report);
+
+    var result = launcher.launch("model-parity", "--schema", schema.toString(), "--docling-core-version", "2.108.0", "--report-output", report.toString());
+
+    assertThat(result.exitCode()).isEqualTo(ModelParityExitCodes.DRIFT);
+    assertThat(report).content()
+        .startsWith("## Java model parity with docling-core 2.108.0")
+        .contains("| `DoclingDocument` | `summary` | string | - |");
+  }
+}

@@ -2,6 +2,7 @@ plugins {
   `java`
   id("docling-java-shared")
   alias(libs.plugins.quarkus)
+  id("docling-python-generator")
 }
 
 dependencies {
@@ -17,6 +18,7 @@ dependencies {
   implementation(libs.tomlj)
   implementation(libs.assertj.core)
   implementation(libs.quarkus.github.api)
+  implementation(project(":docling-core"))
   implementation(project(":docling-serve-client"))
   implementation(project(":docling-testcontainers"))
 
@@ -73,3 +75,38 @@ registerServeVersionsTask(
   "verify",
   "Fails if the generated Python and package versions in the root gradle.properties differ from the current doclingServeTag's upstream files."
 )
+
+// The Java model parity check (#765): the JSON Schema of DoclingDocument at the docling-core version that doclingCoreVersion pins, which the
+// application's `model-parity` subcommand compares with the classes of :docling-core. The weekly Version tests workflow runs it and keeps a GitHub issue
+// open while they differ; it is not wired into any ordinary build task.
+val pinnedDoclingCoreVersion = providers.gradleProperty("doclingCoreVersion")
+
+val generateDoclingDocumentSchema = tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateDoclingDocumentSchema") {
+  description = "Runs generate_docling_document_schema.py with the pinned docling-core to write the JSON Schema of DoclingDocument."
+  scriptName = "model/generate_docling_document_schema.py"
+  packages.put("docling-core", pinnedDoclingCoreVersion)
+  outputPath = "DoclingDocument.json"
+  outputDirectory = layout.buildDirectory.dir("generated/data/doclingDocumentSchema")
+}
+
+tasks.register<JavaExec>("checkDoclingModelParity") {
+  group = "verification"
+  description = "Compares the Java model in :docling-core with the JSON Schema of DoclingDocument at doclingCoreVersion and fails if they differ."
+  dependsOn(tasks.named("quarkusBuild"))
+  classpath(layout.buildDirectory.file("quarkus-app/quarkus-run.jar"))
+  mainClass = "io.quarkus.bootstrap.runner.QuarkusEntryPoint"
+  javaLauncher = javaToolchains.launcherFor(java.toolchain)
+  // Locals, so the argument provider captures no script object (configuration cache).
+  val schema = generateDoclingDocumentSchema.flatMap { it.outputFile }
+  val version = providers.gradleProperty("doclingCoreVersion")
+  val report = layout.buildDirectory.file("reports/model-parity/model-parity.md")
+  inputs.file(schema)
+  argumentProviders.add(CommandLineArgumentProvider {
+    listOf(
+      "model-parity",
+      "--schema", schema.get().asFile.absolutePath,
+      "--docling-core-version", version.get(),
+      "--report-output", report.get().asFile.absolutePath
+    )
+  })
+}

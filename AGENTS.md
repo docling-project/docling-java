@@ -24,7 +24,7 @@ Gradle project names do not always match directory paths. Always address a proje
 | `docling-testcontainers` | `:docling-testcontainers` | `DoclingServeContainer` for running Docling Serve in tests. Its default image tag is generated from `doclingServeTag` in the root `gradle.properties`. |
 | `docling-bom` | `:docling-bom` | Maven BOM aligning all published modules. |
 | `docling-testing/docling-native-tests` | `:docling-native-tests` | GraalVM Native Image serialization and client smoke tests (not published). |
-| `docling-testing/docling-version-tests` | `:docling-version-tests` | Quarkus/Picocli CLI that checks compatibility across Docling Serve image versions and maintains the pinned tag, the Python versions and the locked package versions in the root `gradle.properties` (not published). **Only included when Gradle runs on JDK 21+.** |
+| `docling-testing/docling-version-tests` | `:docling-version-tests` | Quarkus/Picocli CLI that checks compatibility across Docling Serve image versions, maintains the pinned tag, the Python versions and the locked package versions in the root `gradle.properties`, and compares the Java model with docling-core's `DoclingDocument` JSON Schema (not published). **Only included when Gradle runs on JDK 21+.** |
 | `docs` | `:docs` | MkDocs Material documentation site. |
 | `test-report-aggregation` | `:test-report-aggregation` | Aggregated JaCoCo and JUnit reports. |
 | `buildSrc` | `:buildSrc` | Convention plugins, custom tasks such as the build-time Python generators ([guide](buildSrc/README.md)), and custom Spotless steps (has its own tests). |
@@ -55,6 +55,9 @@ Always pass `--no-daemon`.
 # Docling Serve version metadata in the root gradle.properties (needs Gradle on JDK 21+; each does an upstream uv.lock lookup)
 ./gradlew --no-daemon :docling-version-tests:refreshDoclingServeVersions
 ./gradlew --no-daemon :docling-version-tests:verifyDoclingServeVersions
+
+# Java model parity with docling-core's DoclingDocument schema at doclingCoreVersion (Gradle on JDK 21+; fails on drift, writes build/reports/model-parity/model-parity.md)
+./gradlew --no-daemon :docling-version-tests:checkDoclingModelParity
 
 # Tests for the build logic (not run by `build`)
 ./gradlew --no-daemon :buildSrc:test
@@ -119,7 +122,7 @@ Custom Spotless steps live in `buildSrc/src/main/kotlin/ai/docling/gradle/spotle
 
 ## Build-time Python generators
 
-`docling-core` generates `WcWidthTables` (a package-private Java class) and the `wcwidth_corpus.tsv` test resource on every build from the `wcwidth` package pinned by `wcwidthVersion`. It also generates the Markdown/text export golden files (`export/golden`, `generateGoldenFiles`) from `doclingCoreVersion`, `tabulateVersion` and `wcwidthVersion`, with the docling-core test documents resolved by Gradle. The Javadoc of `toMarkdown()`/`toText()` names `doclingCoreVersion` through a custom `@pythonExport` tag (an input of the `javadoc` task). Nothing generated is checked in, and a `wcwidthVersion` bump in the weekly Docling Serve PR regenerates both and reruns the tests.
+`docling-core` generates `WcWidthTables` (a package-private Java class) and the `wcwidth_corpus.tsv` test resource on every build from the `wcwidth` package pinned by `wcwidthVersion`. It also generates the Markdown/text export golden files (`export/golden`, `generateGoldenFiles`) from `doclingCoreVersion`, `tabulateVersion` and `wcwidthVersion`, with the docling-core test documents resolved by Gradle. The Javadoc of `toMarkdown()`/`toText()` names `doclingCoreVersion` through a custom `@pythonExport` tag (an input of the `javadoc` task). `docling-version-tests` generates the JSON Schema of docling-core's `DoclingDocument` (`generateDoclingDocumentSchema`) for the model parity check; only `checkDoclingModelParity` and the weekly workflow run it. Nothing generated is checked in, and a `wcwidthVersion` bump in the weekly Docling Serve PR regenerates both and reruns the tests.
 
 Prerequisites: only network access to GitHub (the `uv` archive, and the docling-core source archive for the export golden files) and PyPI/python-build-standalone on a cold run. No host Python and no extra JDK. The task runs `uv` from a checksum-verified Gradle download, with only managed Pythons, and ignores the user site directory, `PYTHON*`, `VIRTUAL_ENV`, `CONDA_PREFIX` and most `UV_*` variables (mirror, TLS, timeout and offline settings are kept). Its cache is `~/.gradle/caches/docling-uv/<uv version>/` (override with `docling.python.cacheDir`; `cleanPythonCache` deletes it).
 
@@ -231,7 +234,7 @@ All public types and methods need Javadoc. The build runs `-Xdoclint:syntax,html
 | `test-reporting.yml` | after `build.yml` | Publishes test and coverage reports. |
 | `docs.yml` | push to `main`, release | Publishes the docs site to GitHub Pages. |
 | `release.yml` | merged PR changing `.github/project.yml` | Releases to Maven Central with JReleaser. |
-| `version-tests.yml` | weekly / manual | Runs `docling-version-tests` against Docling Serve image tags and opens PRs for the compatibility report and for changes to the Docling Serve version properties. |
+| `version-tests.yml` | weekly / manual | Runs `docling-version-tests` against Docling Serve image tags and opens PRs for the compatibility report and for changes to the Docling Serve version properties. Then runs the Java model parity check, which never fails the run and keeps one `[Docling Core Model Parity]` issue open while the Java model lags behind docling-core. |
 | `dependabot-automerge.yml`, `dependency-submission.yml` | Dependabot / push | Dependency automation. |
 
 ## Gotchas

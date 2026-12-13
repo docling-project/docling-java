@@ -332,6 +332,19 @@ When `--update-default-image` is enabled (the default for scheduled runs; manual
 
   Test only a few tags with `--tags` to keep the run short. The selection looks at the tags that were tested.
 
+#### Java model parity with docling-core
+
+The `model-parity` subcommand compares the Java model in `docling-core` (`ai.docling.core.DoclingDocument` and every type it reaches) with the JSON Schema of the Python `DoclingDocument` at the pinned `doclingCoreVersion`. The schema comes from `DoclingDocument.model_json_schema()`, run by the build-time Python generator `generateDoclingDocumentSchema` ([`generate_docling_document_schema.py`](src/main/scripts/model/generate_docling_document_schema.py)) with the pinned docling-core. That is the schema docling-core publishes as `docs/DoclingDocument.json`, plus the computed fields (such as `TableData.grid`), which the script adds as `readOnly` properties.
+
+Schema types are matched with Java types by name. For each type the check compares the properties (through Jackson, so `@JsonProperty` names apply), their types, required and nullable properties (JSpecify `@Nullable`), enum values, discriminators (`@JsonTypeInfo`/`@JsonSubTypes`) and types open to extra properties (`@JsonAnySetter`). Differences that can lose, reject or add data count as drift. Places where Java keeps the data with a looser type (a `String` for an enum, a `Map` for an annotation union, a subtype merged into its base) are listed as notes and don't count.
+
+```bash
+# Writes build/reports/model-parity/model-parity.md and fails if the Java model drifts from the schema
+./gradlew --no-daemon :docling-version-tests:checkDoclingModelParity
+```
+
+The weekly workflow runs the check after the version tests, against the `doclingCoreVersion` of the version metadata PR when the run opened one, and otherwise against the pinned one. It never fails the run: the report goes to the job summary, and with `--create-github-issue` the command keeps one issue titled `[Docling Core Model Parity] ...` (labels `automation` and `module:docling-core`) in step. It opens the issue on drift, updates its description when the report changes, comments only when the drift itself changes, and closes it once only notes remain. Exit codes: `0` in sync, `10` drift, `11` the check couldn't run.
+
 ## Requirements
 
 - **Java 21+** for Gradle and the CLI

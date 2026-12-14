@@ -44,9 +44,26 @@ class ModelParityCheckerTests {
     assertThat(report.hasDrift()).isTrue();
     assertThat(report.differences())
         .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::schema, ModelDifference::java)
+        // @formatter:off
         .containsExactly(
-            tuple(DifferenceCategory.MISSING_TYPE, "Origin", null, "object, used by `Doc.origin`", "-"), tuple(DifferenceCategory.MISSING_TYPE, "PictureItem", null, "object, used by `Doc.items`", "-"), tuple(DifferenceCategory.MISSING_PROPERTY, "Doc", "origin", "`Origin | null`", "-"), tuple(DifferenceCategory.MISSING_PROPERTY, "Doc", "version", "`string`", "-"), tuple(DifferenceCategory.TYPE_MISMATCH, "Doc", "items", "`array<TextItem | PictureItem>`", "`List<Item>` (items: doesn't accept `PictureItem`)"), tuple(DifferenceCategory.TYPE_MISMATCH, "TextItem", "label", "`enum [text, title]`", "`Label` (lacks `title`)"), tuple(DifferenceCategory.TYPE_MISMATCH, "TextItem", "text", "`string`", "`Integer` (the schema has a string)"), tuple(DifferenceCategory.ENUM_VALUES, "Script", null, "`super`", "`extra`"), tuple(DifferenceCategory.DISCRIMINATOR, "Doc", "items", "by `kind`; Java lacks `picture` (PictureItem)", "by `type`; only in Java: `note`"), tuple(DifferenceCategory.REQUIRED, "Doc", "name", "required", "`@Nullable`"), tuple(DifferenceCategory.REQUIRED, "Meta", "summary", "may be null", "non-null"), tuple(DifferenceCategory.OPEN_TYPE, "Meta", null, "`additionalProperties: true`", "no `@JsonAnySetter`"), tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "TextItem", "legacy", "-", "`String`"), tuple(DifferenceCategory.JAVA_ONLY_TYPE, "Label", null, "-", "enum"), tuple(DifferenceCategory.UNTYPED_TYPE, "Layer", null, "enum [body, furniture]", "held by `Doc.layer` (`String`)"), tuple(DifferenceCategory.LOOSE_TYPE, "Doc", "layer", "`Layer`", "`String` (a string instead of an enum)")
+            tuple(DifferenceCategory.MISSING_TYPE, "Origin", null, "object, used by `Doc.origin`", "-"),
+            tuple(DifferenceCategory.MISSING_TYPE, "PictureItem", null, "object, used by `Doc.items`", "-"),
+            tuple(DifferenceCategory.MISSING_PROPERTY, "Doc", "origin", "`Origin | null`", "-"),
+            tuple(DifferenceCategory.MISSING_PROPERTY, "Doc", "version", "`string`", "-"),
+            tuple(DifferenceCategory.TYPE_MISMATCH, "Doc", "items", "`array<TextItem | PictureItem>`", "`List<Item>` (items: doesn't accept `PictureItem`)"),
+            tuple(DifferenceCategory.TYPE_MISMATCH, "TextItem", "label", "`enum [text, title]`", "`Label` (lacks `title`)"),
+            tuple(DifferenceCategory.TYPE_MISMATCH, "TextItem", "text", "`string`", "`Integer` (the schema has a string)"),
+            tuple(DifferenceCategory.ENUM_VALUES, "Script", null, "`super`", "`extra`"),
+            tuple(DifferenceCategory.DISCRIMINATOR, "Doc", "items", "by `kind`; Java lacks `picture` (PictureItem)", "by `type`; only in Java: `note`"),
+            tuple(DifferenceCategory.REQUIRED, "Doc", "name", "required", "`@Nullable`"),
+            tuple(DifferenceCategory.REQUIRED, "Meta", "summary", "may be null", "non-null"),
+            tuple(DifferenceCategory.OPEN_TYPE, "Meta", null, "`additionalProperties: true`", "no `@JsonAnySetter`"),
+            tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "TextItem", "legacy", "-", "`String`"),
+            tuple(DifferenceCategory.JAVA_ONLY_TYPE, "Label", null, "-", "enum"),
+            tuple(DifferenceCategory.UNTYPED_TYPE, "Layer", null, "enum [body, furniture]", "held by `Doc.layer` (`String`)"),
+            tuple(DifferenceCategory.LOOSE_TYPE, "Doc", "layer", "`Layer`", "`String` (a string instead of an enum)")
         );
+        // @formatter:on
   }
 
   @Test
@@ -56,9 +73,13 @@ class ModelParityCheckerTests {
     assertThat(report.hasDrift()).isFalse();
     assertThat(report.differences())
         .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::java)
+        // @formatter:off
         .containsExactly(
-            tuple(DifferenceCategory.COMPUTED_PROPERTY, "Table", "grid", "-"), tuple(DifferenceCategory.UNTYPED_TYPE, "RichCell", null, "held by `Table.cells` (`List<Cell>`)"), tuple(DifferenceCategory.LOOSE_TYPE, "Table", "cells", "`List<Cell>` (items: Cell has every property of RichCell)")
+            tuple(DifferenceCategory.COMPUTED_PROPERTY, "Table", "grid", "-"),
+            tuple(DifferenceCategory.UNTYPED_TYPE, "RichCell", null, "held by `Table.cells` (`List<Cell>`)"),
+            tuple(DifferenceCategory.LOOSE_TYPE, "Table", "cells", "`List<Cell>` (items: Cell has every property of RichCell)")
         );
+        // @formatter:on
   }
 
   @Test
@@ -67,9 +88,14 @@ class ModelParityCheckerTests {
 
     assertThat(report.differences())
         .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::java)
+        // @formatter:off
         .containsExactly(
-            tuple(DifferenceCategory.MISSING_TYPE, "RichCell", null, "-"), tuple(DifferenceCategory.TYPE_MISMATCH, "Table", "cells", "`List<Cell>` (items: doesn't accept `RichCell` (Cell can't hold RichCell.ref: `String`, the schema has an integer))"), tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "Cell", "ref", "`String`"), tuple(DifferenceCategory.COMPUTED_PROPERTY, "Table", "grid", "-")
+            tuple(DifferenceCategory.MISSING_TYPE, "RichCell", null, "-"),
+            tuple(DifferenceCategory.TYPE_MISMATCH, "Table", "cells", "`List<Cell>` (items: doesn't accept `RichCell` (Cell can't hold RichCell.ref: `String`, the schema has an integer))"),
+            tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "Cell", "ref", "`String`"),
+            tuple(DifferenceCategory.COMPUTED_PROPERTY, "Table", "grid", "-")
         );
+        // @formatter:on
   }
 
   @Test
@@ -90,9 +116,12 @@ class ModelParityCheckerTests {
 
     assertThat(report.differences())
         .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::schema, ModelDifference::java)
+        // @formatter:off
         .containsExactly(
-            tuple(DifferenceCategory.REQUIRED, "Doc", "pages", "may be null", "non-null"), tuple(DifferenceCategory.NULL_AS_EMPTY, "Doc", "groups", "may be null", "`@JsonSetter(nulls = Nulls.AS_EMPTY)`")
+            tuple(DifferenceCategory.REQUIRED, "Doc", "pages", "may be null", "non-null"),
+            tuple(DifferenceCategory.NULL_AS_EMPTY, "Doc", "groups", "may be null", "`@JsonSetter(nulls = Nulls.AS_EMPTY)`")
         );
+        // @formatter:on
     assertThat(DifferenceCategory.NULL_AS_EMPTY.drift()).isFalse();
   }
 
@@ -128,9 +157,12 @@ class ModelParityCheckerTests {
     assertThat(report.differences())
         .filteredOn(difference -> difference.category() == DifferenceCategory.OPEN_TYPE)
         .extracting(ModelDifference::type, ModelDifference::java)
+        // @formatter:off
         .containsExactly(
-            tuple("ScopedMeta", "no `@JsonAnySetter`"), tuple("WriteLessMeta", "`@JsonAnySetter` but no `@JsonAnyGetter`, so the extra properties are not written back")
+            tuple("ScopedMeta", "no `@JsonAnySetter`"),
+            tuple("WriteLessMeta", "`@JsonAnySetter` but no `@JsonAnyGetter`, so the extra properties are not written back")
         );
+        // @formatter:on
   }
 
   @Test
@@ -168,7 +200,12 @@ class ModelParityCheckerTests {
     assertThat(report.differences())
         .filteredOn(difference -> difference.category() == DifferenceCategory.JAVA_ONLY_PROPERTY)
         .extracting(ModelDifference::type, ModelDifference::property)
-        .contains(tuple("DoclingDocument", "texts"), tuple("DoclingDocument", "version"))
+        // @formatter:off
+        .contains(
+            tuple("DoclingDocument", "texts"),
+            tuple("DoclingDocument", "version")
+        )
+        // @formatter:on
         .doesNotContain(tuple("DoclingDocument", "name"));
   }
 

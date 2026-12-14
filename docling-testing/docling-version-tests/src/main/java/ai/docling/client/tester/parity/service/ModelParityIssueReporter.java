@@ -19,7 +19,7 @@ import io.quarkus.logging.Log;
 /**
  * Keeps one open GitHub issue in step with the model parity report.
  * <p>
- * While the report has drift findings or notes, it opens the issue, or updates the title and description of the open one in place, without commenting.
+ * While the report has drift findings or notes, it opens the issue, or updates the description of the open one in place and leaves its title alone, without commenting.
  * Once a report is empty, it comments with the checked docling-core version and closes the issue, keeping the last report in the description. If a later
  * report has findings again, it opens a new issue.
  * <p>
@@ -59,11 +59,10 @@ public class ModelParityIssueReporter {
       return;
     }
 
-    var title = formatTitle(report);
     var body = formatBody(report);
 
     if (existing.isEmpty()) {
-      var issue = repo.createIssue(title)
+      var issue = repo.createIssue(formatTitle(report))
           .label(LABEL_AUTOMATION)
           .label(LABEL_MODULE_DOCLING_CORE)
           .body(body)
@@ -73,10 +72,6 @@ public class ModelParityIssueReporter {
     }
 
     var issue = existing.get();
-
-    if (!title.equals(issue.getTitle())) {
-      issue.setTitle(title);
-    }
 
     if (!body.equals(issue.getBody())) {
       issue.setBody(body);

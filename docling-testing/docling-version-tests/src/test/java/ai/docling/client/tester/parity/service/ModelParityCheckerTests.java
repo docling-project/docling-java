@@ -9,9 +9,13 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 
 import ai.docling.client.tester.parity.domain.DifferenceCategory;
 import ai.docling.client.tester.parity.domain.ModelDifference;
@@ -123,6 +127,38 @@ class ModelParityCheckerTests {
         );
         // @formatter:on
     assertThat(DifferenceCategory.NULL_AS_EMPTY.drift()).isFalse();
+  }
+
+  @Test
+  void readsNullHandlingFromTheBuilderJacksonReadsThrough() {
+    var report = check(ParityFixtures.NULLS_SCHEMA, ParityFixtures.BuilderNullHandling.Doc.class);
+
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::schema, ModelDifference::java)
+        // @formatter:off
+        .containsExactlyInAnyOrder(
+            tuple(DifferenceCategory.REQUIRED, "Doc", "pages", "may be null", "non-null"),
+            tuple(DifferenceCategory.NULL_AS_EMPTY, "Doc", "groups", "may be null", "`@JsonSetter(nulls = Nulls.AS_EMPTY)`"),
+            tuple(DifferenceCategory.MISSING_PROPERTY, "Doc", "tags", "`array<string> | null`", "-")
+        );
+        // @formatter:on
+  }
+
+  @Test
+  void fallsBackToTheMappersPerTypeNullHandling() {
+    var mapper = JsonMapper.builder()
+        .withConfigOverride(Map.class, override -> override.setNullHandling(JsonSetter.Value.forValueNulls(Nulls.AS_EMPTY)))
+        .build();
+    var report = new ModelParityChecker(mapper).check(MAPPER.readTree(ParityFixtures.NULLS_SCHEMA), ParityFixtures.NullHandling.Doc.class, "2.108.0");
+
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::schema, ModelDifference::java)
+        // @formatter:off
+        .containsExactlyInAnyOrder(
+            tuple(DifferenceCategory.NULL_AS_EMPTY, "Doc", "pages", "may be null", "`@JsonSetter(nulls = Nulls.AS_EMPTY)`"),
+            tuple(DifferenceCategory.NULL_AS_EMPTY, "Doc", "groups", "may be null", "`@JsonSetter(nulls = Nulls.AS_EMPTY)`")
+        );
+        // @formatter:on
   }
 
   @Test

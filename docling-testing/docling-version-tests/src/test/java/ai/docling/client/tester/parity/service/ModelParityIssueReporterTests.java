@@ -95,7 +95,7 @@ class ModelParityIssueReporterTests {
 
     this.reporter.report(report("2.108.0", MISSING, NULLABLE));
 
-    verify(existing).setTitle("[Docling Core Model Parity] Comparison with docling-core 2.108.0");
+    verify(existing, never()).setTitle(anyString());
     verify(existing).setBody(ModelParityIssueReporter.formatBody(report("2.108.0", MISSING, NULLABLE)));
     verify(existing, never()).comment(anyString());
     verify(existing, never()).close();
@@ -168,13 +168,14 @@ class ModelParityIssueReporterTests {
   }
 
   @Test
-  void findsARenamedTrackerByItsMarker() throws IOException {
-    var existing = givenExistingIssue(report("2.108.0", MISSING));
+  void findsARenamedTrackerByItsMarkerAndKeepsItsCustomTitle() throws IOException {
+    var existing = givenExistingIssue(report("2.107.0", MISSING));
     when(existing.getTitle()).thenReturn("Java model parity (renamed by a maintainer)");
 
-    this.reporter.report(report("2.108.0", MISSING));
+    this.reporter.report(report("2.108.0", MISSING, NULLABLE));
 
-    verify(existing).setTitle("[Docling Core Model Parity] Comparison with docling-core 2.108.0");
+    verify(existing, never()).setTitle(anyString());
+    verify(existing).setBody(ModelParityIssueReporter.formatBody(report("2.108.0", MISSING, NULLABLE)));
     verify(this.repo, never()).createIssue(anyString());
   }
 

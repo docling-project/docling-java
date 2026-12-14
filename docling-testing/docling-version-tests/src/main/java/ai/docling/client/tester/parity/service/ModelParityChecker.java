@@ -67,7 +67,8 @@ import ai.docling.client.tester.parity.domain.SchemaType.Union;
  * The schema's root is compared with the Java root type. Every schema type in {@code $defs} is matched by name with the Java class or enum of the same
  * simple name that the root type reaches: its nested types, the types of its properties, their subtypes and their supertypes, within the root type's
  * package. Java properties are read the way Jackson serializes them, so {@code @JsonProperty} names and {@code @JsonIgnore} apply, and nullability is
- * read from JSpecify's {@code @Nullable} and {@code @JsonSetter(nulls = ...)}.
+ * read from JSpecify's {@code @Nullable} and the null handling Jackson applies ({@code @JsonSetter(nulls = ...)} on the property or on its
+ * {@code @JsonPOJOBuilder} builder property, the mapper's per-type override, then its default). A custom deserializer isn't inspected.
  * <p>
  * The {@code @JsonAnySetter} check is a presence check on the class Jackson reads into (its {@code @JsonPOJOBuilder} builder when it has one) and its
  * superclasses, paired with a {@code @JsonAnyGetter} on the class or its superclasses for writing the extras back out. It doesn't run a custom
@@ -935,17 +936,65 @@ public class ModelParityChecker {
         .anyMatch(parameter -> parameter.isArray() || Collection.class.isAssignableFrom(parameter));
   }
 
-  // The null handling of @JsonSetter(nulls = ...) on the field, getter or setter (Lombok copies it to the builder of a @Jacksonized type).
-  private static @Nullable Nulls nullHandling(BeanPropertyDefinition property) {
-    var members = Stream.of(property.getField(), property.getGetter(), property.getSetter())
+  // The null handling Jackson applies when the property is read as null: @JsonSetter(nulls = ...) on the field, getter or setter, or on the
+  // matching property of the @JsonPOJOBuilder builder the owning type is read through; otherwise the mapper's override for the property type
+  // (getConfigOverride), then its default null handling. A custom deserializer isn't inspected.
+  private @Nullable Nulls nullHandling(BeanPropertyDefinition property) {
+    var nulls = annotatedNullHandling(property);
+
+    if ((nulls == null) && (property.getPrimaryMember() != null)) {
+      var builderProperty = builderProperty(property);
+
+      if (builderProperty != null) {
+        nulls = annotatedNullHandling(builderProperty);
+      }
+    }
+
+    var config = this.mapper.deserializationConfig();
+
+    if (nulls == null) {
+      var override = config.getConfigOverride(property.getRawPrimaryType()).getNullHandling();
+      nulls = (override == null) ? null : override.nonDefaultValueNulls();
+    }
+
+    if (nulls == null) {
+      var defaults = config.getDefaultNullHandling();
+      nulls = (defaults == null) ? null : defaults.nonDefaultValueNulls();
+    }
+
+    return nulls;
+  }
+
+  private static @Nullable Nulls annotatedNullHandling(BeanPropertyDefinition property) {
+    return Stream.of(property.getField(), property.getGetter(), property.getSetter(), property.getConstructorParameter())
         .filter(java.util.Objects::nonNull)
         .map(member -> member.getAnnotation(JsonSetter.class))
         .filter(java.util.Objects::nonNull)
         .map(JsonSetter::nulls)
         .filter(nulls -> nulls != Nulls.DEFAULT)
-        .toList();
+        .findFirst()
+        .orElse(null);
+  }
 
-    return members.isEmpty() ? null : members.get(0);
+  // The same property on the @JsonPOJOBuilder builder of the class that declares it, if that class is read through one.
+  private @Nullable BeanPropertyDefinition builderProperty(BeanPropertyDefinition property) {
+    var config = this.mapper.deserializationConfig();
+    var introspector = config.classIntrospectorInstance().forOperation(config);
+    var owner = this.mapper.constructType(property.getPrimaryMember().getDeclaringClass());
+    var builder = config.getAnnotationIntrospector().findPOJOBuilder(config, introspector.introspectClassAnnotations(owner));
+
+    if (builder == null) {
+      return null;
+    }
+
+    var builderType = this.mapper.constructType(builder);
+    var description = introspector.introspectForDeserialization(builderType, introspector.introspectClassAnnotations(builderType));
+
+    return description.findProperties()
+        .stream()
+        .filter(candidate -> candidate.getInternalName().equals(property.getInternalName()) || candidate.getName().equals(property.getName()))
+        .findFirst()
+        .orElse(null);
   }
 
   private static String typeInfoProperty(JsonTypeInfo typeInfo) {

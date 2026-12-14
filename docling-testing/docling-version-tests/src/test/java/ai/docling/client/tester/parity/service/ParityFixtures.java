@@ -563,4 +563,52 @@ final class ParityFixtures {
       }
     }
   }
+
+  // Null handling that isn't on the property itself: on the builder method Jackson reads through, or in the mapper's configuration.
+  static final class BuilderNullHandling {
+    @JsonDeserialize(builder = Doc.Builder.class)
+    static final class Doc {
+      private final Map<String, NullHandling.Page> pages;
+      private final List<String> groups;
+
+      private Doc(Builder builder) {
+        this.pages = builder.pages;
+        this.groups = builder.groups;
+      }
+
+      @JsonProperty("pages")
+      Map<String, NullHandling.Page> pages() {
+        return this.pages;
+      }
+
+      @JsonProperty("groups")
+      List<String> groups() {
+        return this.groups;
+      }
+
+      @JsonPOJOBuilder(withPrefix = "")
+      static final class Builder {
+        private Map<String, NullHandling.Page> pages;
+        private List<String> groups;
+
+        // Like DoclingDocument.pages: no null handling, so null is rejected.
+        @JsonProperty("pages")
+        Builder pages(Map<String, NullHandling.Page> pages) {
+          this.pages = pages;
+          return this;
+        }
+
+        @JsonProperty("groups")
+        @JsonSetter(nulls = Nulls.AS_EMPTY)
+        Builder groups(List<String> groups) {
+          this.groups = groups;
+          return this;
+        }
+
+        Doc build() {
+          return new Doc(this);
+        }
+      }
+    }
+  }
 }

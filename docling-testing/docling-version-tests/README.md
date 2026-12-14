@@ -339,11 +339,14 @@ The `model-parity` subcommand compares the Java model in `docling-core` (`ai.doc
 Schema types are matched with Java types by name. For each type the check compares the properties (through Jackson, so `@JsonProperty` names apply), their types, required and nullable properties (JSpecify `@Nullable`), enum values, discriminators (`@JsonTypeInfo`/`@JsonSubTypes`) and types open to extra properties (`@JsonAnySetter`). Differences that can lose, reject or add data count as drift. Places where Java keeps the data with a looser type (a `String` for an enum, a `Map` for an annotation union, a subtype merged into its base) are listed as notes and don't count.
 
 ```bash
-# Writes build/reports/model-parity/model-parity.md and fails if the Java model drifts from the schema
+# Writes build/reports/model-parity/model-parity.md and fails on drift findings (notes alone don't fail it)
 ./gradlew --no-daemon :docling-version-tests:checkDoclingModelParity
+
+# Writes the same report and succeeds with findings, as the weekly job does; fails only if the check itself fails
+./gradlew --no-daemon :docling-version-tests:reportDoclingModelParity
 ```
 
-The weekly workflow runs the check after the version tests, against the `doclingCoreVersion` of the version metadata PR when the run opened one, and otherwise against the pinned one. It never fails the run: the report goes to the job summary, and with `--create-github-issue` the command keeps one issue titled `[Docling Core Model Parity] ...` (labels `automation` and `module:docling-core`) in step. It opens the issue on drift, updates its description when the report changes, comments only when the drift itself changes, and closes it once only notes remain. Exit codes: `0` in sync, `10` drift, `11` the check couldn't run.
+The weekly workflow runs `reportDoclingModelParity` in its own `model-parity` job, next to the version tests. It always checks out `main` and uses the versions pinned in its `gradle.properties`, so a proposed upgrade can't close the issue before it is merged. The job summary names the commit and docling-core version so anyone can reproduce a finding. Scheduled runs, and manual runs with `createGithubIssue` on, then keep one issue (labels `automation` and `module:docling-core`, recognized by a marker in its description, not its title) in step: it is opened when there are drift findings or notes, its description is updated in place while they remain (also when only notes are left), and once a run finds neither, a comment names the checked version and the issue is closed. If findings come back later, a new issue is opened. Drift findings and notes only give a warning and the summary; the job goes red when the schema can't be generated, the check can't run or the issue can't be looked up or updated. Exit codes of `model-parity`: `0` no drift findings (or any findings with `--report-only`), `10` drift findings in the strict check, `11` the check itself failed.
 
 ## Requirements
 

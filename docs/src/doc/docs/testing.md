@@ -106,10 +106,12 @@ Edit only `doclingServeTag` and `doclingServeTrackedPackages` by hand. The Pytho
 
 ## Java model parity with docling-core
 
-The `model-parity` subcommand compares the Java `DoclingDocument` model with the JSON Schema of docling-core's `DoclingDocument` at the pinned `doclingCoreVersion`. The weekly version tests run it and keep a GitHub issue open while the Java model lags behind; it never fails a build. To run it locally (Gradle on JDK 21 or later):
+The `model-parity` subcommand compares the Java `DoclingDocument` model with the JSON Schema of docling-core's `DoclingDocument` at the pinned `doclingCoreVersion`. A weekly job checks `main` with its pinned versions and keeps a GitHub issue up to date while there are drift findings or notes. Findings don't fail that job, but a failure of the check itself does. To run the strict check locally, which fails on drift findings but not on notes alone (Gradle on JDK 21 or later):
 
 ```bash
 ./gradlew --no-daemon :docling-version-tests:checkDoclingModelParity
+# or, like the weekly job, write the report and succeed with findings:
+./gradlew --no-daemon :docling-version-tests:reportDoclingModelParity
 ```
 
 See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#java-model-parity-with-docling-core) for what it compares.

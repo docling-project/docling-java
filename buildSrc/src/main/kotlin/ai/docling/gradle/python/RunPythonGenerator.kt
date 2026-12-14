@@ -37,7 +37,7 @@ import org.gradle.work.NormalizeLineEndings
  * The script runs through `uv run --no-project --no-config --python <pinned patch version> --with name==version... script`.
  * `uv` comes from a checksum-verified release archive that the `docling-python-generator` plugin resolves and unpacks through Gradle, and it
  * downloads a uv-managed CPython plus the pinned wheels into its own cache. Nothing from the host (Python, uv, an activated virtual or Conda environment, the user site directory, `PYTHON*` or most `UV_*` variables)
- * is used. With Gradle's `--offline`, uv runs offline too and uses only its cache.
+ * is used, and `GITHUB_TOKEN` and `GH_TOKEN` are not passed on. With Gradle's `--offline`, uv runs offline too and uses only its cache.
  *
  * Before the script starts, every entry of [packages] is checked with `importlib.metadata.version`, and the build fails if any differs from its pin.
  *
@@ -289,10 +289,13 @@ abstract class RunPythonGenerator : DefaultTask(), GeneratedSourceRoot {
     /** An activated virtual or Conda environment, which uv would consider as the interpreter even with only managed Pythons allowed. */
     val ACTIVE_ENVIRONMENT_VARIABLES = setOf("VIRTUAL_ENV", "CONDA_PREFIX")
 
+    /** GitHub tokens a CI step may have set; a generator never needs them. */
+    val TOKEN_VARIABLES = setOf("GITHUB_TOKEN", "GH_TOKEN")
+
     fun isScrubbed(name: String): Boolean {
       val key = name.uppercase()
 
-      return key.startsWith("PYTHON") || (key in ACTIVE_ENVIRONMENT_VARIABLES) || (key.startsWith("UV_") && (key !in PASSED_THROUGH_UV_VARIABLES))
+      return key.startsWith("PYTHON") || (key in ACTIVE_ENVIRONMENT_VARIABLES) || (key in TOKEN_VARIABLES) || (key.startsWith("UV_") && (key !in PASSED_THROUGH_UV_VARIABLES))
     }
   }
 }

@@ -1,4 +1,4 @@
-package ai.docling.client.tester.model.domain;
+package ai.docling.client.tester.parity.domain;
 
 /**
  * The kinds of difference between the Java model and the JSON Schema of docling-core's {@code DoclingDocument}, in the order the report lists them.
@@ -20,11 +20,13 @@ public enum DifferenceCategory {
   REQUIRED(
       "Required and nullable", "A required schema property that is `@Nullable` in Java, or a property the schema allows to be null that is non-null in Java.", false, true),
   OPEN_TYPE(
-      "Additional properties", "Types that the schema leaves open to extra properties (`additionalProperties: true`) but that have no `@JsonAnySetter` in Java, so the extra properties are lost.", true, true),
+      "Additional properties", "Types that the schema leaves open to extra properties (`additionalProperties: true`) but that don't keep them in Java: no `@JsonAnySetter` on the class Jackson reads into, or no `@JsonAnyGetter` to write them back. This is a presence check on the annotations, not a round trip through a custom deserializer.", true, true),
   JAVA_ONLY_PROPERTY(
       "Properties only in the Java model", "Java properties that the schema doesn't have. Java writes them, but docling-core may have renamed or removed them, and it rejects unknown properties on types that forbid extras. Keep backward compatibility in mind before changing them.", false, true),
   COMPUTED_PROPERTY(
       "Computed properties missing from the Java model", "Properties that docling-core computes and writes but never reads (pydantic computed fields, `readOnly` in the schema). Java loses nothing by not mapping them.", false, false),
+  NULL_AS_EMPTY(
+      "Null read as empty", "Properties the schema allows to be null that Java reads as empty or skips (`@JsonSetter(nulls = ...)`), so a null comes back as an empty value or not at all.", false, false),
   JAVA_ONLY_TYPE(
       "Types only in the Java model", "Concrete Java types with no schema type of the same name. Some are expected, such as an enum that the schema writes out in each property instead of in `$defs`.", true, false),
   UNTYPED_TYPE(

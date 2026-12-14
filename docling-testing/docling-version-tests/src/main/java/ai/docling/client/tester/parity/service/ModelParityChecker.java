@@ -1,6 +1,12 @@
-package ai.docling.client.tester.model.service;
+package ai.docling.client.tester.parity.service;
 
-import java.io.IOException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.TreeNode;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.introspect.BeanPropertyDefinition;
+import tools.jackson.databind.json.JsonMapper;
+
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Modifier;
@@ -29,30 +35,31 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import org.jspecify.annotations.Nullable;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonEnumDefaultValue;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import com.fasterxml.jackson.core.TreeNode;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.introspect.BeanPropertyDefinition;
+import com.fasterxml.jackson.annotation.Nulls;
 
-import ai.docling.client.tester.model.domain.DifferenceCategory;
-import ai.docling.client.tester.model.domain.ModelDifference;
-import ai.docling.client.tester.model.domain.ModelParityReport;
-import ai.docling.client.tester.model.domain.SchemaType;
-import ai.docling.client.tester.model.domain.SchemaType.AnyValue;
-import ai.docling.client.tester.model.domain.SchemaType.ArrayOf;
-import ai.docling.client.tester.model.domain.SchemaType.Const;
-import ai.docling.client.tester.model.domain.SchemaType.InlineEnum;
-import ai.docling.client.tester.model.domain.SchemaType.MapOf;
-import ai.docling.client.tester.model.domain.SchemaType.Ref;
-import ai.docling.client.tester.model.domain.SchemaType.Scalar;
-import ai.docling.client.tester.model.domain.SchemaType.Tuple;
-import ai.docling.client.tester.model.domain.SchemaType.Union;
+import ai.docling.client.tester.parity.domain.DifferenceCategory;
+import ai.docling.client.tester.parity.domain.ModelDifference;
+import ai.docling.client.tester.parity.domain.ModelParityReport;
+import ai.docling.client.tester.parity.domain.SchemaType;
+import ai.docling.client.tester.parity.domain.SchemaType.AnyValue;
+import ai.docling.client.tester.parity.domain.SchemaType.ArrayOf;
+import ai.docling.client.tester.parity.domain.SchemaType.Const;
+import ai.docling.client.tester.parity.domain.SchemaType.InlineEnum;
+import ai.docling.client.tester.parity.domain.SchemaType.MapOf;
+import ai.docling.client.tester.parity.domain.SchemaType.NullableOf;
+import ai.docling.client.tester.parity.domain.SchemaType.Ref;
+import ai.docling.client.tester.parity.domain.SchemaType.Scalar;
+import ai.docling.client.tester.parity.domain.SchemaType.Tuple;
+import ai.docling.client.tester.parity.domain.SchemaType.Union;
 
 /**
  * Compares a Java model with the JSON Schema that pydantic generates for docling-core's {@code DoclingDocument}.
@@ -60,13 +67,21 @@ import ai.docling.client.tester.model.domain.SchemaType.Union;
  * The schema's root is compared with the Java root type. Every schema type in {@code $defs} is matched by name with the Java class or enum of the same
  * simple name that the root type reaches: its nested types, the types of its properties, their subtypes and their supertypes, within the root type's
  * package. Java properties are read the way Jackson serializes them, so {@code @JsonProperty} names and {@code @JsonIgnore} apply, and nullability is
- * read from JSpecify's {@code @Nullable}.
+ * read from JSpecify's {@code @Nullable} and {@code @JsonSetter(nulls = ...)}.
+ * <p>
+ * The {@code @JsonAnySetter} check is a presence check on the class Jackson reads into (its {@code @JsonPOJOBuilder} builder when it has one) and its
+ * superclasses, paired with a {@code @JsonAnyGetter} on the class or its superclasses for writing the extras back out. It doesn't run a custom
+ * deserializer or serializer.
  */
 @ApplicationScoped
 public class ModelParityChecker {
   private static final int MAX_USAGES = 3;
 
-  private final ObjectMapper mapper = new ObjectMapper();
+  private final JsonMapper mapper;
+
+  public ModelParityChecker(JsonMapper mapper) {
+    this.mapper = mapper;
+  }
 
   /**
    * Reads the schema from a file and compares the Java model with it.
@@ -75,9 +90,9 @@ public class ModelParityChecker {
    * @param rootType the Java type of the document
    * @param doclingCoreVersion the docling-core version the schema was generated from
    * @return the differences
-   * @throws IOException if the file can't be read or isn't JSON
+   * @throws JacksonException if the file can't be read or isn't JSON
    */
-  public ModelParityReport check(Path schemaFile, Class<?> rootType, String doclingCoreVersion) throws IOException {
+  public ModelParityReport check(Path schemaFile, Class<?> rootType, String doclingCoreVersion) {
     return check(this.mapper.readTree(schemaFile.toFile()), rootType, doclingCoreVersion);
   }
 
@@ -146,6 +161,8 @@ public class ModelParityChecker {
     private final Map<String, String> propertyJavaTypes = new TreeMap<>();
     // Schema types without a Java class whose properties a Java class has all of (a subtype merged into its base), by the Java class.
     private final Map<Class<?>, Set<String>> absorbed = new HashMap<>();
+    // The schema type and Java class pairs whose merge is being compared, so that a recursive type is not compared forever.
+    private final Set<String> mergesInProgress = new HashSet<>();
     // Java properties the schema type doesn't have, checked last against the absorbed schema types.
     private final List<ModelDifference> javaOnlyProperties = new ArrayList<>();
     private final Map<ModelDifference, Class<?>> javaOnlyPropertyOwners = new HashMap<>();
@@ -158,7 +175,7 @@ public class ModelParityChecker {
     }
 
     ModelParityReport run(String doclingCoreVersion) {
-      var rootName = this.schema.path("title").asText(this.rootType.getSimpleName());
+      var rootName = this.schema.path("title").asString(this.rootType.getSimpleName());
       indexJavaType(this.rootType);
       collectUsages(rootName, this.schema);
       this.definitions.forEach(this::collectUsages);
@@ -184,7 +201,7 @@ public class ModelParityChecker {
 
       var version = this.schema.at("/properties/version/default");
 
-      return new ModelParityReport(doclingCoreVersion, version.isTextual() ? version.asText() : null, this.rootType.getName(), this.differences);
+      return new ModelParityReport(doclingCoreVersion, version.isString() ? version.asString() : null, this.rootType.getName(), this.differences);
     }
 
     private void compareDefinition(String name, JsonNode definition) {
@@ -212,7 +229,7 @@ public class ModelParityChecker {
 
       var holders = this.usages.get(name).stream()
           .limit(MAX_USAGES)
-          .map(user -> "`%s` (%s)".formatted(user, this.propertyJavaTypes.getOrDefault(user, "untyped")))
+          .map(user -> "`%s` (%s)".formatted(user, this.propertyJavaTypes.containsKey(user) ? code(this.propertyJavaTypes.get(user)) : "untyped"))
           .collect(Collectors.joining(", "));
       var more = this.usages.get(name).size() - MAX_USAGES;
       add(DifferenceCategory.UNTYPED_TYPE, name, null, kind, "held by " + holders + ((more > 0) ? " and %d more".formatted(more) : ""));
@@ -276,7 +293,7 @@ public class ModelParityChecker {
 
       var javaProperties = properties(javaType);
       var required = new HashSet<String>();
-      definition.path("required").forEach(property -> required.add(property.asText()));
+      definition.path("required").forEach(property -> required.add(property.asString()));
 
       var schemaProperties = new TreeMap<String, JsonNode>();
       definition.path("properties").properties().forEach(entry -> schemaProperties.put(entry.getKey(), entry.getValue()));
@@ -287,11 +304,11 @@ public class ModelParityChecker {
         var deprecated = propertySchema.path("deprecated").asBoolean(false) ? ", deprecated" : "";
 
         if ((javaProperty == null) && propertySchema.path("readOnly").asBoolean(false)) {
-          add(DifferenceCategory.COMPUTED_PROPERTY, name, property, parsed.describe() + deprecated, "-");
+          add(DifferenceCategory.COMPUTED_PROPERTY, name, property, code(parsed.describe()) + deprecated, "-");
         }
         else if (javaProperty == null) {
           this.propertyVerdicts.put(name + "." + property, Level.MISMATCH);
-          add(DifferenceCategory.MISSING_PROPERTY, name, property, parsed.describe() + (required.contains(property) ? ", required" : "") + deprecated, "-");
+          add(DifferenceCategory.MISSING_PROPERTY, name, property, code(parsed.describe()) + (required.contains(property) ? ", required" : "") + deprecated, "-");
         }
         else {
           compareProperty(name, property, parsed, deprecated, required.contains(property), javaProperty);
@@ -300,7 +317,7 @@ public class ModelParityChecker {
 
       javaProperties.forEach((property, javaProperty) -> {
         if (!schemaProperties.containsKey(property)) {
-          var difference = new ModelDifference(DifferenceCategory.JAVA_ONLY_PROPERTY, name, property, "-", describe(javaProperty.getPrimaryType()));
+          var difference = new ModelDifference(DifferenceCategory.JAVA_ONLY_PROPERTY, name, property, "-", code(describe(javaProperty.getPrimaryType())));
           this.javaOnlyProperties.add(difference);
           this.javaOnlyPropertyOwners.put(difference, javaType);
         }
@@ -308,8 +325,13 @@ public class ModelParityChecker {
 
       var additionalProperties = definition.path("additionalProperties");
 
-      if (additionalProperties.isBoolean() && additionalProperties.booleanValue() && !hasAnySetter(javaType)) {
-        add(DifferenceCategory.OPEN_TYPE, name, null, "`additionalProperties: true`", "no `@JsonAnySetter`");
+      if (additionalProperties.isBoolean() && additionalProperties.booleanValue()) {
+        if (!hasAnySetter(javaType)) {
+          add(DifferenceCategory.OPEN_TYPE, name, null, "`additionalProperties: true`", "no `@JsonAnySetter`");
+        }
+        else if (!hasAnnotatedMember(javaType, JsonAnyGetter.class)) {
+          add(DifferenceCategory.OPEN_TYPE, name, null, "`additionalProperties: true`", "`@JsonAnySetter` but no `@JsonAnyGetter`, so the extra properties are not written back");
+        }
       }
     }
 
@@ -320,60 +342,88 @@ public class ModelParityChecker {
       this.propertyJavaTypes.put(type + "." + property, describe(javaType));
 
       if (verdict.level() == Level.MISMATCH) {
-        add(DifferenceCategory.TYPE_MISMATCH, type, property, parsed.describe() + deprecated, "%s (%s)".formatted(describe(javaType), verdict.reason()));
+        add(DifferenceCategory.TYPE_MISMATCH, type, property, code(parsed.describe()) + deprecated, "%s (%s)".formatted(code(describe(javaType)), verdict.reason()));
       }
       else if (verdict.level() == Level.LOOSE) {
-        add(DifferenceCategory.LOOSE_TYPE, type, property, parsed.describe() + deprecated, "%s (%s)".formatted(describe(javaType), verdict.reason()));
+        add(DifferenceCategory.LOOSE_TYPE, type, property, code(parsed.describe()) + deprecated, "%s (%s)".formatted(code(describe(javaType)), verdict.reason()));
       }
 
-      discriminatedUnion(parsed.type()).ifPresent(union -> compareDiscriminator(type, property, union, javaType));
+      polymorphicUnion(parsed.type()).ifPresent(union -> compareDiscriminator(type, property, union, javaType));
 
-      var kind = kindOf(javaType);
       var javaNullable = isNullable(javaProperty);
+      var nulls = nullHandling(javaProperty);
 
       if (required && !parsed.nullable() && javaNullable) {
         add(DifferenceCategory.REQUIRED, type, property, "required", "`@Nullable`");
       }
-      else if (parsed.nullable() && !javaNullable && (kind != JavaKind.ARRAY) && (kind != JavaKind.MAP)) {
-        add(DifferenceCategory.REQUIRED, type, property, "may be null", javaType.isPrimitive() ? "primitive `%s`".formatted(describe(javaType)) : "non-null");
+      else if (parsed.nullable() && !javaNullable) {
+        if (javaType.isPrimitive()) {
+          add(DifferenceCategory.REQUIRED, type, property, "may be null", "primitive `%s`".formatted(describe(javaType)));
+        }
+        else if ((nulls == Nulls.AS_EMPTY) || (nulls == Nulls.SKIP)) {
+          add(DifferenceCategory.NULL_AS_EMPTY, type, property, "may be null", "`@JsonSetter(nulls = Nulls.%s)`".formatted(nulls.name()));
+        }
+        else {
+          add(DifferenceCategory.REQUIRED, type, property, "may be null", "non-null");
+        }
       }
     }
 
-    private Optional<Union> discriminatedUnion(SchemaType type) {
+    // A union, directly or as the items or values of a container; compared with the Java type's @JsonTypeInfo when it has one or a discriminator.
+    private Optional<Union> polymorphicUnion(SchemaType type) {
       return switch (type) {
-        case Union union when (union.discriminator() != null) ->
+        case Union union ->
             Optional.of(union);
         case ArrayOf array ->
-            discriminatedUnion(array.items());
+            polymorphicUnion(array.items());
+        case MapOf map ->
+            polymorphicUnion(map.values());
+        case NullableOf nullable ->
+            polymorphicUnion(nullable.type());
         default ->
             Optional.empty();
       };
     }
 
     private void compareDiscriminator(String type, String property, Union union, JavaType javaType) {
-      var discriminator = union.discriminator();
-      var target = (kindOf(javaType) == JavaKind.ARRAY) ? javaType.getContentType() : javaType;
+      var target = javaType;
+
+      while ((kindOf(target) == JavaKind.ARRAY) || (kindOf(target) == JavaKind.MAP)) {
+        target = target.getContentType();
+      }
 
       // A Map or Object holds every member untyped, which the type comparison already reports.
       if (kindOf(target) != JavaKind.OBJECT) {
         return;
       }
 
+      var discriminator = union.discriminator();
       var typeInfo = findAnnotation(target.getRawClass(), JsonTypeInfo.class);
-      var schemaSide = "by `%s`".formatted(discriminator.propertyName());
 
-      if (typeInfo == null) {
-        add(DifferenceCategory.DISCRIMINATOR, type, property, schemaSide, "`%s` has no `@JsonTypeInfo`".formatted(describe(target)));
+      if (discriminator == null) {
+        // Without a schema discriminator, pydantic still tells the members apart by a const or inline enum, which Jackson must map the same way.
+        if (typeInfo != null) {
+          compareImpliedDiscriminator(type, property, union, target, typeInfo);
+        }
+
         return;
       }
 
-      var javaProperty = typeInfo.property().isEmpty() ? typeInfo.use().getDefaultPropertyName() : typeInfo.property();
+      var schemaSide = "by `%s`".formatted(discriminator.propertyName());
+
+      if (typeInfo == null) {
+        add(DifferenceCategory.DISCRIMINATOR, type, property, schemaSide, "%s has no `@JsonTypeInfo`".formatted(code(describe(target))));
+        return;
+      }
+
+      var javaProperty = typeInfoProperty(typeInfo);
       var subtypes = subtypeNames(target.getRawClass());
+      var defaultImpl = defaultImpl(typeInfo);
       var missing = new ArrayList<String>();
       var mismatched = new ArrayList<String>();
 
       discriminator.mapping().forEach((value, schemaTypeName) -> {
-        var subtype = subtypes.get(value);
+        var subtype = subtypes.getOrDefault(value, defaultImpl);
 
         if (subtype == null) {
           missing.add("`%s` (%s)".formatted(value, schemaTypeName));
@@ -407,6 +457,66 @@ public class ModelParityChecker {
       add(DifferenceCategory.DISCRIMINATOR, type, property, schemaText.toString(), javaText.toString());
     }
 
+    // Each member's const or inline enum of the @JsonTypeInfo property needs a subtype mapping (or the defaultImpl) to the Java type of that member.
+    private void compareImpliedDiscriminator(String type, String property, Union union, JavaType target, JsonTypeInfo typeInfo) {
+      var javaProperty = typeInfoProperty(typeInfo);
+      var subtypes = subtypeNames(target.getRawClass());
+      var defaultImpl = defaultImpl(typeInfo);
+      var missing = new ArrayList<String>();
+      var mismatched = new ArrayList<String>();
+
+      for (var member : union.members()) {
+        if (!(member instanceof Ref ref) || !this.definitions.containsKey(ref.name())) {
+          continue;
+        }
+
+        var propertySchema = this.definitions.get(ref.name()).path("properties").path(javaProperty);
+
+        if (propertySchema.isMissingNode()) {
+          continue;
+        }
+
+        var values = switch (SchemaType.parse(propertySchema).type()) {
+          case Const constant ->
+              List.of(constant.value());
+          case InlineEnum inline ->
+              inline.values();
+          default ->
+              List.<String>of();
+        };
+        var memberJavaType = this.javaTypes.get(ref.name());
+
+        for (var value : values) {
+          var subtype = subtypes.getOrDefault(value, defaultImpl);
+
+          if (subtype == null) {
+            missing.add("`%s` (%s)".formatted(value, ref.name()));
+          }
+          // When Java has no class of the member's name, the member is merged or held untyped, which the type comparison reports.
+          else if ((memberJavaType != null) && (subtype != memberJavaType)) {
+            mismatched.add("`%s` to %s instead of %s".formatted(value, subtype.getSimpleName(), memberJavaType.getSimpleName()));
+          }
+        }
+      }
+
+      if (missing.isEmpty() && mismatched.isEmpty()) {
+        return;
+      }
+
+      var schemaText = new StringBuilder("by each member's `%s`".formatted(javaProperty));
+      var javaText = new StringBuilder("by `%s`".formatted(javaProperty));
+
+      if (!missing.isEmpty()) {
+        schemaText.append("; Java lacks ").append(String.join(", ", missing));
+      }
+
+      if (!mismatched.isEmpty()) {
+        javaText.append("; maps ").append(String.join(", ", mismatched));
+      }
+
+      add(DifferenceCategory.DISCRIMINATOR, type, property, schemaText.toString(), javaText.toString());
+    }
+
     private Verdict compare(SchemaType schemaType, JavaType javaType) {
       var kind = kindOf(javaType);
 
@@ -433,6 +543,8 @@ public class ModelParityChecker {
             (kind == JavaKind.MAP) ? within("values", compare(map.values(), javaType.getContentType())) : Verdict.mismatch("the schema has a free-form object");
         case Union union ->
             compareUnion(union, javaType);
+        case NullableOf nullable ->
+            javaType.isPrimitive() ? Verdict.mismatch("a primitive can't hold null") : compare(nullable.type(), javaType);
       };
     }
 
@@ -504,13 +616,8 @@ public class ModelParityChecker {
 
       return switch (kind) {
         case OBJECT -> {
-          if ((javaDefinition == null) && hasEveryProperty(javaType.getRawClass(), definition)) {
-            this.absorbed.computeIfAbsent(javaType.getRawClass(), type -> new TreeSet<>()).add(name);
-            yield Verdict.loose("%s has every property of %s".formatted(javaType.getRawClass().getSimpleName(), name));
-          }
-
           if (javaDefinition == null) {
-            yield Verdict.mismatch("no Java type for " + name);
+            yield compareMerged(name, definition, javaType);
           }
 
           yield javaType.getRawClass().isAssignableFrom(javaDefinition) ? Verdict.OK : Verdict.mismatch("doesn't accept " + javaDefinition.getSimpleName());
@@ -527,7 +634,8 @@ public class ModelParityChecker {
         case ARRAY ->
             within("items", tuple.items().stream().map(item -> compare(item, javaType.getContentType())).reduce(Verdict.OK, Verdict::worst));
         case OBJECT ->
-            Verdict.OK;
+            acceptsArray(javaType.getRawClass()) ? Verdict.OK : Verdict.mismatch("the schema has a tuple, but %s is read from an object".formatted(javaType.getRawClass()
+                .getSimpleName()));
         default ->
             Verdict.mismatch("the schema has a tuple");
       };
@@ -541,7 +649,9 @@ public class ModelParityChecker {
         var memberVerdict = compare(member, javaType);
 
         if (memberVerdict.level() == Level.MISMATCH) {
-          rejected.add(member.describe());
+          // The reason only adds something when it isn't the plain rejection itself, such as the field that keeps a merged subtype out.
+          rejected.add((memberVerdict.reason().startsWith("no Java type") || memberVerdict.reason().startsWith("doesn't accept")) ? code(member.describe()) : "%s (%s)"
+              .formatted(code(member.describe()), memberVerdict.reason()));
         }
         else if (memberVerdict.level() == Level.LOOSE) {
           loose.add(memberVerdict);
@@ -563,14 +673,43 @@ public class ModelParityChecker {
       };
     }
 
-    private boolean hasEveryProperty(Class<?> javaType, JsonNode definition) {
-      if (javaType.isInterface() || !definition.path("properties").isObject()) {
-        return false;
+    // A schema type without a Java class of its own can be merged into a Java class that maps every one of its properties to a type that holds it.
+    private Verdict compareMerged(String name, JsonNode definition, JavaType javaType) {
+      var raw = javaType.getRawClass();
+
+      if (raw.isInterface() || !definition.path("properties").isObject()) {
+        return Verdict.mismatch("no Java type for " + name);
       }
 
-      var javaProperties = properties(javaType).keySet();
+      var javaProperties = properties(raw);
 
-      return definition.path("properties").propertyStream().allMatch(entry -> javaProperties.contains(entry.getKey()));
+      if (!definition.path("properties").propertyStream().allMatch(entry -> javaProperties.containsKey(entry.getKey()))) {
+        return Verdict.mismatch("no Java type for " + name);
+      }
+
+      // A recursive schema type comes back here through its own properties; the comparison already in progress decides it.
+      var pair = name + "->" + raw.getName();
+
+      if (this.mergesInProgress.add(pair)) {
+        try {
+          for (var entry : (Iterable<Map.Entry<String, JsonNode>>) definition.path("properties").propertyStream()::iterator) {
+            var javaProperty = javaProperties.get(entry.getKey());
+            var verdict = compare(SchemaType.parse(entry.getValue()).type(), javaProperty.getPrimaryType());
+
+            if (verdict.level() == Level.MISMATCH) {
+              return Verdict.mismatch("%s can't hold %s.%s: %s, %s".formatted(raw.getSimpleName(), name, entry.getKey(), code(describe(javaProperty.getPrimaryType())), verdict
+                  .reason()));
+            }
+          }
+        }
+        finally {
+          this.mergesInProgress.remove(pair);
+        }
+      }
+
+      this.absorbed.computeIfAbsent(raw, type -> new TreeSet<>()).add(name);
+
+      return Verdict.loose("%s has every property of %s".formatted(raw.getSimpleName(), name));
     }
 
     private Verdict within(String part, Verdict verdict) {
@@ -621,8 +760,8 @@ public class ModelParityChecker {
         while (!refs.isEmpty()) {
           var node = refs.pop();
 
-          if (node.has("$ref") && node.get("$ref").isTextual()) {
-            this.usages.computeIfAbsent(SchemaType.refName(node.get("$ref").asText()), name -> new TreeSet<>()).add(owner + "." + entry.getKey());
+          if (node.has("$ref") && node.get("$ref").isString()) {
+            this.usages.computeIfAbsent(SchemaType.refName(node.get("$ref").asString()), name -> new TreeSet<>()).add(owner + "." + entry.getKey());
           }
 
           node.forEach(refs::push);
@@ -648,7 +787,10 @@ public class ModelParityChecker {
   }
 
   private Map<String, BeanPropertyDefinition> properties(Class<?> type) {
-    var description = this.mapper.getSerializationConfig().introspect(this.mapper.constructType(type));
+    var config = this.mapper.serializationConfig();
+    var javaType = this.mapper.constructType(type);
+    var introspector = config.classIntrospectorInstance().forOperation(config);
+    var description = introspector.introspectForSerialization(javaType, introspector.introspectClassAnnotations(javaType));
     var properties = new TreeMap<String, BeanPropertyDefinition>();
     description.findProperties().stream().filter(BeanPropertyDefinition::couldSerialize).forEach(property -> properties.put(property.getName(), property));
 
@@ -670,7 +812,7 @@ public class ModelParityChecker {
         throw new IllegalStateException("Enum constant %s.%s has no field".formatted(enumType.getName(), name), e);
       }
 
-      values.add(this.mapper.valueToTree(constant).asText());
+      values.add(this.mapper.valueToTree(constant).asString());
     }
 
     return values;
@@ -678,7 +820,7 @@ public class ModelParityChecker {
 
   private static List<String> values(JsonNode definition) {
     var values = new ArrayList<String>();
-    definition.path("enum").forEach(value -> values.add(value.asText()));
+    definition.path("enum").forEach(value -> values.add(value.asString()));
 
     return values;
   }
@@ -756,21 +898,69 @@ public class ModelParityChecker {
     return type.isEnum() || (!type.isInterface() && !Modifier.isAbstract(type.getModifiers()));
   }
 
-  // @JsonAnySetter on the type, a supertype or one of their nested types (the builder of a @Jacksonized type).
-  private static boolean hasAnySetter(Class<?> type) {
-    for (var current = type; (current != null) && (current != Object.class); current = current.getSuperclass()) {
-      var candidates = new ArrayList<Class<?>>(List.of(current));
-      candidates.addAll(List.of(current.getDeclaredClasses()));
+  // @JsonAnySetter on the class Jackson reads into: the @JsonPOJOBuilder builder of a @Jacksonized type, or else the type, and their superclasses.
+  private boolean hasAnySetter(Class<?> type) {
+    var config = this.mapper.deserializationConfig();
+    var introspector = config.classIntrospectorInstance().forOperation(config);
+    var annotated = introspector.introspectClassAnnotations(this.mapper.constructType(type));
+    var builder = config.getAnnotationIntrospector().findPOJOBuilder(config, annotated);
 
-      for (var candidate : candidates) {
-        if (Stream.<AnnotatedElement>concat(Stream.of(candidate.getDeclaredMethods()), Stream.of(candidate.getDeclaredFields()))
-            .anyMatch(member -> member.isAnnotationPresent(JsonAnySetter.class))) {
-          return true;
-        }
+    return hasAnnotatedMember((builder != null) ? builder : type, JsonAnySetter.class);
+  }
+
+  private static boolean hasAnnotatedMember(Class<?> type, Class<? extends Annotation> annotation) {
+    for (var current = type; (current != null) && (current != Object.class); current = current.getSuperclass()) {
+      if (Stream.<AnnotatedElement>concat(Stream.of(current.getDeclaredMethods()), Stream.of(current.getDeclaredFields()))
+          .anyMatch(member -> member.isAnnotationPresent(annotation))) {
+        return true;
       }
     }
 
     return false;
+  }
+
+  // A @JsonFormat(shape = ARRAY) class, or one with a delegating creator that takes a collection or an array.
+  private static boolean acceptsArray(Class<?> type) {
+    var format = findAnnotation(type, JsonFormat.class);
+
+    if ((format != null) && (format.shape() == JsonFormat.Shape.ARRAY)) {
+      return true;
+    }
+
+    return Stream.<java.lang.reflect.Executable>concat(Stream.of(type.getDeclaredConstructors()), Stream.of(type.getDeclaredMethods())
+        .filter(method -> Modifier.isStatic(method.getModifiers())))
+        .filter(creator -> creator.isAnnotationPresent(JsonCreator.class) && (creator.getParameterCount() == 1))
+        .filter(creator -> creator.getAnnotation(JsonCreator.class).mode() != JsonCreator.Mode.PROPERTIES)
+        .map(creator -> creator.getParameterTypes()[0])
+        .anyMatch(parameter -> parameter.isArray() || Collection.class.isAssignableFrom(parameter));
+  }
+
+  // The null handling of @JsonSetter(nulls = ...) on the field, getter or setter (Lombok copies it to the builder of a @Jacksonized type).
+  private static @Nullable Nulls nullHandling(BeanPropertyDefinition property) {
+    var members = Stream.of(property.getField(), property.getGetter(), property.getSetter())
+        .filter(java.util.Objects::nonNull)
+        .map(member -> member.getAnnotation(JsonSetter.class))
+        .filter(java.util.Objects::nonNull)
+        .map(JsonSetter::nulls)
+        .filter(nulls -> nulls != Nulls.DEFAULT)
+        .toList();
+
+    return members.isEmpty() ? null : members.get(0);
+  }
+
+  private static String typeInfoProperty(JsonTypeInfo typeInfo) {
+    return typeInfo.property().isEmpty() ? typeInfo.use().getDefaultPropertyName() : typeInfo.property();
+  }
+
+  private static @Nullable Class<?> defaultImpl(JsonTypeInfo typeInfo) {
+    var defaultImpl = typeInfo.defaultImpl();
+
+    return ((defaultImpl == JsonTypeInfo.class) || (defaultImpl == Void.class)) ? null : defaultImpl;
+  }
+
+  // A literal type expression, as a code span so that GitHub doesn't read List<TableCell> as an HTML tag.
+  private static String code(String text) {
+    return "`" + text + "`";
   }
 
   private static <A extends Annotation> @Nullable A findAnnotation(Class<?> type, Class<A> annotationType) {

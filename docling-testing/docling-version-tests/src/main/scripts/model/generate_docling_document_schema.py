@@ -53,6 +53,14 @@ def add_computed_fields(schema, definition, model):
         schema.setdefault("$defs", {}).setdefault(name, nested)
 
 
+def check_computed_fields(schema):
+    """Fail if a computed field the parity check relies on is missing, so the Java fixtures' hand-written readOnly can't hide a broken generator."""
+    grid = schema.get("$defs", {}).get("TableData", {}).get("properties", {}).get("grid")
+
+    if not grid or grid.get("readOnly") is not True:
+        raise SystemExit("TableData.grid is missing from the generated schema or is not marked readOnly")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", required=True, help="The JSON file to write.")
@@ -69,6 +77,8 @@ def main():
 
         if len(candidates) == 1:
             add_computed_fields(schema, definition, next(iter(candidates)))
+
+    check_computed_fields(schema)
 
     with open(args.output, "w", encoding="utf-8", newline="\n") as out:
         json.dump(schema, out, ensure_ascii=False, indent=2, sort_keys=True)

@@ -1,4 +1,4 @@
-package ai.docling.client.tester.model.domain;
+package ai.docling.client.tester.parity.domain;
 
 import java.util.Comparator;
 
@@ -27,7 +27,7 @@ public record ModelDifference(
       .thenComparing(difference -> (difference.property() != null) ? difference.property() : "");
 
   /**
-   * @return a single line that identifies this difference, used for the fingerprint of a report
+   * @return a single line that identifies this difference, for logs and tests
    */
   public String line() {
     return String.join("\t", this.category.name(), this.type, (this.property != null) ? this.property : "", this.schema, this.java);

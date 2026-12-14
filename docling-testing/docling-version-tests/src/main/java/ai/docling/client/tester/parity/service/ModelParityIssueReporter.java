@@ -1,43 +1,39 @@
-package ai.docling.client.tester.model.service;
+package ai.docling.client.tester.parity.service;
 
 import java.io.IOException;
 import java.util.Optional;
-import java.util.Spliterator;
-import java.util.Spliterators;
-import java.util.regex.Pattern;
-import java.util.stream.StreamSupport;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
-import org.jspecify.annotations.Nullable;
 import org.kohsuke.github.GHIssue;
+import org.kohsuke.github.GHIssueComment;
 import org.kohsuke.github.GHIssueState;
 import org.kohsuke.github.GHRepository;
 import org.kohsuke.github.GitHubBuilder;
 
 import ai.docling.client.tester.config.Config;
-import ai.docling.client.tester.model.domain.ModelParityReport;
+import ai.docling.client.tester.parity.domain.ModelParityReport;
 
 import io.quarkus.logging.Log;
 
 /**
  * Keeps one open GitHub issue in step with the model parity report.
  * <p>
- * When the Java model differs from the schema, it opens the issue, or updates the title and description of the open one. It comments only when the
- * differences themselves changed, so that a docling-core bump that changes nothing doesn't notify anyone. When the Java model matches the schema again,
- * it comments on the open issue and closes it.
+ * While the report has drift findings or notes, it opens the issue, or updates the title and description of the open one in place, without commenting.
+ * Once a report is empty, it comments with the checked docling-core version and closes the issue, keeping the last report in the description. If a later
+ * report has findings again, it opens a new issue.
+ * <p>
+ * The issue is recognized by {@link #BODY_MARKER} in its description, not by its title, so renaming it doesn't create a duplicate.
  */
 @ApplicationScoped
 public class ModelParityIssueReporter {
   static final String TITLE_PREFIX = "[Docling Core Model Parity]";
   static final String LABEL_AUTOMATION = "automation";
   static final String LABEL_MODULE_DOCLING_CORE = "module:docling-core";
+  static final String BODY_MARKER = "<!-- docling-java:model-parity-issue -->";
 
   // GitHub rejects issue bodies over 65,536 characters.
   static final int MAX_BODY_LENGTH = 60_000;
-
-  private static final String FINGERPRINT_MARKER = "<!-- docling-model-parity-fingerprint: %s -->";
-  private static final Pattern FINGERPRINT = Pattern.compile("<!-- docling-model-parity-fingerprint: ([0-9a-f]+) -->");
 
   private final Config config;
 
@@ -57,10 +53,7 @@ public class ModelParityIssueReporter {
 
     if (report.isInSync()) {
       if (existing.isPresent()) {
-        var issue = existing.get();
-        issue.comment("%s. Closing this issue.".formatted(report.summary()));
-        issue.close();
-        Log.infof("Closed the model parity GitHub issue: %s", issue.getHtmlUrl());
+        close(existing.get(), report);
       }
 
       return;
@@ -80,7 +73,6 @@ public class ModelParityIssueReporter {
     }
 
     var issue = existing.get();
-    var previousFingerprint = fingerprintOf(issue.getBody());
 
     if (!title.equals(issue.getTitle())) {
       issue.setTitle(title);
@@ -88,14 +80,10 @@ public class ModelParityIssueReporter {
 
     if (!body.equals(issue.getBody())) {
       issue.setBody(body);
-    }
-
-    if (!report.fingerprint().equals(previousFingerprint)) {
-      issue.comment("The differences changed: %s. The description has the current report.".formatted(report.summary()));
-      Log.infof("Updated the model parity GitHub issue with new differences: %s", issue.getHtmlUrl());
+      Log.infof("Updated the model parity GitHub issue: %s", issue.getHtmlUrl());
     }
     else {
-      Log.infof("The differences are unchanged; the model parity GitHub issue is current: %s", issue.getHtmlUrl());
+      Log.infof("The model parity GitHub issue is current: %s", issue.getHtmlUrl());
     }
   }
 
@@ -105,20 +93,47 @@ public class ModelParityIssueReporter {
     return github.getRepository(this.config.github().issueCreation().repoPath());
   }
 
+  // A previous run may have commented and then failed to close, so the comment is only posted once.
+  private static void close(GHIssue issue, ModelParityReport report) throws IOException {
+    var comment = formatClosingComment(report);
+    var commented = false;
+
+    for (GHIssueComment existing : issue.queryComments().list()) {
+      if (comment.equals(existing.getBody())) {
+        commented = true;
+        break;
+      }
+    }
+
+    if (!commented) {
+      issue.comment(comment);
+    }
+
+    issue.close();
+    Log.infof("Closed the model parity GitHub issue: %s", issue.getHtmlUrl());
+  }
+
+  // GitHub's issues endpoint also returns pull requests, so those are skipped.
   private static Optional<GHIssue> findExistingIssue(GHRepository repo) {
-    var openAutomationIssues = repo.queryIssues()
+    for (var issue : repo.queryIssues()
         .state(GHIssueState.OPEN)
         .label(LABEL_AUTOMATION)
-        .list();
+        .label(LABEL_MODULE_DOCLING_CORE)
+        .list()) {
+      if (!issue.isPullRequest() && (issue.getBody() != null) && issue.getBody().contains(BODY_MARKER)) {
+        return Optional.of(issue);
+      }
+    }
 
-    // Streams lazily, so paging stops at the first match.
-    return StreamSupport.stream(Spliterators.spliteratorUnknownSize(openAutomationIssues.iterator(), Spliterator.ORDERED), false)
-        .filter(issue -> (issue.getTitle() != null) && issue.getTitle().startsWith(TITLE_PREFIX))
-        .findFirst();
+    return Optional.empty();
   }
 
   static String formatTitle(ModelParityReport report) {
-    return "%s Java model lags behind docling-core %s".formatted(TITLE_PREFIX, report.doclingCoreVersion());
+    return "%s Comparison with docling-core %s".formatted(TITLE_PREFIX, report.doclingCoreVersion());
+  }
+
+  static String formatClosingComment(ModelParityReport report) {
+    return "Checked docling-core %s: no drift findings and no notes. Closing this issue.".formatted(report.doclingCoreVersion());
   }
 
   static String formatBody(ModelParityReport report) {
@@ -126,11 +141,13 @@ public class ModelParityIssueReporter {
 
         ---
 
-        Reported by the weekly Version tests workflow. To reproduce locally, run `./gradlew --no-daemon :docling-version-tests:checkDoclingModelParity` (Gradle on JDK 21+). This issue is updated while the differences remain and closed once the Java model matches the schema.
+        Reported by the weekly Version tests workflow, which checks `main` with the docling-core version pinned in its `gradle.properties`. This description is updated in place while drift findings or notes remain. The issue is closed once a run finds neither, and a new one is opened if they come back.
+
+        To reproduce, run `./gradlew --no-daemon :docling-version-tests:reportDoclingModelParity` (the weekly report, which succeeds with findings) or `:docling-version-tests:checkDoclingModelParity` (the strict check, which fails on drift findings) on JDK 21+.
 
         %s
         """
-        .formatted(FINGERPRINT_MARKER.formatted(report.fingerprint()));
+        .formatted(BODY_MARKER);
     var markdown = report.toMarkdown();
     var room = MAX_BODY_LENGTH - footer.length();
 
@@ -140,15 +157,5 @@ public class ModelParityIssueReporter {
     }
 
     return markdown + footer;
-  }
-
-  static @Nullable String fingerprintOf(@Nullable String body) {
-    if (body == null) {
-      return null;
-    }
-
-    var matcher = FINGERPRINT.matcher(body);
-
-    return matcher.find() ? matcher.group(1) : null;
   }
 }

@@ -1,0 +1,178 @@
+package ai.docling.client.tester.parity.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.tuple;
+
+import tools.jackson.databind.json.JsonMapper;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import ai.docling.client.tester.parity.domain.DifferenceCategory;
+import ai.docling.client.tester.parity.domain.ModelDifference;
+import ai.docling.client.tester.parity.domain.ModelParityReport;
+
+class ModelParityCheckerTests {
+  private static final JsonMapper MAPPER = JsonMapper.builder().build();
+
+  private final ModelParityChecker checker = new ModelParityChecker(MAPPER);
+
+  @Test
+  void findsNoDriftWhenTheJavaModelMatches() {
+    var report = check(ParityFixtures.SCHEMA, ParityFixtures.InSync.Doc.class);
+
+    assertThat(report.hasDrift()).isFalse();
+    assertThat(report.schemaVersion()).isEqualTo("1.2.0");
+    assertThat(report.javaModel()).isEqualTo(ParityFixtures.InSync.Doc.class.getName());
+    // The inline label enum has no schema type of its own, as with DocItemLabel.
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type)
+        .containsExactly(
+            tuple(DifferenceCategory.JAVA_ONLY_TYPE, "Label")
+        );
+  }
+
+  @Test
+  void reportsEveryKindOfDrift() {
+    var report = check(ParityFixtures.SCHEMA, ParityFixtures.Drifted.Doc.class);
+
+    assertThat(report.hasDrift()).isTrue();
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::schema, ModelDifference::java)
+        .containsExactly(
+            tuple(DifferenceCategory.MISSING_TYPE, "Origin", null, "object, used by `Doc.origin`", "-"), tuple(DifferenceCategory.MISSING_TYPE, "PictureItem", null, "object, used by `Doc.items`", "-"), tuple(DifferenceCategory.MISSING_PROPERTY, "Doc", "origin", "`Origin | null`", "-"), tuple(DifferenceCategory.MISSING_PROPERTY, "Doc", "version", "`string`", "-"), tuple(DifferenceCategory.TYPE_MISMATCH, "Doc", "items", "`array<TextItem | PictureItem>`", "`List<Item>` (items: doesn't accept `PictureItem`)"), tuple(DifferenceCategory.TYPE_MISMATCH, "TextItem", "label", "`enum [text, title]`", "`Label` (lacks `title`)"), tuple(DifferenceCategory.TYPE_MISMATCH, "TextItem", "text", "`string`", "`Integer` (the schema has a string)"), tuple(DifferenceCategory.ENUM_VALUES, "Script", null, "`super`", "`extra`"), tuple(DifferenceCategory.DISCRIMINATOR, "Doc", "items", "by `kind`; Java lacks `picture` (PictureItem)", "by `type`; only in Java: `note`"), tuple(DifferenceCategory.REQUIRED, "Doc", "name", "required", "`@Nullable`"), tuple(DifferenceCategory.REQUIRED, "Meta", "summary", "may be null", "non-null"), tuple(DifferenceCategory.OPEN_TYPE, "Meta", null, "`additionalProperties: true`", "no `@JsonAnySetter`"), tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "TextItem", "legacy", "-", "`String`"), tuple(DifferenceCategory.JAVA_ONLY_TYPE, "Label", null, "-", "enum"), tuple(DifferenceCategory.UNTYPED_TYPE, "Layer", null, "enum [body, furniture]", "held by `Doc.layer` (`String`)"), tuple(DifferenceCategory.LOOSE_TYPE, "Doc", "layer", "`Layer`", "`String` (a string instead of an enum)")
+        );
+  }
+
+  @Test
+  void acceptsASubtypeMergedIntoItsBaseAndIgnoresMissingComputedProperties() {
+    var report = check(ParityFixtures.MERGED_SCHEMA, ParityFixtures.Merged.Table.class);
+
+    assertThat(report.hasDrift()).isFalse();
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::java)
+        .containsExactly(
+            tuple(DifferenceCategory.COMPUTED_PROPERTY, "Table", "grid", "-"), tuple(DifferenceCategory.UNTYPED_TYPE, "RichCell", null, "held by `Table.cells` (`List<Cell>`)"), tuple(DifferenceCategory.LOOSE_TYPE, "Table", "cells", "`List<Cell>` (items: Cell has every property of RichCell)")
+        );
+  }
+
+  @Test
+  void rejectsAMergedSubtypeWhosePropertyTypeDiffers() {
+    var report = check(ParityFixtures.MERGED_SCHEMA_WITH_MISMATCHED_REF, ParityFixtures.MismatchedMerge.Table.class);
+
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::java)
+        .containsExactly(
+            tuple(DifferenceCategory.MISSING_TYPE, "RichCell", null, "-"), tuple(DifferenceCategory.TYPE_MISMATCH, "Table", "cells", "`List<Cell>` (items: doesn't accept `RichCell` (Cell can't hold RichCell.ref: `String`, the schema has an integer))"), tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "Cell", "ref", "`String`"), tuple(DifferenceCategory.COMPUTED_PROPERTY, "Table", "grid", "-")
+        );
+  }
+
+  @Test
+  void comparesARecursiveMergedTypeOnce() {
+    var report = check(ParityFixtures.RECURSIVE_MERGED_SCHEMA, ParityFixtures.RecursiveMerge.Forest.class);
+
+    assertThat(report.hasDrift()).isFalse();
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property)
+        .contains(
+            tuple(DifferenceCategory.LOOSE_TYPE, "Forest", "tree")
+        );
+  }
+
+  @Test
+  void checksTheEffectiveNullHandlingOfCollectionsAndMaps() {
+    var report = check(ParityFixtures.NULLS_SCHEMA, ParityFixtures.NullHandling.Doc.class);
+
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::schema, ModelDifference::java)
+        .containsExactly(
+            tuple(DifferenceCategory.REQUIRED, "Doc", "pages", "may be null", "non-null"), tuple(DifferenceCategory.NULL_AS_EMPTY, "Doc", "groups", "may be null", "`@JsonSetter(nulls = Nulls.AS_EMPTY)`")
+        );
+    assertThat(DifferenceCategory.NULL_AS_EMPTY.drift()).isFalse();
+  }
+
+  @Test
+  void checksImpliedDiscriminatorsAgainstTheJacksonSubtypeMappings() {
+    var report = check(ParityFixtures.IMPLIED_DISCRIMINATOR_SCHEMA, ParityFixtures.ImpliedDiscriminator.Doc.class);
+
+    // The group labels without a mapping fall back to defaultImpl, so only the texts are reported.
+    assertThat(report.differences())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.DISCRIMINATOR)
+        .extracting(ModelDifference::type, ModelDifference::property, ModelDifference::schema, ModelDifference::java)
+        .containsExactly(
+            tuple("Doc", "texts", "by each member's `label`; Java lacks `table` (TextItem)", "by `label`; maps `title` to TextItem instead of TitleItem")
+        );
+  }
+
+  @Test
+  void rejectsATupleForAClassReadFromAnObjectButAcceptsAList() {
+    var report = check(ParityFixtures.TUPLE_SCHEMA, ParityFixtures.Tuples.Page.class);
+
+    assertThat(report.differences())
+        .filteredOn(difference -> difference.category().drift())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::schema, ModelDifference::java)
+        .containsExactly(
+            tuple(DifferenceCategory.TYPE_MISMATCH, "Page", "size", "`[number, number]`", "`Size` (the schema has a tuple, but Size is read from an object)")
+        );
+  }
+
+  @Test
+  void looksForAnySettersOnTheClassJacksonReadsIntoAndForAnyGetters() {
+    var report = check(ParityFixtures.OPEN_TYPES_SCHEMA, ParityFixtures.OpenTypes.Doc.class);
+
+    assertThat(report.differences())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.OPEN_TYPE)
+        .extracting(ModelDifference::type, ModelDifference::java)
+        .containsExactly(
+            tuple("ScopedMeta", "no `@JsonAnySetter`"), tuple("WriteLessMeta", "`@JsonAnySetter` but no `@JsonAnyGetter`, so the extra properties are not written back")
+        );
+  }
+
+  @Test
+  void keepsACustomMetadataKeyThroughARoundTripWhenTheCheckerAcceptsTheType() {
+    var meta = MAPPER.readValue("{\"summary\": \"A table\", \"docling_legacy__misc\": {\"source\": \"ocr\"}}", ParityFixtures.OpenTypes.BuiltMeta.class);
+
+    assertThat(MAPPER.readTree(MAPPER.writeValueAsString(meta)))
+        .isEqualTo(MAPPER.readTree("{\"summary\": \"A table\", \"docling_legacy__misc\": {\"source\": \"ocr\"}}"));
+  }
+
+  @Test
+  void readsTheSchemaFromAFile(@TempDir Path directory) throws IOException {
+    var schemaFile = Files.writeString(directory.resolve("DoclingDocument.json"), ParityFixtures.SCHEMA);
+
+    var report = this.checker.check(schemaFile, ParityFixtures.InSync.Doc.class, "2.108.0");
+
+    assertThat(report.doclingCoreVersion()).isEqualTo("2.108.0");
+    assertThat(report.hasDrift()).isFalse();
+  }
+
+  @Test
+  void rejectsSomethingThatIsNotTheSchemaOfAModel() {
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> check("{\"type\": \"object\", \"additionalProperties\": true}", ParityFixtures.InSync.Doc.class))
+        .withMessageContaining("no properties");
+  }
+
+  @Test
+  void comparesTheRealJavaModelWithoutFailing() {
+    var report = check("""
+        {"title": "DoclingDocument", "required": ["name"], "properties": {"name": {"type": "string"}}}
+        """, ai.docling.core.DoclingDocument.class);
+
+    assertThat(report.javaModel()).isEqualTo("ai.docling.core.DoclingDocument");
+    assertThat(report.differences())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.JAVA_ONLY_PROPERTY)
+        .extracting(ModelDifference::type, ModelDifference::property)
+        .contains(tuple("DoclingDocument", "texts"), tuple("DoclingDocument", "version"))
+        .doesNotContain(tuple("DoclingDocument", "name"));
+  }
+
+  private ModelParityReport check(String schema, Class<?> rootType) {
+    return this.checker.check(MAPPER.readTree(schema), rootType, "2.108.0");
+  }
+}

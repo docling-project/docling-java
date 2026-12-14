@@ -77,8 +77,10 @@ registerServeVersionsTask(
 )
 
 // The Java model parity check (#765): the JSON Schema of DoclingDocument at the docling-core version that doclingCoreVersion pins, which the
-// application's `model-parity` subcommand compares with the classes of :docling-core. The weekly Version tests workflow runs it and keeps a GitHub issue
-// open while they differ; it is not wired into any ordinary build task.
+// application's `model-parity` subcommand compares with the classes of :docling-core. Neither task is wired into any ordinary build task.
+// - checkDoclingModelParity is the strict local check: it fails on drift findings (notes alone don't fail it).
+// - reportDoclingModelParity is what the weekly Version tests workflow runs: it succeeds with findings and fails only when the check itself fails. With
+//   -PdoclingModelParity.createGithubIssue=true it also keeps the GitHub issue in step with the report (it needs GITHUB_TOKEN).
 val pinnedDoclingCoreVersion = providers.gradleProperty("doclingCoreVersion")
 
 val generateDoclingDocumentSchema = tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateDoclingDocumentSchema") {
@@ -89,24 +91,38 @@ val generateDoclingDocumentSchema = tasks.register<ai.docling.gradle.python.RunP
   outputDirectory = layout.buildDirectory.dir("generated/data/doclingDocumentSchema")
 }
 
-tasks.register<JavaExec>("checkDoclingModelParity") {
-  group = "verification"
-  description = "Compares the Java model in :docling-core with the JSON Schema of DoclingDocument at doclingCoreVersion and fails if they differ."
-  dependsOn(tasks.named("quarkusBuild"))
-  classpath(layout.buildDirectory.file("quarkus-app/quarkus-run.jar"))
-  mainClass = "io.quarkus.bootstrap.runner.QuarkusEntryPoint"
-  javaLauncher = javaToolchains.launcherFor(java.toolchain)
-  // Locals, so the argument provider captures no script object (configuration cache).
-  val schema = generateDoclingDocumentSchema.flatMap { it.outputFile }
-  val version = providers.gradleProperty("doclingCoreVersion")
-  val report = layout.buildDirectory.file("reports/model-parity/model-parity.md")
-  inputs.file(schema)
-  argumentProviders.add(CommandLineArgumentProvider {
-    listOf(
-      "model-parity",
-      "--schema", schema.get().asFile.absolutePath,
-      "--docling-core-version", version.get(),
-      "--report-output", report.get().asFile.absolutePath
-    )
-  })
-}
+fun registerModelParityTask(taskName: String, taskDescription: String, reportOnly: Boolean) =
+  tasks.register<JavaExec>(taskName) {
+    group = "verification"
+    description = taskDescription
+    dependsOn(tasks.named("quarkusBuild"))
+    classpath(layout.buildDirectory.file("quarkus-app/quarkus-run.jar"))
+    mainClass = "io.quarkus.bootstrap.runner.QuarkusEntryPoint"
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    // Locals, so the argument provider captures no script object (configuration cache).
+    val schema = generateDoclingDocumentSchema.flatMap { it.outputFile }
+    val version = pinnedDoclingCoreVersion
+    val report = layout.buildDirectory.file("reports/model-parity/model-parity.md")
+    val createGithubIssue = providers.gradleProperty("doclingModelParity.createGithubIssue").map { it.toBoolean() }.orElse(false)
+    inputs.file(schema)
+    argumentProviders.add(CommandLineArgumentProvider {
+      listOf(
+        "model-parity",
+        "--schema", schema.get().asFile.absolutePath,
+        "--docling-core-version", version.get(),
+        "--report-output", report.get().asFile.absolutePath
+      ) + (if (reportOnly) listOf("--report-only") else listOf()) + (if (reportOnly && createGithubIssue.get()) listOf("--create-github-issue") else listOf())
+    })
+  }
+
+registerModelParityTask(
+  "checkDoclingModelParity",
+  "Compares the Java model in :docling-core with the JSON Schema of DoclingDocument at doclingCoreVersion and fails on drift findings.",
+  false
+)
+
+registerModelParityTask(
+  "reportDoclingModelParity",
+  "Writes the model parity report for doclingCoreVersion and succeeds with findings; fails only if the check itself fails.",
+  true
+)

@@ -22,7 +22,7 @@ import ai.docling.client.tester.client.RegistryClientFactory;
 import ai.docling.client.tester.domain.Tags;
 import ai.docling.client.tester.domain.TagsTestRequest;
 import ai.docling.client.tester.domain.TagsTestResults;
-import ai.docling.client.tester.model.command.ModelParityCommand;
+import ai.docling.client.tester.parity.command.ModelParityCommand;
 import ai.docling.client.tester.service.NamedThreadFactory;
 import ai.docling.client.tester.service.TagsTester;
 import ai.docling.client.tester.service.results.ResultsHandlers;

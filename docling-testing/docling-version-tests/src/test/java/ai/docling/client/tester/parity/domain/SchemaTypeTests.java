@@ -1,31 +1,30 @@
-package ai.docling.client.tester.model.domain;
+package ai.docling.client.tester.parity.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
-import java.io.IOException;
+import tools.jackson.databind.json.JsonMapper;
+
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import ai.docling.client.tester.model.domain.SchemaType.AnyValue;
-import ai.docling.client.tester.model.domain.SchemaType.ArrayOf;
-import ai.docling.client.tester.model.domain.SchemaType.Const;
-import ai.docling.client.tester.model.domain.SchemaType.Discriminator;
-import ai.docling.client.tester.model.domain.SchemaType.InlineEnum;
-import ai.docling.client.tester.model.domain.SchemaType.MapOf;
-import ai.docling.client.tester.model.domain.SchemaType.Parsed;
-import ai.docling.client.tester.model.domain.SchemaType.Ref;
-import ai.docling.client.tester.model.domain.SchemaType.Scalar;
-import ai.docling.client.tester.model.domain.SchemaType.Tuple;
-import ai.docling.client.tester.model.domain.SchemaType.Union;
+import ai.docling.client.tester.parity.domain.SchemaType.AnyValue;
+import ai.docling.client.tester.parity.domain.SchemaType.ArrayOf;
+import ai.docling.client.tester.parity.domain.SchemaType.Const;
+import ai.docling.client.tester.parity.domain.SchemaType.Discriminator;
+import ai.docling.client.tester.parity.domain.SchemaType.InlineEnum;
+import ai.docling.client.tester.parity.domain.SchemaType.MapOf;
+import ai.docling.client.tester.parity.domain.SchemaType.NullableOf;
+import ai.docling.client.tester.parity.domain.SchemaType.Parsed;
+import ai.docling.client.tester.parity.domain.SchemaType.Ref;
+import ai.docling.client.tester.parity.domain.SchemaType.Scalar;
+import ai.docling.client.tester.parity.domain.SchemaType.Tuple;
+import ai.docling.client.tester.parity.domain.SchemaType.Union;
 
 class SchemaTypeTests {
-  private static final ObjectMapper MAPPER = new ObjectMapper();
+  private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
   @Test
   void parsesReferencesAndScalars() {
@@ -83,6 +82,30 @@ class SchemaTypeTests {
   }
 
   @Test
+  void keepsWhetherArrayItemsMayBeNull() {
+    assertThat(parse("{\"type\": \"array\", \"items\": {\"type\": \"string\"}}").type()).isEqualTo(new ArrayOf(new Scalar("string")));
+    assertThat(parse("{\"type\": \"array\", \"items\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}]}}"))
+        .isEqualTo(new Parsed(new ArrayOf(new NullableOf(new Scalar("string"))), false))
+        .extracting(Parsed::describe)
+        .isEqualTo("array<string | null>");
+  }
+
+  @Test
+  void keepsWhetherMapValuesMayBeNull() {
+    assertThat(parse("{\"type\": \"object\", \"additionalProperties\": {\"type\": \"number\"}}").type()).isEqualTo(new MapOf(new Scalar("number")));
+    assertThat(parse("{\"type\": \"object\", \"additionalProperties\": {\"anyOf\": [{\"type\": \"number\"}, {\"type\": \"null\"}]}}").type())
+        .isEqualTo(new MapOf(new NullableOf(new Scalar("number"))));
+  }
+
+  @Test
+  void keepsWhetherTuplePositionsMayBeNull() {
+    assertThat(parse("""
+        {"type": "array", "prefixItems": [{"type": "integer"}, {"anyOf": [{"type": "integer"}, {"type": "null"}]}]}
+        """).type())
+        .isEqualTo(new Tuple(List.of(new Scalar("integer"), new NullableOf(new Scalar("integer")))));
+  }
+
+  @Test
   void parsesAListOfTypes() {
     assertThat(parse("{\"type\": [\"string\", \"null\"]}")).isEqualTo(new Parsed(new Scalar("string"), true));
     assertThat(parse("{\"type\": [\"string\", \"integer\"]}").describe()).isEqualTo("string | integer");
@@ -96,13 +119,6 @@ class SchemaTypeTests {
   }
 
   private static Parsed parse(String json) {
-    try {
-      JsonNode node = MAPPER.readTree(json);
-
-      return SchemaType.parse(node);
-    }
-    catch (IOException e) {
-      throw new IllegalArgumentException(e);
-    }
+    return SchemaType.parse(MAPPER.readTree(json));
   }
 }

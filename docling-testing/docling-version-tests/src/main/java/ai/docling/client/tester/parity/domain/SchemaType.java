@@ -1,4 +1,7 @@
-package ai.docling.client.tester.model.domain;
+package ai.docling.client.tester.parity.domain;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -8,9 +11,6 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 
 /**
  * The shape of a value in the JSON Schema that pydantic generates, reduced to what the parity check compares.
@@ -146,6 +146,20 @@ public sealed interface SchemaType {
   }
 
   /**
+   * A value inside a container (an array item, a tuple position or a map value) that may also be {@code null}. A property's own nullability is kept in
+   * {@link Parsed#nullable()} instead.
+   *
+   * @param type the type, without {@code null}
+   */
+  record NullableOf(
+      SchemaType type) implements SchemaType {
+    @Override
+    public String describe() {
+      return this.type.describe() + " | null";
+    }
+  }
+
+  /**
    * The {@code discriminator} of a union.
    *
    * @param propertyName the property whose value selects the member
@@ -171,6 +185,13 @@ public sealed interface SchemaType {
     public String describe() {
       return this.nullable ? this.type.describe() + " | null" : this.type.describe();
     }
+
+    /**
+     * @return the type as the item or value of a container: wrapped in {@link NullableOf} when null is allowed, unless it is only {@code null}
+     */
+    public SchemaType contained() {
+      return (this.nullable && !((this.type instanceof Scalar scalar) && "null".equals(scalar.jsonType()))) ? new NullableOf(this.type) : this.type;
+    }
   }
 
   /**
@@ -181,7 +202,7 @@ public sealed interface SchemaType {
    */
   static Parsed parse(JsonNode node) {
     if (node.has("$ref")) {
-      return new Parsed(new Ref(refName(node.get("$ref").asText())), false);
+      return new Parsed(new Ref(refName(node.get("$ref").asString())), false);
     }
 
     var union = node.has("anyOf") ? node.get("anyOf") : node.get("oneOf");
@@ -199,12 +220,12 @@ public sealed interface SchemaType {
     if (node.has("const")) {
       var value = node.get("const");
 
-      return new Parsed(new Const(value.asText(), jsonTypeOf(value)), value.isNull());
+      return new Parsed(new Const(value.asString(), jsonTypeOf(value)), value.isNull());
     }
 
     if (node.has("enum")) {
       var values = new ArrayList<String>();
-      node.get("enum").forEach(value -> values.add(value.asText()));
+      node.get("enum").forEach(value -> values.add(value.asString()));
 
       return new Parsed(new InlineEnum(List.copyOf(values)), false);
     }
@@ -214,20 +235,20 @@ public sealed interface SchemaType {
     // pydantic writes a union with null as anyOf; a list of scalar types (["string", "null"]) is handled for completeness.
     if ((type != null) && type.isArray()) {
       var alternatives = JsonNodeFactory.instance.arrayNode();
-      type.forEach(member -> alternatives.addObject().put("type", member.asText()));
+      type.forEach(member -> alternatives.addObject().put("type", member.asString()));
 
       return parseAlternatives(alternatives, null);
     }
 
-    return switch ((type != null) ? type.asText() : "") {
+    return switch ((type != null) ? type.asString() : "") {
       case "array" ->
           new Parsed(arrayType(node), false);
       case "object" ->
-          new Parsed(new MapOf(node.path("additionalProperties").isObject() ? parse(node.get("additionalProperties")).type() : new AnyValue()), false);
+          new Parsed(new MapOf(node.path("additionalProperties").isObject() ? parse(node.get("additionalProperties")).contained() : new AnyValue()), false);
       case "null" ->
           new Parsed(new Scalar("null"), true);
       case "string", "integer", "number", "boolean" ->
-          new Parsed(new Scalar(type.asText()), false);
+          new Parsed(new Scalar(type.asString()), false);
       default ->
           new Parsed(new AnyValue(), false);
     };
@@ -277,12 +298,12 @@ public sealed interface SchemaType {
   private static SchemaType arrayType(JsonNode node) {
     if (node.has("prefixItems")) {
       var items = new ArrayList<SchemaType>();
-      node.get("prefixItems").forEach(item -> items.add(parse(item).type()));
+      node.get("prefixItems").forEach(item -> items.add(parse(item).contained()));
 
       return new Tuple(List.copyOf(items));
     }
 
-    return new ArrayOf(node.has("items") ? parse(node.get("items")).type() : new AnyValue());
+    return new ArrayOf(node.has("items") ? parse(node.get("items")).contained() : new AnyValue());
   }
 
   private static @Nullable Discriminator parseDiscriminator(@Nullable JsonNode node) {
@@ -291,9 +312,9 @@ public sealed interface SchemaType {
     }
 
     var mapping = new TreeMap<String, String>();
-    node.path("mapping").properties().forEach(entry -> mapping.put(entry.getKey(), refName(entry.getValue().asText())));
+    node.path("mapping").properties().forEach(entry -> mapping.put(entry.getKey(), refName(entry.getValue().asString())));
 
-    return new Discriminator(node.get("propertyName").asText(), Collections.unmodifiableSortedMap(mapping));
+    return new Discriminator(node.get("propertyName").asString(), Collections.unmodifiableSortedMap(mapping));
   }
 
   private static String jsonTypeOf(JsonNode value) {

@@ -283,64 +283,68 @@ jobs:
           body: ${{ steps.version-pr.outputs.body }}
           labels: ${{ steps.version-pr.outputs.labels }}
 
-      - name: Generate fresh token for model parity issue
-        id: parity-token
+
+  # Runs alongside versions-tests and always checks main with the versions pinned in its gradle.properties, so a proposed upgrade can't close the issue
+  # before it is merged. Drift findings and notes only make a warning, a job summary and the issue; failing to generate the schema, run the check or
+  # update the issue makes the job fail.
+  model-parity:
+    runs-on: ubuntu-latest
+    if: github.repository == 'docling-project/docling-java'
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Java ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Report Java model parity with docling-core
+        run: ./gradlew --no-daemon -Pjava.version=${{ env.JAVA_VERSION }} :docling-version-tests:reportDoclingModelParity
+
+      - name: Write the job summary
         if: "!cancelled()"
+        env:
+          REPORT: docling-testing/docling-version-tests/build/reports/model-parity/model-parity.md
+        run: |
+          DOCLING_CORE_VERSION="$(sed -nE 's/^doclingCoreVersion=(.+)$/\1/p' gradle.properties)"
+
+          {
+            echo "Checked \`main\` at $(git rev-parse HEAD) with docling-core ${DOCLING_CORE_VERSION}."
+            echo
+
+            if [ -f "$REPORT" ]; then
+              cat "$REPORT"
+            else
+              echo "No report was written; see the log of the previous step."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -f "$REPORT" ] && ! grep -q "is in sync with the schema" "$REPORT"; then
+            echo "::warning title=Java model parity::The Java model differs from docling-core ${DOCLING_CORE_VERSION}. See the job summary."
+          fi
+
+      # Only once the report succeeded, and only when the run publishes: scheduled runs, or manual runs that keep createGithubIssue on.
+      - name: Generate token for the model parity issue
+        id: parity-token
+        if: github.event_name == 'schedule' || inputs.createGithubIssue
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.DOCLING_JAVA_CI_CLIENT_ID }}
           private-key: ${{ secrets.DOCLING_JAVA_CI_PRIVATE_KEY }}
           permission-issues: write
 
-      # Non-blocking: when the Java model lags behind docling-core, this opens or updates one issue (and writes the job summary); it never fails the run.
-      - name: Check Java model parity with docling-core
-        if: "!cancelled()"
-        continue-on-error: true
+      # The schema from the report step is up to date, so this only runs the Java check again, now updating the issue.
+      - name: Update the model parity issue
+        if: github.event_name == 'schedule' || inputs.createGithubIssue
         env:
           GITHUB_TOKEN: ${{ steps.parity-token.outputs.token }}
-          UPDATED_PROPERTIES: ${{ runner.temp }}/gradle.properties.updated
-          REPORT: ${{ runner.temp }}/model-parity-${{ github.run_id }}-${{ github.run_attempt }}/model-parity.md
-        run: |
-          # When this run prepared a version metadata PR, check the docling-core version that PR moves to; otherwise the pinned one.
-          PROPERTIES="gradle.properties"
-
-          if [ -f "$UPDATED_PROPERTIES" ]; then
-            PROPERTIES="$UPDATED_PROPERTIES"
-          fi
-
-          # The schema generator runs the pinned docling-core on the generated Python version, so all three come from the same file.
-          OVERRIDES=()
-
-          for NAME in doclingCoreVersion doclingServePythonVersion pythonVersion; do
-            VALUE="$(sed -nE "s/^${NAME}=(.+)$/\1/p" "$PROPERTIES")"
-
-            if [ -z "$VALUE" ]; then
-              echo "::error title=${NAME} not found::Could not read ${NAME} from ${PROPERTIES}."
-              exit 1
-            fi
-
-            OVERRIDES+=("-P${NAME}=${VALUE}")
-          done
-
-          DOCLING_CORE_VERSION="$(sed -nE 's/^doclingCoreVersion=(.+)$/\1/p' "$PROPERTIES")"
-
-          ./gradlew --no-daemon -Pjava.version=${{ env.JAVA_VERSION }} "${OVERRIDES[@]}" :docling-version-tests:generateDoclingDocumentSchema
-
-          STATUS=0
-          java -jar docling-testing/docling-version-tests/build/quarkus-app/quarkus-run.jar model-parity \
-            --schema docling-testing/docling-version-tests/build/generated/data/doclingDocumentSchema/DoclingDocument.json \
-            --docling-core-version "$DOCLING_CORE_VERSION" \
-            --report-output "$REPORT" \
-            ${{ env.CREATE_GITHUB_ISSUE_FLAG }} || STATUS=$?
-
-          if [ -f "$REPORT" ]; then
-            cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-          # 10 means the Java model differs, which the issue and the summary report; anything else non-zero is a failure of the check itself.
-          if [ "$STATUS" -eq 10 ]; then
-            echo "::warning title=Java model lags behind docling-core::The Java model differs from docling-core ${DOCLING_CORE_VERSION}. See the job summary."
-            exit 0
-          fi
-
-          exit "$STATUS"
+        run: ./gradlew --no-daemon -Pjava.version=${{ env.JAVA_VERSION }} -PdoclingModelParity.createGithubIssue=true :docling-version-tests:reportDoclingModelParity

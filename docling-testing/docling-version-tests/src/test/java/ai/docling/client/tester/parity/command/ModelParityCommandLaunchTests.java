@@ -1,4 +1,4 @@
-package ai.docling.client.tester.model.command;
+package ai.docling.client.tester.parity.command;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -10,7 +10,7 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
 
-import ai.docling.client.tester.model.domain.ModelParityExitCodes;
+import ai.docling.client.tester.parity.domain.ModelParityExitCodes;
 
 import io.quarkus.test.junit.main.Launch;
 import io.quarkus.test.junit.main.LaunchResult;
@@ -45,6 +45,29 @@ class ModelParityCommandLaunchTests {
   }
 
   @Test
+  void reportsMalformedJson(QuarkusMainLauncher launcher) throws IOException {
+    var directory = Files.createDirectories(Path.of("build", "tmp", "model-parity-launch-tests"));
+    var schema = Files.writeString(directory.resolve("Malformed.json"), "{\"title\": \"DoclingDocument\", \"properties\": {");
+
+    var result = launcher.launch("model-parity", "--schema", schema.toString(), "--docling-core-version", "2.108.0");
+
+    assertThat(result.exitCode()).isEqualTo(ModelParityExitCodes.FAILED);
+    assertThat(result.getOutput()).contains("Model parity check failed");
+  }
+
+  @Test
+  void succeedsWithDriftInReportOnlyMode(QuarkusMainLauncher launcher) throws IOException {
+    var directory = Files.createDirectories(Path.of("build", "tmp", "model-parity-launch-tests"));
+    var schema = Files.writeString(directory.resolve("ReportOnly.json"), """
+        {"title": "DoclingDocument", "required": ["name"], "properties": {"name": {"type": "string"}, "summary": {"type": "string"}}}
+        """);
+
+    var result = launcher.launch("model-parity", "--schema", schema.toString(), "--docling-core-version", "2.108.0", "--report-only");
+
+    assertThat(result.exitCode()).isEqualTo(ModelParityExitCodes.OK);
+  }
+
+  @Test
   void writesTheReportAndExitsWithDriftWhenTheModelDiffers(QuarkusMainLauncher launcher) throws IOException {
     var directory = Files.createDirectories(Path.of("build", "tmp", "model-parity-launch-tests"));
     var schema = Files.writeString(directory.resolve("DoclingDocument.json"), """
@@ -58,6 +81,6 @@ class ModelParityCommandLaunchTests {
     assertThat(result.exitCode()).isEqualTo(ModelParityExitCodes.DRIFT);
     assertThat(report).content()
         .startsWith("## Java model parity with docling-core 2.108.0")
-        .contains("| `DoclingDocument` | `summary` | string | - |");
+        .contains("| `DoclingDocument` | `summary` | `string` | - |");
   }
 }

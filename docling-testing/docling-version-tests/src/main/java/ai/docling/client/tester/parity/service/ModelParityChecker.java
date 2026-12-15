@@ -78,6 +78,7 @@ import ai.docling.client.tester.parity.domain.SchemaType.Union;
 @ApplicationScoped
 public class ModelParityChecker {
   private static final int MAX_USAGES = 3;
+  private static final String CONTENT_NULLS_FAIL = "`@JsonSetter(contentNulls = Nulls.FAIL)`";
 
   private final JsonMapper mapper;
 
@@ -181,6 +182,13 @@ public class ModelParityChecker {
     }
   }
 
+  // A merge that holds only if the pairs in unresolved do.
+  private record PendingAbsorption(
+      Class<?> javaType,
+      String name,
+      Set<String> unresolved) {
+  }
+
   // The verdict of a compared property and its Java type, or no Java type when Java lacks the property.
   private record PropertyVerdict(
       Level level,
@@ -205,8 +213,12 @@ public class ModelParityChecker {
     private final Map<PropertyKey, PropertyVerdict> propertyVerdicts = new TreeMap<>();
     // Schema types without a Java class whose properties a Java class has all of (a subtype merged into its base), by the Java class.
     private final Map<Class<?>, Set<String>> absorbed = new HashMap<>();
-    // The schema type and Java class pairs whose merge is being compared, so that a recursive type is not compared forever.
-    private final Set<String> mergesInProgress = new HashSet<>();
+    // The schema type and Java class pairs whose merge is being compared (outermost first), so that a recursive type is not compared forever.
+    private final List<String> mergesInProgress = new ArrayList<>();
+    // For a pair in progress, the outer pairs it reached again and took as holding. Its own result only stands if they do.
+    private final Map<String, Set<String>> mergeAssumptions = new HashMap<>();
+    // Merges that held on such an assumption and are recorded as absorbed once the pairs they assumed have held, or dropped if one failed.
+    private final List<PendingAbsorption> pendingAbsorptions = new ArrayList<>();
     // Java properties the schema type doesn't have, checked last against the absorbed schema types.
     private final List<PendingJavaOnlyProperty> javaOnlyProperties = new ArrayList<>();
     private final List<ModelDifference> differences = new ArrayList<>();
@@ -425,7 +437,16 @@ public class ModelParityChecker {
 
     // A list or map whose items may be null, read by a property whose effective content null handling fails on a null element.
     private void compareContentNulls(String type, String property, SchemaType.Parsed parsed, BeanPropertyDefinition javaProperty) {
-      var container = switch (parsed.type()) {
+      var container = nullableContent(parsed);
+
+      if ((container != null) && (nullHandling(javaProperty, true) == Nulls.FAIL)) {
+        add(DifferenceCategory.REQUIRED, type, property, container + " may be null", CONTENT_NULLS_FAIL);
+      }
+    }
+
+    // `items` or `values` when the list or map of the schema property may hold null elements, else null.
+    private static @Nullable String nullableContent(SchemaType.Parsed parsed) {
+      return switch (parsed.type()) {
         case ArrayOf array when array.items() instanceof NullableOf ->
             "items";
         case MapOf map when map.values() instanceof NullableOf ->
@@ -433,10 +454,6 @@ public class ModelParityChecker {
         default ->
             null;
       };
-
-      if ((container != null) && (nullHandling(javaProperty, true) == Nulls.FAIL)) {
-        add(DifferenceCategory.REQUIRED, type, property, container + " may be null", "`@JsonSetter(contentNulls = Nulls.FAIL)`");
-      }
     }
 
     private Optional<String> nullMismatch(BeanPropertyDefinition property, @Nullable Nulls nulls) {
@@ -799,6 +816,7 @@ public class ModelParityChecker {
     }
 
     // A schema type without a Java class of its own can be merged into a Java class that maps every one of its properties to a type that holds it.
+    // Reaching a pair again while it is being compared takes it as holding; the outer comparison decides, and only then is it recorded as absorbed.
     private Verdict compareMerged(String name, JsonNode definition, JavaType javaType) {
       var raw = javaType.getRawClass();
 
@@ -813,47 +831,105 @@ public class ModelParityChecker {
       }
 
       var pair = "%s->%s".formatted(name, raw.getName());
+      var outer = this.mergesInProgress.indexOf(pair);
 
-      if (!this.mergesInProgress.add(pair)) {
+      if (outer >= 0) {
+        for (var inner : this.mergesInProgress.subList(outer + 1, this.mergesInProgress.size())) {
+          this.mergeAssumptions.computeIfAbsent(inner, key -> new HashSet<>()).add(pair);
+        }
+
         return Verdict.OK;
       }
 
+      this.mergesInProgress.add(pair);
+      Verdict mismatch = null;
+
       try {
-        var extras = extraPropertyMismatch(definition.path("additionalProperties"), raw);
-
-        if (extras.isPresent()) {
-          return Verdict.mismatch("%s cannot preserve extra properties of %s (%s)".formatted(raw.getSimpleName(), name, extras.orElseThrow()));
-        }
-
-        var base = this.definitions.get(raw.getSimpleName());
-
-        for (var entry : definition.path("properties").properties()) {
-          var property = entry.getKey();
-          var javaProperty = javaProperties.get(property);
-          var parsed = parseProperty(entry.getValue());
-          var verdict = compare(parsed.type(), javaProperty.getPrimaryType());
-
-          if (verdict.level() == Level.MISMATCH) {
-            return Verdict.mismatch("%s can't hold %s.%s: %s, %s".formatted(raw.getSimpleName(), name, property, code(describe(javaProperty.getPrimaryType())), verdict.reason()));
-          }
-
-          // A nullable base field is already checked by compareProperty.
-          if (parsed.nullable() && ((base == null) || !parseProperty(base.path("properties").path(property)).nullable())) {
-            var problem = nullMismatch(javaProperty, nullHandling(javaProperty, false));
-
-            if (problem.isPresent()) {
-              return Verdict.mismatch("%s.%s may be null but Java declares %s".formatted(name, property, problem.orElseThrow()));
-            }
-          }
-        }
+        mismatch = mergedMismatch(name, definition, raw, javaProperties);
       }
       finally {
-        this.mergesInProgress.remove(pair);
+        this.mergesInProgress.remove(this.mergesInProgress.size() - 1);
+        resolveAssumptions(pair, mismatch == null);
       }
 
-      this.absorbed.computeIfAbsent(raw, type -> new TreeSet<>()).add(name);
+      if (mismatch != null) {
+        this.mergeAssumptions.remove(pair);
+        return mismatch;
+      }
+
+      var assumed = this.mergeAssumptions.remove(pair);
+
+      if ((assumed == null) || assumed.isEmpty()) {
+        this.absorbed.computeIfAbsent(raw, type -> new TreeSet<>()).add(name);
+      }
+      else {
+        this.pendingAbsorptions.add(new PendingAbsorption(raw, name, assumed));
+      }
 
       return Verdict.loose("%s has every property of %s".formatted(raw.getSimpleName(), name));
+    }
+
+    // Merges that assumed this pair held are recorded once it did and dropped when it didn't.
+    private void resolveAssumptions(String pair, boolean held) {
+      for (var pending = this.pendingAbsorptions.iterator(); pending.hasNext();) {
+        var absorption = pending.next();
+
+        if (!absorption.unresolved().contains(pair)) {
+          continue;
+        }
+
+        if (held) {
+          absorption.unresolved().remove(pair);
+
+          if (absorption.unresolved().isEmpty()) {
+            this.absorbed.computeIfAbsent(absorption.javaType(), type -> new TreeSet<>()).add(absorption.name());
+            pending.remove();
+          }
+        }
+        else {
+          pending.remove();
+        }
+      }
+    }
+
+    // The first reason the Java class can't hold the schema type, or null when it can.
+    private @Nullable Verdict mergedMismatch(String name, JsonNode definition, Class<?> raw, Map<String, BeanPropertyDefinition> javaProperties) {
+      var extras = extraPropertyMismatch(definition.path("additionalProperties"), raw);
+
+      if (extras.isPresent()) {
+        return Verdict.mismatch("%s cannot preserve extra properties of %s (%s)".formatted(raw.getSimpleName(), name, extras.orElseThrow()));
+      }
+
+      var base = this.definitions.get(raw.getSimpleName());
+
+      for (var entry : definition.path("properties").properties()) {
+        var property = entry.getKey();
+        var javaProperty = javaProperties.get(property);
+        var parsed = parseProperty(entry.getValue());
+        var verdict = compare(parsed.type(), javaProperty.getPrimaryType());
+        // What the base type says about the same property, which compareProperty has already checked.
+        var baseParsed = ((base != null) && base.path("properties").has(property)) ? parseProperty(base.path("properties").path(property)) : null;
+
+        if (verdict.level() == Level.MISMATCH) {
+          return Verdict.mismatch("%s can't hold %s.%s: %s, %s".formatted(raw.getSimpleName(), name, property, code(describe(javaProperty.getPrimaryType())), verdict.reason()));
+        }
+
+        if (parsed.nullable() && ((baseParsed == null) || !baseParsed.nullable())) {
+          var problem = nullMismatch(javaProperty, nullHandling(javaProperty, false));
+
+          if (problem.isPresent()) {
+            return Verdict.mismatch("%s.%s may be null but Java declares %s".formatted(name, property, problem.orElseThrow()));
+          }
+        }
+
+        var content = nullableContent(parsed);
+
+        if ((content != null) && ((baseParsed == null) || (nullableContent(baseParsed) == null)) && (nullHandling(javaProperty, true) == Nulls.FAIL)) {
+          return Verdict.mismatch("%s.%s %s may be null but Java declares %s".formatted(name, property, content, CONTENT_NULLS_FAIL));
+        }
+      }
+
+      return null;
     }
 
     private Verdict within(String part, Verdict verdict) {

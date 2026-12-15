@@ -111,6 +111,68 @@ final class ParityFixtures {
       }
       """;
 
+  // RichNode has no Java class and is merged into Node. It reaches itself through children, and its incompatible field (extra) comes after that reference.
+  static final String RECURSIVE_MERGED_MEMBER_SCHEMA = """
+      {
+        "title": "Doc",
+        "type": "object",
+        "properties": {"nodes": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/RichNode"}, {"$ref": "#/$defs/Node"}]}}},
+        "$defs": {
+          "Node": {"type": "object", "properties": {"name": {"type": "string"}}},
+          "RichNode": {"type": "object", "properties": {
+            "name": {"type": "string"},
+            "children": {"type": "array", "items": {"$ref": "#/$defs/RichNode"}},
+            "extra": {"type": "integer"}
+          }}
+        }
+      }
+      """;
+
+  // The same, as a cycle through two merged pairs: RichA reaches RichB, which reaches RichA again, and RichA's incompatible field (bad) comes last.
+  static final String RECURSIVE_MERGED_CYCLE_SCHEMA = """
+      {
+        "title": "Doc",
+        "type": "object",
+        "properties": {"items": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/RichA"}, {"$ref": "#/$defs/A"}]}}},
+        "$defs": {
+          "A": {"type": "object", "properties": {"name": {"type": "string"}}},
+          "B": {"type": "object", "properties": {"name": {"type": "string"}}},
+          "RichA": {"type": "object", "properties": {
+            "name": {"type": "string"},
+            "link": {"$ref": "#/$defs/RichB"},
+            "bad": {"type": "integer"}
+          }},
+          "RichB": {"type": "object", "properties": {
+            "name": {"type": "string"},
+            "back": {"$ref": "#/$defs/RichA"}
+          }}
+        }
+      }
+      """;
+
+  // The same cycle without the incompatible field, so both pairs are absorbed.
+  static final String RECURSIVE_MERGED_CYCLE_COMPATIBLE_SCHEMA = RECURSIVE_MERGED_CYCLE_SCHEMA.replace("\"bad\": {\"type\": \"integer\"}", "\"bad\": {\"type\": \"string\"}");
+
+  // RichCell holds null items in tags; Cell doesn't have the property.
+  static final String MERGED_CONTENT_NULLS_SCHEMA = """
+      {
+        "title": "Table",
+        "type": "object",
+        "properties": {"cells": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/RichCell"}, {"$ref": "#/$defs/Cell"}]}}},
+        "$defs": {
+          "Cell": {"type": "object", "properties": {"text": {"type": "string"}}},
+          "RichCell": {"type": "object", "properties": {
+            "text": {"type": "string"},
+            "tags": {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "null"}]}}
+          }}
+        }
+      }
+      """;
+
+  // Cell has the same tags property, so a shared problem is reported once, for Cell.
+  static final String MERGED_SHARED_CONTENT_NULLS_SCHEMA = MERGED_CONTENT_NULLS_SCHEMA.replace(
+      "\"Cell\": {\"type\": \"object\", \"properties\": {\"text\": {\"type\": \"string\"}}}", "\"Cell\": {\"type\": \"object\", \"properties\": {\"text\": {\"type\": \"string\"}, \"tags\": {\"type\": \"array\", \"items\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}]}}}}");
+
   static final String NULLS_SCHEMA = """
       {
         "title": "Doc",
@@ -648,6 +710,81 @@ final class ParityFixtures {
 
       @JsonProperty("grid")
       List<List<String>> grid;
+    }
+  }
+
+  static final class RecursiveMergedMember {
+    static final class Doc {
+      @JsonProperty("nodes")
+      List<Node> nodes;
+    }
+
+    // children and extra are in RichNode but not in the schema's Node, so they are Java-only unless RichNode is absorbed. extra is a String here.
+    static final class Node {
+      @JsonProperty("name")
+      String name;
+
+      @JsonProperty("children")
+      List<Node> children;
+
+      @JsonProperty("extra")
+      String extra;
+    }
+  }
+
+  static final class RecursiveMergedCycle {
+    static final class Doc {
+      @JsonProperty("items")
+      List<A> items;
+    }
+
+    // link and bad are in RichA only; back is in RichB only. Java's bad is a String.
+    static final class A {
+      @JsonProperty("name")
+      String name;
+
+      @JsonProperty("link")
+      B link;
+
+      @JsonProperty("bad")
+      String bad;
+    }
+
+    static final class B {
+      @JsonProperty("name")
+      String name;
+
+      @JsonProperty("back")
+      A back;
+    }
+  }
+
+  static final class MergedContentNulls {
+    static final class Table {
+      @JsonProperty("cells")
+      List<Cell> cells;
+    }
+
+    static final class Cell {
+      @JsonProperty("text")
+      String text;
+
+      @JsonProperty("tags")
+      @JsonSetter(contentNulls = Nulls.FAIL)
+      List<String> tags;
+    }
+
+    static final class LenientTable {
+      @JsonProperty("cells")
+      List<LenientCell> cells;
+    }
+
+    static final class LenientCell {
+      @JsonProperty("text")
+      String text;
+
+      @JsonProperty("tags")
+      List<String> tags;
     }
   }
 }

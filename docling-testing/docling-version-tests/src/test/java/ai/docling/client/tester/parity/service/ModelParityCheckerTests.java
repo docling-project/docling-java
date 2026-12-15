@@ -118,6 +118,89 @@ class ModelParityCheckerTests {
   }
 
   @Test
+  void reportsAnIncompatibleFieldAfterTheRecursiveReferenceOfAMergedMember() {
+    var report = check(ParityFixtures.RECURSIVE_MERGED_MEMBER_SCHEMA, ParityFixtures.RecursiveMergedMember.Doc.class);
+
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property)
+        .contains(tuple(DifferenceCategory.TYPE_MISMATCH, "Doc", "nodes"))
+        // RichNode isn't absorbed, so what only Java has still shows.
+        .contains(tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "Node", "children"), tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "Node", "extra"))
+        .doesNotContain(tuple(DifferenceCategory.LOOSE_TYPE, "Doc", "nodes"));
+    assertThat(report.differences())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.TYPE_MISMATCH)
+        .extracting(ModelDifference::java)
+        .singleElement()
+        .asString()
+        .contains("RichNode.extra")
+        .contains("the schema has an integer");
+  }
+
+  @Test
+  void doesNotAbsorbAMergedTypeThatOnlyHeldBecauseOfAnOuterPairThatFailed() {
+    var report = check(ParityFixtures.RECURSIVE_MERGED_CYCLE_SCHEMA, ParityFixtures.RecursiveMergedCycle.Doc.class);
+
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property)
+        .contains(tuple(DifferenceCategory.TYPE_MISMATCH, "Doc", "items"))
+        .contains(
+            tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "A", "link"), tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "A", "bad"),
+            // RichB held only by assuming RichA, which failed, so B doesn't absorb it.
+            tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "B", "back")
+        );
+    assertThat(report.differences())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.TYPE_MISMATCH)
+        .extracting(ModelDifference::java)
+        .singleElement()
+        .asString()
+        .contains("RichA.bad");
+  }
+
+  @Test
+  void absorbsBothTypesOfAMergedCycleWhenEveryFieldHolds() {
+    var report = check(ParityFixtures.RECURSIVE_MERGED_CYCLE_COMPATIBLE_SCHEMA, ParityFixtures.RecursiveMergedCycle.Doc.class);
+
+    assertThat(report.hasDrift()).isFalse();
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property)
+        .doesNotContain(
+            tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "A", "link"), tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "B", "back")
+        );
+  }
+
+  @Test
+  void checksTheContentNullsOfAMergedMemberAndStaysQuietByDefault() {
+    var rejecting = check(ParityFixtures.MERGED_CONTENT_NULLS_SCHEMA, ParityFixtures.MergedContentNulls.Table.class);
+    var lenient = check(ParityFixtures.MERGED_CONTENT_NULLS_SCHEMA, ParityFixtures.MergedContentNulls.LenientTable.class);
+
+    assertThat(rejecting.hasDrift()).isTrue();
+    assertThat(rejecting.differences())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.TYPE_MISMATCH)
+        .extracting(ModelDifference::java)
+        .singleElement()
+        .asString()
+        .contains("RichCell.tags items may be null")
+        .contains("contentNulls = Nulls.FAIL");
+    assertThat(lenient.hasDrift()).isFalse();
+  }
+
+  @Test
+  void reportsASharedContentNullsProblemOnceForTheBaseType() {
+    var report = check(ParityFixtures.MERGED_SHARED_CONTENT_NULLS_SCHEMA, ParityFixtures.MergedContentNulls.Table.class);
+
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::schema)
+        .contains(tuple(DifferenceCategory.REQUIRED, "Cell", "tags", "items may be null"))
+        .doesNotContain(tuple(DifferenceCategory.TYPE_MISMATCH, "Table", "cells", "-"));
+    assertThat(report.differences())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.TYPE_MISMATCH)
+        .isEmpty();
+    assertThat(report.differences())
+        .filteredOn(difference -> "tags".equals(difference.property()) && (difference.category() != DifferenceCategory.LOOSE_TYPE))
+        .hasSize(1);
+  }
+
+  @Test
   void rejectsExplicitNullPagesWhenReadingADoclingDocument() {
     assertThatThrownBy(() -> MAPPER.readValue("{\"name\":\"probe\",\"pages\":null}", DoclingDocument.class))
         .isInstanceOf(JacksonException.class)

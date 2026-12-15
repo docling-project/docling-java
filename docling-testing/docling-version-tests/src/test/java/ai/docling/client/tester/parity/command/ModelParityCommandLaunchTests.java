@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import ai.docling.client.tester.parity.domain.ModelParityExitCodes;
 
@@ -45,8 +46,7 @@ class ModelParityCommandLaunchTests {
   }
 
   @Test
-  void reportsMalformedJson(QuarkusMainLauncher launcher) throws IOException {
-    var directory = Files.createDirectories(Path.of("build", "tmp", "model-parity-launch-tests"));
+  void reportsMalformedJson(QuarkusMainLauncher launcher, @TempDir Path directory) throws IOException {
     var schema = Files.writeString(directory.resolve("Malformed.json"), "{\"title\": \"DoclingDocument\", \"properties\": {");
 
     var result = launcher.launch("model-parity", "--schema", schema.toString(), "--docling-core-version", "2.108.0");
@@ -56,8 +56,7 @@ class ModelParityCommandLaunchTests {
   }
 
   @Test
-  void succeedsWithDriftInReportOnlyMode(QuarkusMainLauncher launcher) throws IOException {
-    var directory = Files.createDirectories(Path.of("build", "tmp", "model-parity-launch-tests"));
+  void succeedsWithDriftInReportOnlyMode(QuarkusMainLauncher launcher, @TempDir Path directory) throws IOException {
     var schema = Files.writeString(directory.resolve("ReportOnly.json"), """
         {"title": "DoclingDocument", "required": ["name"], "properties": {"name": {"type": "string"}, "summary": {"type": "string"}}}
         """);
@@ -68,13 +67,11 @@ class ModelParityCommandLaunchTests {
   }
 
   @Test
-  void writesTheReportAndExitsWithDriftWhenTheModelDiffers(QuarkusMainLauncher launcher) throws IOException {
-    var directory = Files.createDirectories(Path.of("build", "tmp", "model-parity-launch-tests"));
+  void writesTheReportAndExitsWithDriftWhenTheModelDiffers(QuarkusMainLauncher launcher, @TempDir Path directory) throws IOException {
     var schema = Files.writeString(directory.resolve("DoclingDocument.json"), """
         {"title": "DoclingDocument", "required": ["name"], "properties": {"name": {"type": "string"}, "summary": {"type": "string"}}}
         """);
     var report = directory.resolve("report/model-parity.md");
-    Files.deleteIfExists(report);
 
     var result = launcher.launch("model-parity", "--schema", schema.toString(), "--docling-core-version", "2.108.0", "--report-output", report.toString());
 
@@ -82,5 +79,13 @@ class ModelParityCommandLaunchTests {
     assertThat(report).content()
         .startsWith("## Java model parity with docling-core 2.108.0")
         .contains("| `DoclingDocument` | `summary` | `string` | - |");
+  }
+
+  @Test
+  void registersPublishAndRejectsAMissingResult(QuarkusMainLauncher launcher, @TempDir Path directory) {
+    var result = launcher.launch("model-parity-publish", "--result", directory.resolve("missing.json").toString());
+
+    assertThat(result.exitCode()).isEqualTo(ModelParityExitCodes.FAILED);
+    assertThat(result.getOutput()).contains("Could not read the model parity result");
   }
 }

@@ -23,6 +23,7 @@ import ai.docling.client.tester.domain.Tags;
 import ai.docling.client.tester.domain.TagsTestRequest;
 import ai.docling.client.tester.domain.TagsTestResults;
 import ai.docling.client.tester.parity.command.ModelParityCommand;
+import ai.docling.client.tester.parity.command.ModelParityPublishCommand;
 import ai.docling.client.tester.service.NamedThreadFactory;
 import ai.docling.client.tester.service.TagsTester;
 import ai.docling.client.tester.service.results.ResultsHandlers;
@@ -38,7 +39,8 @@ import io.quarkus.picocli.runtime.annotations.TopCommand;
 @TopCommand
 @Command(name = "docling-serve-version-tests", mixinStandardHelpOptions = true, subcommands = {
     DoclingServeVersionsCommand.class,
-    ModelParityCommand.class
+    ModelParityCommand.class,
+    ModelParityPublishCommand.class
 })
 public class VersionTestsCommand implements Callable<Integer> {
   @Option(names = {

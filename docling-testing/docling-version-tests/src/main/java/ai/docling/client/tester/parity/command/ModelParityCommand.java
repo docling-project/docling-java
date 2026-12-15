@@ -8,14 +8,13 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.concurrent.Callable;
-
-import org.kohsuke.github.GHException;
 
 import ai.docling.client.tester.parity.domain.ModelParityExitCodes;
 import ai.docling.client.tester.parity.domain.ModelParityReport;
 import ai.docling.client.tester.parity.service.ModelParityChecker;
-import ai.docling.client.tester.parity.service.ModelParityIssueReporter;
+import ai.docling.client.tester.parity.service.ModelParityResults;
 import ai.docling.core.DoclingDocument;
 
 import io.quarkus.logging.Log;
@@ -25,13 +24,13 @@ import io.quarkus.logging.Log;
  * {@code DoclingDocument}.
  * <p>
  * By default this is a strict check that fails with {@link ModelParityExitCodes#DRIFT} when there are drift findings; notes alone never fail it. With
- * {@code --report-only} it succeeds with findings, so only an operational error (an unreadable schema, a failed GitHub update) fails it. Exit codes are
- * defined in {@link ModelParityExitCodes}.
+ * {@code --report-only} it succeeds with findings, so only an operational error (an unreadable schema, an output that can't be written) fails it. It
+ * never calls GitHub: {@link ModelParityPublishCommand} publishes the saved result. Exit codes are defined in {@link ModelParityExitCodes}.
  */
 @Command(name = "model-parity", mixinStandardHelpOptions = true, description = {
     "Compare the Java DoclingDocument model with the JSON Schema of docling-core's DoclingDocument.",
     "Exits with 10 when there are drift findings (notes alone don't fail the check), or 0 with --report-only.",
-    "Exits with 11 when the check itself fails: the schema can't be read, or the GitHub issue can't be looked up or updated."
+    "Exits with 11 when the check itself fails: the schema can't be read, or an output can't be written."
 })
 public class ModelParityCommand implements Callable<Integer> {
   @Option(names = {
@@ -52,34 +51,49 @@ public class ModelParityCommand implements Callable<Integer> {
   Path reportOutput;
 
   @Option(names = {
+      "--result-output"
+  }, description = "Write the report as JSON to this file, for model-parity-publish. Parent directories are created.")
+  Path resultOutput;
+
+  @Option(names = {
+      "--metadata-output"
+  }, description = {
+      "Append report-path, result-path, drift-count, note-count and has-findings as key=value lines (for example, --metadata-output \"$GITHUB_OUTPUT\").",
+      "Needs --report-output and --result-output."
+  })
+  Path metadataOutput;
+
+  @Option(names = {
       "--report-only"
   }, description = "Succeed even when there are drift findings, as the weekly report does. Operational errors still exit with 11.", negatable = true, defaultValue = "false")
   boolean reportOnly;
 
-  @Option(names = {
-      "-g",
-      "--create-github-issue"
-  }, description = {
-      "Keep a GitHub issue in step with the report: open or update its description while drift findings or notes remain,",
-      "and comment and close it once the report is empty. Needs GITHUB_TOKEN."
-  }, negatable = true, defaultValue = "false")
-  boolean createGithubIssue;
-
   private final ModelParityChecker checker;
-  private final ModelParityIssueReporter issueReporter;
+  private final ModelParityResults results;
 
-  ModelParityCommand(ModelParityChecker checker, ModelParityIssueReporter issueReporter) {
+  ModelParityCommand(ModelParityChecker checker, ModelParityResults results) {
     this.checker = checker;
-    this.issueReporter = issueReporter;
+    this.results = results;
   }
 
   @Override
   public Integer call() {
+    if ((this.metadataOutput != null) && ((this.reportOutput == null) || (this.resultOutput == null))) {
+      Log.error("--metadata-output needs --report-output and --result-output");
+      return ModelParityExitCodes.FAILED;
+    }
+
     ModelParityReport report;
 
     try {
       report = this.checker.check(this.schema, DoclingDocument.class, this.doclingCoreVersion);
       writeReport(report);
+
+      if (this.resultOutput != null) {
+        this.results.write(report, this.resultOutput);
+      }
+
+      writeMetadata(report);
     }
     catch (IOException | JacksonException | IllegalArgumentException e) {
       Log.errorf("Model parity check failed: %s", e.getMessage());
@@ -91,17 +105,6 @@ public class ModelParityCommand implements Callable<Integer> {
     }
     else {
       Log.info(report.summary());
-    }
-
-    if (this.createGithubIssue) {
-      try {
-        this.issueReporter.report(report);
-      }
-      // The GitHub client wraps I/O failures while paging in the unchecked GHException.
-      catch (IOException | GHException e) {
-        Log.errorf(e, "Could not update the model parity GitHub issue: %s", e.getMessage());
-        return ModelParityExitCodes.FAILED;
-      }
     }
 
     return (report.hasDrift() && !this.reportOnly) ? ModelParityExitCodes.DRIFT : ModelParityExitCodes.OK;
@@ -119,5 +122,23 @@ public class ModelParityCommand implements Callable<Integer> {
     }
 
     Files.writeString(this.reportOutput, report.toMarkdown(), StandardCharsets.UTF_8);
+  }
+
+  // Written last, so a workflow only sees the outputs once both files are complete.
+  private void writeMetadata(ModelParityReport report) throws IOException {
+    if (this.metadataOutput == null) {
+      return;
+    }
+
+    var lines = """
+        report-path=%s
+        result-path=%s
+        drift-count=%d
+        note-count=%d
+        has-findings=%s
+        """
+        .formatted(
+            this.reportOutput.toAbsolutePath(), this.resultOutput.toAbsolutePath(), report.drift().size(), report.notes().size(), !report.isInSync());
+    Files.writeString(this.metadataOutput, lines, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
   }
 }

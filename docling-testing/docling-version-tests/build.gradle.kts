@@ -48,6 +48,10 @@ tasks.withType<JavaCompile> {
   options.compilerArgs.add("-parameters")
 }
 
+val versionTesterJar = tasks.quarkusBuild.map {
+  it.fastJar.resolve(io.quarkus.deployment.pkg.jar.FastJarFormat.QUARKUS_RUN_JAR)
+}
+
 // Metadata-only maintainer tasks. They run the Quarkus application's `serve-versions` subcommand, so the upstream file fetches go through the same
 // retried CDI bean as the weekly run. They are not wired into any ordinary build task and do an upstream lookup on every invocation.
 val rootPropertiesPath = rootProject.layout.projectDirectory.file("gradle.properties").asFile.absolutePath
@@ -56,9 +60,8 @@ fun registerServeVersionsTask(taskName: String, operation: String, taskDescripti
   tasks.register<JavaExec>(taskName) {
     group = "docling serve versions"
     description = taskDescription
-    dependsOn(tasks.named("quarkusBuild"))
-    classpath(layout.buildDirectory.file("quarkus-app/quarkus-run.jar"))
-    mainClass = "io.quarkus.bootstrap.runner.QuarkusEntryPoint"
+    classpath(versionTesterJar)
+    systemProperty("quarkus.http.host-enabled", "false")
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
     // The uv release that the build-time Python generators download Python with decides the newest patch the generated pythonVersion may name.
     args("serve-versions", operation, "--properties-file", rootPropertiesPath, "--uv-version", libs.versions.uv.get())
@@ -91,27 +94,30 @@ val generateDoclingDocumentSchema = tasks.register<ai.docling.gradle.python.RunP
   outputDirectory = layout.buildDirectory.dir("generated/data/doclingDocumentSchema")
 }
 
+val modelParityResult = layout.buildDirectory.file("reports/model-parity/model-parity.json")
+
 fun registerModelParityTask(taskName: String, taskDescription: String, reportOnly: Boolean) =
   tasks.register<JavaExec>(taskName) {
     group = "verification"
     description = taskDescription
-    dependsOn(tasks.named("quarkusBuild"))
-    classpath(layout.buildDirectory.file("quarkus-app/quarkus-run.jar"))
-    mainClass = "io.quarkus.bootstrap.runner.QuarkusEntryPoint"
+    classpath(versionTesterJar)
+    systemProperty("quarkus.http.host-enabled", "false")
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
     // Locals, so the argument provider captures no script object (configuration cache).
     val schema = generateDoclingDocumentSchema.flatMap { it.outputFile }
     val version = pinnedDoclingCoreVersion
     val report = layout.buildDirectory.file("reports/model-parity/model-parity.md")
-    val createGithubIssue = providers.gradleProperty("doclingModelParity.createGithubIssue").map { it.toBoolean() }.orElse(false)
+    val result = modelParityResult
+    val metadataOutput = providers.gradleProperty("doclingModelParity.metadataOutput")
     inputs.file(schema)
     argumentProviders.add(CommandLineArgumentProvider {
       listOf(
         "model-parity",
         "--schema", schema.get().asFile.absolutePath,
         "--docling-core-version", version.get(),
-        "--report-output", report.get().asFile.absolutePath
-      ) + (if (reportOnly) listOf("--report-only") else listOf()) + (if (reportOnly && createGithubIssue.get()) listOf("--create-github-issue") else listOf())
+        "--report-output", report.get().asFile.absolutePath,
+        "--result-output", result.get().asFile.absolutePath
+      ) + (if (reportOnly) listOf("--report-only") else listOf()) + (if (reportOnly && metadataOutput.isPresent) listOf("--metadata-output", metadataOutput.get()) else listOf())
     })
   }
 
@@ -126,3 +132,17 @@ registerModelParityTask(
   "Writes the model parity report for doclingCoreVersion and succeeds with findings; fails only if the check itself fails.",
   true
 )
+
+// Publishes the result that reportDoclingModelParity saved (or the file given with -PdoclingModelParity.result) to the GitHub tracker issue. It doesn't
+// generate the schema or compare the model again, and it's the only parity task that needs GITHUB_TOKEN.
+tasks.register<JavaExec>("publishDoclingModelParity") {
+  group = "verification"
+  description = "Opens, updates or closes the model parity GitHub issue from a saved model parity result; needs GITHUB_TOKEN."
+  classpath(versionTesterJar)
+  systemProperty("quarkus.http.host-enabled", "false")
+  javaLauncher = javaToolchains.launcherFor(java.toolchain)
+  val result = providers.gradleProperty("doclingModelParity.result").orElse(modelParityResult.map { it.asFile.absolutePath })
+  argumentProviders.add(CommandLineArgumentProvider {
+    listOf("model-parity-publish", "--result", result.get())
+  })
+}

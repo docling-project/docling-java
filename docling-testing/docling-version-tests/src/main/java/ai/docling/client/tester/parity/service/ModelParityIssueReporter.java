@@ -27,7 +27,7 @@ import io.quarkus.logging.Log;
  */
 @ApplicationScoped
 public class ModelParityIssueReporter {
-  static final String TITLE_PREFIX = "[Docling Core Model Parity]";
+  static final String ISSUE_TITLE = "[Docling Core Model Parity] Differences from docling-core";
   static final String LABEL_AUTOMATION = "automation";
   static final String LABEL_MODULE_DOCLING_CORE = "module:docling-core";
   static final String BODY_MARKER = "<!-- docling-java:model-parity-issue -->";
@@ -37,6 +37,11 @@ public class ModelParityIssueReporter {
 
   private final Config config;
 
+  /**
+   * Creates a reporter for the configured GitHub repository.
+   *
+   * @param config the version tester configuration
+   */
   public ModelParityIssueReporter(Config config) {
     this.config = config;
   }
@@ -53,7 +58,7 @@ public class ModelParityIssueReporter {
 
     if (report.isInSync()) {
       if (existing.isPresent()) {
-        close(existing.get(), report);
+        closeParityIssue(existing.get(), report);
       }
 
       return;
@@ -62,7 +67,7 @@ public class ModelParityIssueReporter {
     var body = formatBody(report);
 
     if (existing.isEmpty()) {
-      var issue = repo.createIssue(formatTitle(report))
+      var issue = repo.createIssue(ISSUE_TITLE)
           .label(LABEL_AUTOMATION)
           .label(LABEL_MODULE_DOCLING_CORE)
           .body(body)
@@ -89,7 +94,7 @@ public class ModelParityIssueReporter {
   }
 
   // A previous run may have commented and then failed to close, so the comment is only posted once.
-  private static void close(GHIssue issue, ModelParityReport report) throws IOException {
+  private static void closeParityIssue(GHIssue issue, ModelParityReport report) throws IOException {
     var comment = formatClosingComment(report);
     var commented = false;
 
@@ -121,10 +126,6 @@ public class ModelParityIssueReporter {
     }
 
     return Optional.empty();
-  }
-
-  static String formatTitle(ModelParityReport report) {
-    return "%s Comparison with docling-core %s".formatted(TITLE_PREFIX, report.doclingCoreVersion());
   }
 
   static String formatClosingComment(ModelParityReport report) {

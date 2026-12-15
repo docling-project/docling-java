@@ -53,8 +53,12 @@ def add_computed_fields(schema, definition, model):
         schema.setdefault("$defs", {}).setdefault(name, nested)
 
 
-def check_computed_fields(schema):
-    """Fail if a computed field the parity check relies on is missing, so the Java fixtures' hand-written readOnly can't hide a broken generator."""
+def check_computed_grid(schema, models):
+    """Check grid generation only while TableData declares a computed grid."""
+    candidates = models.get("TableData", ())
+    if not any("grid" in model.model_computed_fields for model in candidates):
+        return
+
     grid = schema.get("$defs", {}).get("TableData", {}).get("properties", {}).get("grid")
 
     if not grid or grid.get("readOnly") is not True:
@@ -78,7 +82,7 @@ def main():
         if len(candidates) == 1:
             add_computed_fields(schema, definition, next(iter(candidates)))
 
-    check_computed_fields(schema)
+    check_computed_grid(schema, models)
 
     with open(args.output, "w", encoding="utf-8", newline="\n") as out:
         json.dump(schema, out, ensure_ascii=False, indent=2, sort_keys=True)

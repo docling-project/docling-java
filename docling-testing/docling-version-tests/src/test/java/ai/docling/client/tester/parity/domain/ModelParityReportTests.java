@@ -43,7 +43,7 @@ class ModelParityReportTests {
 
         ### Notes
 
-        The Java model keeps these values, only less strictly typed. They don't count as differences.
+        Notes describe differences in representation. They keep the issue open but do not fail the strict check.
 
         - Looser Java types: 1
 

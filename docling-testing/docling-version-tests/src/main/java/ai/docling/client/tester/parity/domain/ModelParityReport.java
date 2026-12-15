@@ -31,7 +31,7 @@ public record ModelParityReport(
   }
 
   /**
-   * @return the differences of the note categories, where the Java model keeps the data but types it less strictly
+   * @return the differences that keep the tracker open without failing the strict check
    */
   public List<ModelDifference> notes() {
     return this.differences.stream().filter(difference -> !difference.category().drift()).toList();
@@ -101,7 +101,7 @@ public record ModelParityReport(
     }
 
     if (!notes().isEmpty()) {
-      markdown.append("\n### Notes\n\nThe Java model keeps these values, only less strictly typed. They don't count as differences.\n\n");
+      markdown.append("\n### Notes\n\nNotes describe differences in representation. They keep the issue open but do not fail the strict check.\n\n");
       appendCounts(markdown, false);
       appendSections(markdown, false, "#### ");
     }

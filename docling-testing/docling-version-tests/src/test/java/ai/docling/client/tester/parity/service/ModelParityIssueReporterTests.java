@@ -61,7 +61,7 @@ class ModelParityIssueReporterTests {
 
     this.reporter.report(report("2.108.0", MISSING, NOTE));
 
-    verify(this.repo).createIssue("[Docling Core Model Parity] Comparison with docling-core 2.108.0");
+    verify(this.repo).createIssue("[Docling Core Model Parity] Differences from docling-core");
     verify(builder).label("automation");
     verify(builder).label("module:docling-core");
 
@@ -183,7 +183,7 @@ class ModelParityIssueReporterTests {
   void ignoresAPullRequestAndAnIssueWithTheSamePrefixButNoMarker() throws IOException {
     var pullRequest = mock(GHIssue.class);
     when(pullRequest.isPullRequest()).thenReturn(true);
-    when(pullRequest.getTitle()).thenReturn("[Docling Core Model Parity] Comparison with docling-core 2.108.0");
+    when(pullRequest.getTitle()).thenReturn("[Docling Core Model Parity] Differences from docling-core");
     when(pullRequest.getBody()).thenReturn(ModelParityIssueReporter.formatBody(report("2.108.0", MISSING)));
     var other = mock(GHIssue.class);
     when(other.getTitle()).thenReturn("[Docling Core Model Parity] Discuss the metadata changes");
@@ -222,7 +222,7 @@ class ModelParityIssueReporterTests {
 
   private GHIssue givenExistingIssue(ModelParityReport previous) throws IOException {
     var existing = mock(GHIssue.class);
-    when(existing.getTitle()).thenReturn(ModelParityIssueReporter.formatTitle(previous));
+    when(existing.getTitle()).thenReturn(ModelParityIssueReporter.ISSUE_TITLE);
     when(existing.getBody()).thenReturn(ModelParityIssueReporter.formatBody(previous));
     when(existing.getHtmlUrl()).thenReturn(URI.create("https://github.com/docling-project/docling-java/issues/999").toURL());
     givenOpenIssues(existing);

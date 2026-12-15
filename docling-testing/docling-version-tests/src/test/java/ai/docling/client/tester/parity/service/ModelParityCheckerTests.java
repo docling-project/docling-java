@@ -2,8 +2,10 @@ package ai.docling.client.tester.parity.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
@@ -20,6 +22,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import ai.docling.client.tester.parity.domain.DifferenceCategory;
 import ai.docling.client.tester.parity.domain.ModelDifference;
 import ai.docling.client.tester.parity.domain.ModelParityReport;
+import ai.docling.core.DoclingDocument;
 
 class ModelParityCheckerTests {
   private static final JsonMapper MAPPER = JsonMapper.builder().build();
@@ -88,7 +91,7 @@ class ModelParityCheckerTests {
 
   @Test
   void rejectsAMergedSubtypeWhosePropertyTypeDiffers() {
-    var report = check(ParityFixtures.MERGED_SCHEMA_WITH_MISMATCHED_REF, ParityFixtures.MismatchedMerge.Table.class);
+    var report = check(ParityFixtures.MERGED_SCHEMA_WITH_MISMATCHED_REF, ParityFixtures.Merged.Table.class);
 
     assertThat(report.differences())
         .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::java)
@@ -112,6 +115,13 @@ class ModelParityCheckerTests {
         .contains(
             tuple(DifferenceCategory.LOOSE_TYPE, "Forest", "tree")
         );
+  }
+
+  @Test
+  void rejectsExplicitNullPagesWhenReadingADoclingDocument() {
+    assertThatThrownBy(() -> MAPPER.readValue("{\"name\":\"probe\",\"pages\":null}", DoclingDocument.class))
+        .isInstanceOf(JacksonException.class)
+        .hasMessageContaining("pages cannot be null");
   }
 
   @Test
@@ -159,6 +169,29 @@ class ModelParityCheckerTests {
             tuple(DifferenceCategory.NULL_AS_EMPTY, "Doc", "groups", "may be null", "`@JsonSetter(nulls = Nulls.AS_EMPTY)`")
         );
         // @formatter:on
+  }
+
+  @Test
+  void flagsNullItemsOnlyWhereTheContentNullHandlingFails() {
+    var report = check(ParityFixtures.CONTENT_NULLS_SCHEMA, ParityFixtures.ContentNulls.Doc.class);
+
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property, ModelDifference::schema, ModelDifference::java)
+        // @formatter:off
+        .containsExactly(
+            tuple(DifferenceCategory.REQUIRED, "Doc", "rejecting", "items may be null", "`@JsonSetter(contentNulls = Nulls.FAIL)`"),
+            tuple(DifferenceCategory.REQUIRED, "Doc", "values", "values may be null", "`@JsonSetter(contentNulls = Nulls.FAIL)`")
+        );
+        // @formatter:on
+  }
+
+  @Test
+  void reportsGridAsJavaOnlyWhenUpstreamRemovesIt() {
+    var report = check(ParityFixtures.GRID_REMOVED_SCHEMA, ParityFixtures.GridRemoved.Doc.class);
+
+    assertThat(report.differences())
+        .extracting(ModelDifference::category, ModelDifference::type, ModelDifference::property)
+        .containsExactly(tuple(DifferenceCategory.JAVA_ONLY_PROPERTY, "TableData", "grid"));
   }
 
   @Test
@@ -230,7 +263,7 @@ class ModelParityCheckerTests {
   void comparesTheRealJavaModelWithoutFailing() {
     var report = check("""
         {"title": "DoclingDocument", "required": ["name"], "properties": {"name": {"type": "string"}}}
-        """, ai.docling.core.DoclingDocument.class);
+        """, DoclingDocument.class);
 
     assertThat(report.javaModel()).isEqualTo("ai.docling.core.DoclingDocument");
     assertThat(report.differences())

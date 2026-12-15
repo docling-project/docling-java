@@ -25,11 +25,4 @@ public record ModelDifference(
   public static final Comparator<ModelDifference> REPORT_ORDER = Comparator.comparing(ModelDifference::category)
       .thenComparing(ModelDifference::type)
       .thenComparing(difference -> (difference.property() != null) ? difference.property() : "");
-
-  /**
-   * @return a single line that identifies this difference, for logs and tests
-   */
-  public String line() {
-    return String.join("\t", this.category.name(), this.type, (this.property != null) ? this.property : "", this.schema, this.java);
-  }
 }

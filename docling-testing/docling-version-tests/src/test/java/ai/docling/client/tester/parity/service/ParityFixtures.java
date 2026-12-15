@@ -126,6 +126,32 @@ final class ParityFixtures {
       }
       """;
 
+  static final String CONTENT_NULLS_SCHEMA = """
+      {
+        "title": "Doc",
+        "type": "object",
+        "properties": {
+          "rejecting": {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "null"}]}},
+          "accepting": {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "null"}]}},
+          "values": {"type": "object", "additionalProperties": {"anyOf": [{"type": "string"}, {"type": "null"}]}}
+        }
+      }
+      """;
+
+  // docling-core no longer declares TableData.grid, so the generator adds no read-only grid and Java's grid is Java-only.
+  static final String GRID_REMOVED_SCHEMA = """
+      {
+        "title": "Doc",
+        "type": "object",
+        "properties": {
+          "table": {"$ref": "#/$defs/TableData"}
+        },
+        "$defs": {
+          "TableData": {"type": "object", "properties": {"num_rows": {"type": "integer"}}}
+        }
+      }
+      """;
+
   static final String IMPLIED_DISCRIMINATOR_SCHEMA = """
       {
         "title": "Doc",
@@ -368,22 +394,6 @@ final class ParityFixtures {
     }
   }
 
-  static final class MismatchedMerge {
-    static final class Table {
-      @JsonProperty("cells")
-      List<Cell> cells;
-    }
-
-    static final class Cell {
-      @JsonProperty("text")
-      String text;
-
-      @JsonProperty("ref")
-      @Nullable
-      String ref;
-    }
-  }
-
   static final class RecursiveMerge {
     static final class Forest {
       @JsonProperty("tree")
@@ -401,7 +411,6 @@ final class ParityFixtures {
 
   static final class NullHandling {
     static final class Doc {
-      // Like DoclingDocument.pages: Jackson rejects null for it.
       @JsonProperty("pages")
       Map<String, Page> pages;
 
@@ -591,7 +600,6 @@ final class ParityFixtures {
         private Map<String, NullHandling.Page> pages;
         private List<String> groups;
 
-        // Like DoclingDocument.pages: no null handling, so null is rejected.
         @JsonProperty("pages")
         Builder pages(Map<String, NullHandling.Page> pages) {
           this.pages = pages;
@@ -609,6 +617,37 @@ final class ParityFixtures {
           return new Doc(this);
         }
       }
+    }
+  }
+
+  // Null items or values: rejected where contentNulls = FAIL, kept where Jackson's default applies.
+  static final class ContentNulls {
+    static final class Doc {
+      @JsonProperty("rejecting")
+      @JsonSetter(contentNulls = Nulls.FAIL)
+      List<String> rejecting;
+
+      @JsonProperty("accepting")
+      List<String> accepting;
+
+      @JsonProperty("values")
+      @JsonSetter(contentNulls = Nulls.FAIL)
+      Map<String, String> values;
+    }
+  }
+
+  static final class GridRemoved {
+    static final class Doc {
+      @JsonProperty("table")
+      TableData table;
+    }
+
+    static final class TableData {
+      @JsonProperty("num_rows")
+      int numRows;
+
+      @JsonProperty("grid")
+      List<List<String>> grid;
     }
   }
 }

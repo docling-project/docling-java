@@ -2,7 +2,7 @@
 assertj = "3.27.7"
 awaitility = "4.4.0"
 graalvm-buildtools = "1.1.21"
-jackson2 = "2.23.0"
+jackson2 = "2.23.1"
 jackson3 = "3.3.0"
 jacoco = "0.8.16"
 javaparser = "3.28.2"

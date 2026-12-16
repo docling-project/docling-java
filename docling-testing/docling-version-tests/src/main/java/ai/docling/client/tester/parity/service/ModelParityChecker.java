@@ -15,7 +15,6 @@ import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
@@ -174,13 +173,6 @@ public class ModelParityChecker {
     }
   }
 
-  // A merge that holds only if the pairs in unresolved do.
-  private record PendingAbsorption(
-      Class<?> javaType,
-      String name,
-      Set<String> unresolved) {
-  }
-
   // The verdict of a compared property and its Java type, or no Java type when Java lacks the property.
   private record PropertyVerdict(
       Level level,
@@ -204,14 +196,7 @@ public class ModelParityChecker {
     private final Map<String, SortedSet<PropertyKey>> usages = new TreeMap<>();
     // The verdict and Java type of each compared property, by Type.property, to tell missing types from types held without a class of their own.
     private final Map<PropertyKey, PropertyVerdict> propertyVerdicts = new TreeMap<>();
-    // Schema types without a Java class whose properties a Java class has all of (a subtype merged into its base), by the Java class.
-    private final Map<Class<?>, Set<String>> absorbed = new HashMap<>();
-    // The schema type and Java class pairs whose merge is being compared (outermost first), so that a recursive type is not compared forever.
-    private final List<String> mergesInProgress = new ArrayList<>();
-    // For a pair in progress, the outer pairs it reached again and took as holding. Its own result only stands if they do.
-    private final Map<String, Set<String>> mergeAssumptions = new HashMap<>();
-    // Merges that held on such an assumption and are recorded as absorbed once the pairs they assumed have held, or dropped if one failed.
-    private final List<PendingAbsorption> pendingAbsorptions = new ArrayList<>();
+    private final MergeTracker merges = new MergeTracker();
     // Java properties the schema type doesn't have, checked last against the absorbed schema types.
     private final List<PendingJavaOnlyProperty> javaOnlyProperties = new ArrayList<>();
     private final List<ModelDifference> differences = new ArrayList<>();
@@ -292,7 +277,8 @@ public class ModelParityChecker {
     }
 
     private boolean isAbsorbedProperty(Class<?> javaType, @Nullable String property) {
-      return this.absorbed.getOrDefault(javaType, Set.of()).stream()
+      return this.merges.absorbedBy(javaType)
+          .stream()
           .anyMatch(name -> this.definitions.get(name).path("properties").has(property));
     }
 
@@ -876,67 +862,16 @@ public class ModelParityChecker {
         return Verdict.rejection("no Java type for " + name);
       }
 
-      var pair = "%s->%s".formatted(name, raw.getName());
-      var outer = this.mergesInProgress.indexOf(pair);
+      var pair = new MergeTracker.Pair(name, raw);
 
-      if (outer >= 0) {
-        for (var inner : this.mergesInProgress.subList(outer + 1, this.mergesInProgress.size())) {
-          this.mergeAssumptions.computeIfAbsent(inner, key -> new HashSet<>()).add(pair);
-        }
-
+      if (!this.merges.beginMerge(pair)) {
         return Verdict.OK;
       }
 
-      this.mergesInProgress.add(pair);
-      Optional<Verdict> mismatch;
+      var mismatch = mergedMismatch(name, definition, raw, javaProperties);
+      this.merges.finishMerge(pair, mismatch.isEmpty());
 
-      try {
-        mismatch = mergedMismatch(name, definition, raw, javaProperties);
-      }
-      finally {
-        this.mergesInProgress.remove(this.mergesInProgress.size() - 1);
-      }
-
-      resolveAssumptions(pair, mismatch.isEmpty());
-
-      if (mismatch.isPresent()) {
-        this.mergeAssumptions.remove(pair);
-        return mismatch.orElseThrow();
-      }
-
-      var assumed = this.mergeAssumptions.remove(pair);
-
-      if ((assumed == null) || assumed.isEmpty()) {
-        this.absorbed.computeIfAbsent(raw, type -> new TreeSet<>()).add(name);
-      }
-      else {
-        this.pendingAbsorptions.add(new PendingAbsorption(raw, name, assumed));
-      }
-
-      return Verdict.loose("%s has every property of %s".formatted(raw.getSimpleName(), name));
-    }
-
-    // Merges that assumed this pair held are recorded once it did and dropped when it didn't.
-    private void resolveAssumptions(String pair, boolean held) {
-      for (var pending = this.pendingAbsorptions.iterator(); pending.hasNext();) {
-        var absorption = pending.next();
-
-        if (!absorption.unresolved().contains(pair)) {
-          continue;
-        }
-
-        if (held) {
-          absorption.unresolved().remove(pair);
-
-          if (absorption.unresolved().isEmpty()) {
-            this.absorbed.computeIfAbsent(absorption.javaType(), type -> new TreeSet<>()).add(absorption.name());
-            pending.remove();
-          }
-        }
-        else {
-          pending.remove();
-        }
-      }
+      return mismatch.orElseGet(() -> Verdict.loose("%s has every property of %s".formatted(raw.getSimpleName(), name)));
     }
 
     private Optional<Verdict> mergedMismatch(String name, JsonNode definition, Class<?> raw, Map<String, Property> javaProperties) {

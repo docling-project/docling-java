@@ -139,6 +139,51 @@ class ModelParityRegressionTests {
   }
 
   @Test
+  void keepsJavaOnlyPropertiesWhenAnInnerCycleDependsOnAFailedOuterMerge() {
+    // Inner references Middle before Middle reaches Outer. All three depend on the final check of Outer.bad.
+    var report = compareSchema("""
+        {"properties":{"root":{"$ref":"#/$defs/RichOuter"}},
+         "$defs":{
+           "Outer":{"properties":{}},
+           "Middle":{"properties":{}},
+           "Inner":{"properties":{}},
+           "RichOuter":{"properties":{"middle":{"$ref":"#/$defs/RichMiddle"},"bad":{"type":"integer"}}},
+           "RichMiddle":{"properties":{"inner":{"$ref":"#/$defs/RichInner"},"outer":{"$ref":"#/$defs/RichOuter"}}},
+           "RichInner":{"properties":{"middle":{"$ref":"#/$defs/RichMiddle"}}}}}
+        """, Cycles.class);
+
+    assertThat(report.drift())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.JAVA_ONLY_PROPERTY)
+        .extracting(ModelDifference::type, ModelDifference::property)
+        // @formatter:off
+        .containsExactly(
+            tuple("Inner", "middle"),
+            tuple("Middle", "inner"),
+            tuple("Middle", "outer"),
+            tuple("Outer", "bad"),
+            tuple("Outer", "middle"));
+        // @formatter:on
+  }
+
+  record Cycles(
+      Outer root) {
+  }
+
+  record Outer(
+      Middle middle,
+      String bad) {
+  }
+
+  record Middle(
+      Inner inner,
+      Outer outer) {
+  }
+
+  record Inner(
+      Middle middle) {
+  }
+
+  @Test
   void acceptsIntegerLiteralsInlineAndByReference() {
     var report = compareSchema("""
         {"properties":{"first":{"enum":[1,2]},"last":{"$ref":"#/$defs/PageNumber"}},

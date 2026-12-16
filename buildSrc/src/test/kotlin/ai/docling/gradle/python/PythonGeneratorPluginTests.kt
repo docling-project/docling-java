@@ -406,12 +406,14 @@ class PythonGeneratorPluginTests {
   }
 
   @Test
-  fun dropsPythonUvAndActiveEnvironmentOverridesAndPassesOfflineOn() {
+  fun dropsGitHubTokensAndPythonOverridesAndPreservesOfflineMode() {
     projectDir.resolve("src/gen.py").toFile().writeText(
       """
       import os, sys
       with open(sys.argv[-1], "w") as f:
-          f.write(",".join(sorted(k for k in os.environ if k in ("PYTHONPATH", "UV_PYTHON", "UV_INDEX_URL", "UV_CACHE_DIR", "UV_OFFLINE", "CONDA_PREFIX", "VIRTUAL_ENV"))))
+          names = {"GITHUB_TOKEN", "GH_TOKEN", "PYTHONPATH", "UV_PYTHON", "UV_INDEX_URL",
+                   "UV_CACHE_DIR", "UV_OFFLINE", "CONDA_PREFIX", "VIRTUAL_ENV"}
+          f.write(",".join(sorted(names.intersection(os.environ))))
       """.trimIndent() + "\n"
     )
     projectDir.resolve("build.gradle.kts").toFile().appendText(
@@ -424,6 +426,8 @@ class PythonGeneratorPluginTests {
     )
 
     val environment = System.getenv() - "UV_OFFLINE" + mapOf(
+      "GITHUB_TOKEN" to "unused-test-value",
+      "GH_TOKEN" to "unused-test-value",
       "PYTHONPATH" to "/nowhere",
       "UV_PYTHON" to "/usr/bin/python3",
       "UV_INDEX_URL" to "https://pypi.org/simple",

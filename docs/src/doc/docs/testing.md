@@ -104,6 +104,22 @@ The root `gradle.properties` pins one Docling Serve image tag (`doclingServeTag`
 
 Edit only `doclingServeTag` and `doclingServeTrackedPackages` by hand. The Python and package versions between the `# BEGIN generated` and `# END generated` markers are rewritten by the refresh task, which also removes packages you stop tracking. Other modules read a value, for example `providers.gradleProperty("wcwidthVersion")`. See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#docling-serve-version-metadata) for the details.
 
+## Java model parity with docling-core
+
+The weekly `model-parity` job checks the Java `DoclingDocument` against the Python schema at the `doclingCoreVersion` pinned on `main`. It updates a GitHub issue while drift or notes remain. Findings produce a warning. A failure to run the check or publish its result fails the job.
+
+Run either command on JDK 21 or later. Both write the report to `docling-testing/docling-version-tests/build/reports/model-parity/model-parity.md` without updating GitHub.
+
+```bash
+# The strict check fails on drift. Notes alone pass.
+./gradlew --no-daemon :docling-version-tests:checkDoclingModelParity
+
+# The weekly reporting mode succeeds with drift or notes.
+./gradlew --no-daemon :docling-version-tests:reportDoclingModelParity
+```
+
+The Java 25 CI job also runs a smoke test that checks the generated report, saved JSON and workflow metadata together without publishing. The comparison checks schema structure and Jackson mappings. Client tests exercise actual round trips with both Jackson versions. See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#java-model-parity-with-docling-core) for the checks, limitations and exit codes.
+
 ## What the tool verifies
 
 For each tag under test, the tool:

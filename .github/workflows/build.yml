@@ -87,6 +87,13 @@ jobs:
           ./gradlew --no-daemon -Pjava.version=${{ matrix.java }} \
             :${{ matrix.module }}:clean :${{ matrix.module }}:build
 
+      - name: Smoke test the weekly model parity report without publishing
+        if: matrix.module == 'docling-version-tests' && matrix.java == 25
+        run: |
+          ./gradlew --no-daemon -Pjava.version=${{ matrix.java }} \
+            -PdoclingModelParity.metadataOutput="$(mktemp)" \
+            :docling-version-tests:modelParitySmokeTest
+
   # The build-time Python generators download a platform-specific uv and CPython, so run them,
   # and the build logic tests, on every supported platform that has a hosted runner
   buildsrc-test-platform:

@@ -118,7 +118,7 @@ Run either command on JDK 21 or later. Both write the report to `docling-testing
 ./gradlew --no-daemon :docling-version-tests:reportDoclingModelParity
 ```
 
-The comparison checks schema structure and Jackson mappings. Client tests exercise actual round trips with both Jackson versions. See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#java-model-parity-with-docling-core) for the checks, limitations and exit codes.
+The Java 25 CI job also runs a smoke test that checks the generated report, saved JSON and workflow metadata together without publishing. The comparison checks schema structure and Jackson mappings. Client tests exercise actual round trips with both Jackson versions. See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#java-model-parity-with-docling-core) for the checks, limitations and exit codes.
 
 ## What the tool verifies
 

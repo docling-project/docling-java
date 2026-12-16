@@ -94,7 +94,9 @@ val generateDoclingDocumentSchema = tasks.register<ai.docling.gradle.python.RunP
   outputDirectory = layout.buildDirectory.dir("generated/data/doclingDocumentSchema")
 }
 
+val modelParityReport = layout.buildDirectory.file("reports/model-parity/model-parity.md")
 val modelParityResult = layout.buildDirectory.file("reports/model-parity/model-parity.json")
+val modelParityMetadata = providers.gradleProperty("doclingModelParity.metadataOutput")
 
 fun registerModelParityTask(taskName: String, taskDescription: String, reportOnly: Boolean) =
   tasks.register<JavaExec>(taskName) {
@@ -106,9 +108,9 @@ fun registerModelParityTask(taskName: String, taskDescription: String, reportOnl
     // Locals, so the argument provider captures no script object (configuration cache).
     val schema = generateDoclingDocumentSchema.flatMap { it.outputFile }
     val version = pinnedDoclingCoreVersion
-    val report = layout.buildDirectory.file("reports/model-parity/model-parity.md")
+    val report = modelParityReport
     val result = modelParityResult
-    val metadataOutput = providers.gradleProperty("doclingModelParity.metadataOutput")
+    val metadataOutput = modelParityMetadata
     inputs.file(schema)
     argumentProviders.add(CommandLineArgumentProvider {
       listOf(
@@ -127,11 +129,39 @@ registerModelParityTask(
   false
 )
 
-registerModelParityTask(
+val reportDoclingModelParity = registerModelParityTask(
   "reportDoclingModelParity",
   "Writes the model parity report for doclingCoreVersion and succeeds with findings; fails only if the check itself fails.",
   true
 )
+
+// Exercise the same report and metadata handoff as the weekly job, without publishing or adding schema generation to the regular test task.
+val paritySmokeTests = "**/ModelParitySmokeTests.class"
+tasks.test {
+  exclude(paritySmokeTests)
+}
+
+tasks.register<Test>("modelParitySmokeTest") {
+  group = "verification"
+  description = "Checks the generated model parity report and saved result. Pass a fresh file with -PdoclingModelParity.metadataOutput."
+  dependsOn(reportDoclingModelParity)
+  testClassesDirs = sourceSets.test.get().output.classesDirs
+  classpath = sourceSets.test.get().runtimeClasspath
+  include(paritySmokeTests)
+
+  val metadata = modelParityMetadata
+  val report = modelParityReport
+  val result = modelParityResult
+  inputs.file(metadata).withPropertyName("parityMetadata")
+  inputs.file(report).withPropertyName("parityReport")
+  inputs.file(result).withPropertyName("parityResult")
+  systemProperty("parity.version", pinnedDoclingCoreVersion.get())
+  doFirst {
+    systemProperty("parity.metadata", metadata.get())
+    systemProperty("parity.report", report.get().asFile.absolutePath)
+    systemProperty("parity.result", result.get().asFile.absolutePath)
+  }
+}
 
 // Publishes the result that reportDoclingModelParity saved (or the file given with -PdoclingModelParity.result) to the GitHub tracker issue. It doesn't
 // generate the schema or compare the model again, and it's the only parity task that needs GITHUB_TOKEN.

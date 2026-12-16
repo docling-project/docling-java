@@ -348,6 +348,14 @@ Run either task from the repository root on JDK 21 or later. Neither task publis
 
 Both tasks write `model-parity.md` and `model-parity.json` under `docling-testing/docling-version-tests/build/reports/model-parity/`. The reporting task accepts `-PdoclingModelParity.metadataOutput=<file>` to append the paths (`report-path`, `result-path`), counts (`drift-count`, `note-count`) and `has-findings` for CI.
 
+**CI smoke test**
+
+The Java 25 version tester job runs the reporting task against the checked-out revision, then reads the saved JSON with the publisher’s reader. It verifies the pinned version, report bytes, paths, counts and findings flag. It never publishes an issue. To run it locally, supply a fresh file because the CLI appends metadata.
+
+```bash
+./gradlew --no-daemon -PdoclingModelParity.metadataOutput="$(mktemp)" :docling-version-tests:modelParitySmokeTest
+```
+
 **Reading the report**
 
 - **Drift** flags differences that can lose, reject or add data. The checker matches schema and Java types by name, uses Jackson property names, and checks both serialization and deserialization, including builders. It compares required fields, JSpecify nullability, Jackson null handling, enum literals, subtype mappings and support for reading and writing extra fields.

@@ -127,9 +127,9 @@ public class ConvertDocumentOptions {
   private Boolean tableCellMatching;
 
   /**
-   * Preset id for table structure detection. {@code default} selects the deployment-controlled default; the server schema also lists {@code tableformer_v1_accurate},
-   * {@code tableformer_v1_fast} and {@code tableformer_v2} as examples, but those are not registered in every Docling Serve build. Mutually
-   * exclusive with {@link #getTableStructureCustomConfig()}. The set of available presets is controlled by the Docling Serve deployment.
+   * Preset id for table structure detection, for example {@code tableformer_v1_accurate}. Leave unset to use the deployment's default.
+   * The available ids depend on the deployment. Docling Serve v1.42.0 rejects the literal {@code default} for this stage.
+   * Mutually exclusive with {@link #getTableStructureCustomConfig()}.
    */
   @JsonProperty("table_structure_preset")
   @Nullable

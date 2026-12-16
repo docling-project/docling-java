@@ -19,6 +19,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ai.docling.core.DoclingDocument.BaseTextItem;
+import ai.docling.core.DoclingDocument.CodeItem;
+
 /**
  * Tests {@link DoclingDocument#toMarkdown()} and {@link DoclingDocument#toText()} against golden
  * files that Python docling-core writes at build time (see {@code docling-core/src/test/scripts/export/generate_golden_files.py}
@@ -41,7 +44,7 @@ class DoclingDocumentExportTests {
   @MethodSource("goldenFiles")
   void toMarkdownMatchesPython(String name) throws IOException {
     DoclingDocument doc = MAPPER.readValue(resource(name + ".json"), DoclingDocument.class);
-    assertThat(doc.toMarkdown()).isEqualTo(resource(name + ".md"));
+    assertMarkdownMatchesPython(doc, resource(name + ".md"));
   }
 
   @ParameterizedTest
@@ -55,7 +58,97 @@ class DoclingDocumentExportTests {
   @MethodSource("goldenFiles")
   void goldenFilesReadWithJackson3(String name) {
     DoclingDocument doc = JSON_MAPPER.readValue(resource(name + ".json"), DoclingDocument.class);
-    assertThat(doc.toMarkdown()).isEqualTo(resource(name + ".md"));
+    assertMarkdownMatchesPython(doc, resource(name + ".md"));
+  }
+
+  private static void assertMarkdownMatchesPython(DoclingDocument doc, String expected) {
+    // Before 2.109.0 Python kept code_language in JSON but omitted it from every opening fence.
+    // Compare the entire alternate export so backticks inside code and all other content stay exact.
+    assertThat(doc).satisfiesAnyOf(
+        document -> assertThat(document.toMarkdown()).isEqualTo(expected), document -> assertThat(exportWithoutCodeLanguages(document)).isEqualTo(expected)
+    );
+  }
+
+  private static String exportWithoutCodeLanguages(DoclingDocument doc) {
+    var texts = doc.getTexts()
+        .stream()
+        .map(DoclingDocumentExportTests::omitCodeLanguage)
+        .toList();
+
+    return doc.toBuilder()
+        .clearTexts()
+        .texts(texts)
+        .build()
+        .toMarkdown();
+  }
+
+  private static BaseTextItem omitCodeLanguage(BaseTextItem item) {
+    if (item instanceof CodeItem code) {
+      return code.toBuilder()
+          .codeLanguage(null)
+          .build();
+    }
+
+    return item;
+  }
+
+  @Test
+  void legacyMarkdownOmitsOnlyTheOpeningFenceLanguage() throws IOException {
+    var doc = MAPPER.readValue("""
+        {
+          "name": "nested fences",
+          "body": {"self_ref": "#/body", "children": [{"$ref": "#/texts/0"}]},
+          "texts": [{"self_ref": "#/texts/0", "label": "code", "text": "```python\\nx = 1\\n```", "code_language": "Markdown"}]
+        }
+        """, DoclingDocument.class);
+
+    assertMarkdownMatchesPython(doc, """
+        ````
+        ```python
+        x = 1
+        ```
+        ````""");
+    assertThat(doc.toMarkdown()).isEqualTo("""
+        ````markdown
+        ```python
+        x = 1
+        ```
+        ````""");
+  }
+
+  @Test
+  void markdownLabelsOnlyFencedCodeWithAKnownLanguage() throws IOException {
+    var doc = MAPPER.readValue("""
+        {
+          "name": "code",
+          "body": {"self_ref": "#/body", "children": [
+            {"$ref": "#/texts/0"}, {"$ref": "#/texts/1"}, {"$ref": "#/texts/2"}, {"$ref": "#/groups/0"}
+          ]},
+          "groups": [{"self_ref": "#/groups/0", "label": "inline", "children": [{"$ref": "#/texts/3"}]}],
+          "texts": [
+            {"self_ref": "#/texts/0", "label": "code", "text": "a```b", "code_language": "JavaScript"},
+            {"self_ref": "#/texts/1", "label": "code", "text": "x", "code_language": "unknown"},
+            {"self_ref": "#/texts/2", "label": "code", "text": "y"},
+            {"self_ref": "#/texts/3", "label": "code", "text": "z", "code_language": "Python"}
+          ]
+        }
+        """, DoclingDocument.class);
+
+    assertThat(doc.toMarkdown()).isEqualTo("""
+        ````javascript
+        a```b
+        ````
+
+        ```
+        x
+        ```
+
+        ```
+        y
+        ```
+
+        `z`""");
+    assertThat(doc.toText()).isEqualTo("a```b\n\nx\n\ny\n\nz");
   }
 
   @Test

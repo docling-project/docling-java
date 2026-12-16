@@ -111,7 +111,8 @@ public class DoclingDocument {
    * Exports the document to Markdown.
    * <p>
    * Only the default export is supported: all body content, pictures as {@code <!-- image -->}
-   * placeholders, no page breaks and no text wrapping. Custom meta fields (for example
+   * placeholders, no page breaks and no text wrapping. Fenced code blocks include the lowercase
+   * language from {@code code_language} when known. Custom meta fields (for example
    * {@code docling_legacy__misc}) and the language, entities and code meta fields are not rendered.
    * <p>
    * The document is treated as Docling's immutable result; the export is computed on the first call

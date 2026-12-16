@@ -4,11 +4,9 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.core.TreeNode;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.introspect.BeanPropertyDefinition;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.lang.annotation.Annotation;
-import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Modifier;
 import java.math.BigInteger;
 import java.net.URI;
@@ -36,12 +34,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import org.jspecify.annotations.Nullable;
 
-import com.fasterxml.jackson.annotation.JsonAnyGetter;
-import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonEnumDefaultValue;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -61,6 +56,7 @@ import ai.docling.client.tester.parity.domain.SchemaType.Ref;
 import ai.docling.client.tester.parity.domain.SchemaType.Scalar;
 import ai.docling.client.tester.parity.domain.SchemaType.Tuple;
 import ai.docling.client.tester.parity.domain.SchemaType.Union;
+import ai.docling.client.tester.parity.service.JacksonModel.Property;
 
 /**
  * Compares a Java model with the JSON Schema that pydantic generates for docling-core's {@code DoclingDocument}.
@@ -68,12 +64,8 @@ import ai.docling.client.tester.parity.domain.SchemaType.Union;
  * The schema's root is compared with the Java root type. Every schema type in {@code $defs} is matched by name with the Java class or enum of the same
  * simple name that the root type reaches: its nested types, the types of its properties, their subtypes and their supertypes, within the root type's
  * package. Java properties are read the way Jackson serializes them, so {@code @JsonProperty} names and {@code @JsonIgnore} apply, and nullability is
- * read from JSpecify's {@code @Nullable} and the null handling Jackson applies ({@code @JsonSetter(nulls = ...)} on the property or on its
- * {@code @JsonPOJOBuilder} builder property, the mapper's per-type override, then its default). A custom deserializer isn't inspected.
- * <p>
- * The {@code @JsonAnySetter} check is a presence check on the class Jackson reads into (its {@code @JsonPOJOBuilder} builder when it has one) and its
- * superclasses, paired with a {@code @JsonAnyGetter} on the class or its superclasses for writing the extras back out. It doesn't run a custom
- * deserializer or serializer.
+ * read from JSpecify's {@code @Nullable} and Jackson's effective null policy on the input property. For models read through a builder, the builder
+ * supplies the input properties and any-setter. Custom serializers and deserializers are outside this structural check.
  */
 @ApplicationScoped
 public class ModelParityChecker {
@@ -202,6 +194,7 @@ public class ModelParityChecker {
   }
 
   private final class Comparison {
+    private final JacksonModel model = new JacksonModel(mapper);
     private final JsonNode schema;
     private final Class<?> rootType;
     private final Map<String, JsonNode> definitions = new TreeMap<>();
@@ -354,7 +347,8 @@ public class ModelParityChecker {
         return;
       }
 
-      var javaProperties = properties(javaType);
+      var javaProperties = this.model.inspect(javaType)
+          .properties();
       var required = new HashSet<String>();
       definition.path("required").forEach(property -> required.add(property.asString()));
 
@@ -364,9 +358,10 @@ public class ModelParityChecker {
       schemaProperties.forEach((property, propertySchema) -> {
         var parsed = parseProperty(propertySchema);
         var javaProperty = javaProperties.get(property);
+        var readOnly = propertySchema.path("readOnly").asBoolean(false);
         var deprecated = propertySchema.path("deprecated").asBoolean(false) ? ", deprecated" : "";
 
-        if ((javaProperty == null) && propertySchema.path("readOnly").asBoolean(false)) {
+        if ((javaProperty == null) && readOnly) {
           add(DifferenceCategory.COMPUTED_PROPERTY, name, property, code(parsed.describe()) + deprecated, "-");
         }
         else if (javaProperty == null) {
@@ -374,13 +369,13 @@ public class ModelParityChecker {
           add(DifferenceCategory.MISSING_PROPERTY, name, property, code(parsed.describe()) + (required.contains(property) ? ", required" : "") + deprecated, "-");
         }
         else {
-          compareProperty(name, property, parsed, deprecated, required.contains(property), javaProperty);
+          compareProperty(name, property, parsed, deprecated, required.contains(property), readOnly, javaProperty);
         }
       });
 
       javaProperties.forEach((property, javaProperty) -> {
         if (!schemaProperties.containsKey(property)) {
-          var difference = new ModelDifference(DifferenceCategory.JAVA_ONLY_PROPERTY, name, property, "-", code(describe(javaProperty.getPrimaryType())));
+          var difference = new ModelDifference(DifferenceCategory.JAVA_ONLY_PROPERTY, name, property, "-", code(describe(javaProperty.type())));
           this.javaOnlyProperties.add(new PendingJavaOnlyProperty(difference, javaType));
         }
       });
@@ -394,10 +389,12 @@ public class ModelParityChecker {
         return Optional.empty();
       }
 
-      if (!hasAnySetter(javaType)) {
+      var modelType = this.model.inspect(javaType);
+
+      if (!modelType.hasAnySetter()) {
         return Optional.of("no `@JsonAnySetter`");
       }
-      else if (!hasAnnotatedMember(javaType, JsonAnyGetter.class)) {
+      else if (!modelType.hasAnyGetter()) {
         return Optional.of("`@JsonAnySetter` but no `@JsonAnyGetter`, so the extra properties are not written back");
       }
       else {
@@ -405,9 +402,9 @@ public class ModelParityChecker {
       }
     }
 
-    private void compareProperty(String type, String property, SchemaType.Parsed parsed, String deprecated, boolean required, BeanPropertyDefinition javaProperty) {
-      var javaType = javaProperty.getPrimaryType();
-      var verdict = compare(parsed.type(), javaType);
+    private void compareProperty(String type, String property, SchemaType.Parsed parsed, String deprecated, boolean required, boolean readOnly, Property javaProperty) {
+      var javaType = javaProperty.type();
+      var verdict = comparePropertyType(parsed, javaProperty, readOnly);
       this.propertyVerdicts.put(new PropertyKey(type, property), new PropertyVerdict(verdict.level(), describe(javaType)));
 
       if (verdict.level() == Level.MISMATCH) {
@@ -418,49 +415,62 @@ public class ModelParityChecker {
       }
 
       polymorphicUnion(parsed.type()).ifPresent(union -> compareDiscriminator(type, property, union, javaType));
-      compareContentNulls(type, property, parsed, javaProperty);
+      rejectedNullContent(parsed, javaProperty)
+          .ifPresent(content -> add(DifferenceCategory.REQUIRED, type, property, content + " may be null", CONTENT_NULLS_FAIL));
 
-      var javaNullable = isNullable(javaProperty);
-      var nulls = nullHandling(javaProperty, false);
-
-      if (required && !parsed.nullable() && javaNullable) {
+      if (required && !parsed.nullable() && javaProperty.isNullable()) {
         add(DifferenceCategory.REQUIRED, type, property, "required", "`@Nullable`");
       }
-      else if (parsed.nullable() && !javaNullable) {
-        var problem = nullMismatch(javaProperty, nulls);
+      else if (parsed.nullable()) {
+        var mismatch = nullMismatch(javaProperty);
 
-        problem.ifPresentOrElse(
-            reason -> add(DifferenceCategory.REQUIRED, type, property, "may be null", reason), () -> add(DifferenceCategory.NULL_AS_EMPTY, type, property, "may be null", "`@JsonSetter(nulls = Nulls.%s)`"
-                .formatted(nulls)));
+        if (mismatch.isPresent()) {
+          add(DifferenceCategory.REQUIRED, type, property, "may be null", mismatch.orElseThrow());
+        }
+        else if (javaProperty.replacesNull()) {
+          add(DifferenceCategory.NULL_AS_EMPTY, type, property, "may be null", "`@JsonSetter(nulls = Nulls.%s)`".formatted(javaProperty.metadata().getValueNulls()));
+        }
       }
     }
 
-    // A list or map whose items may be null, read by a property whose effective content null handling fails on a null element.
-    private void compareContentNulls(String type, String property, SchemaType.Parsed parsed, BeanPropertyDefinition javaProperty) {
-      var container = nullableContent(parsed);
-
-      if ((container != null) && (nullHandling(javaProperty, true) == Nulls.FAIL)) {
-        add(DifferenceCategory.REQUIRED, type, property, container + " may be null", CONTENT_NULLS_FAIL);
+    private Verdict comparePropertyType(SchemaType.Parsed parsed, Property property, boolean readOnly) {
+      if (!readOnly && !property.isWritable()) {
+        return Verdict.mismatch("Jackson cannot deserialize this property");
+      }
+      else {
+        return compare(parsed.type(), property.type());
       }
     }
 
-    // `items` or `values` when the list or map of the schema property may hold null elements, else null.
-    private static @Nullable String nullableContent(SchemaType.Parsed parsed) {
+    private static Optional<String> rejectedNullContent(SchemaType.Parsed parsed, Property property) {
+      if (!property.rejectsNullContent()) {
+        return Optional.empty();
+      }
+
       return switch (parsed.type()) {
-        case ArrayOf array when array.items() instanceof NullableOf ->
-            "items";
-        case MapOf map when map.values() instanceof NullableOf ->
-            "values";
+        case ArrayOf array when allowsNull(array.items()) ->
+            Optional.of("items");
+        case Tuple tuple when tuple.items().stream().anyMatch(Comparison::allowsNull) ->
+            Optional.of("items");
+        case MapOf map when allowsNull(map.values()) ->
+            Optional.of("values");
         default ->
-            null;
+            Optional.empty();
       };
     }
 
-    private Optional<String> nullMismatch(BeanPropertyDefinition property, @Nullable Nulls nulls) {
-      if (property.getPrimaryType().isPrimitive()) {
-        return Optional.of("primitive %s".formatted(code(describe(property.getPrimaryType()))));
+    private static boolean allowsNull(SchemaType type) {
+      return (type instanceof NullableOf) || (type instanceof AnyValue) || ((type instanceof Scalar scalar) && "null".equals(scalar.jsonType()));
+    }
+
+    private static Optional<String> nullMismatch(Property property) {
+      if (property.metadata().getValueNulls() == Nulls.FAIL) {
+        return Optional.of("`@JsonSetter(nulls = Nulls.FAIL)`");
       }
-      else if (isNullable(property) || (nulls == Nulls.AS_EMPTY) || (nulls == Nulls.SKIP)) {
+      else if (property.type().isPrimitive()) {
+        return Optional.of("primitive %s".formatted(code(describe(property.type()))));
+      }
+      else if (property.isNullable() || property.replacesNull()) {
         return Optional.empty();
       }
       else {
@@ -824,7 +834,8 @@ public class ModelParityChecker {
         return Verdict.rejection("no Java type for " + name);
       }
 
-      var javaProperties = properties(raw);
+      var javaProperties = this.model.inspect(raw)
+          .properties();
 
       if (!definition.path("properties").propertyStream().allMatch(entry -> javaProperties.containsKey(entry.getKey()))) {
         return Verdict.rejection("no Java type for " + name);
@@ -842,19 +853,20 @@ public class ModelParityChecker {
       }
 
       this.mergesInProgress.add(pair);
-      Verdict mismatch = null;
+      Optional<Verdict> mismatch;
 
       try {
         mismatch = mergedMismatch(name, definition, raw, javaProperties);
       }
       finally {
         this.mergesInProgress.remove(this.mergesInProgress.size() - 1);
-        resolveAssumptions(pair, mismatch == null);
       }
 
-      if (mismatch != null) {
+      resolveAssumptions(pair, mismatch.isEmpty());
+
+      if (mismatch.isPresent()) {
         this.mergeAssumptions.remove(pair);
-        return mismatch;
+        return mismatch.orElseThrow();
       }
 
       var assumed = this.mergeAssumptions.remove(pair);
@@ -892,12 +904,11 @@ public class ModelParityChecker {
       }
     }
 
-    // The first reason the Java class can't hold the schema type, or null when it can.
-    private @Nullable Verdict mergedMismatch(String name, JsonNode definition, Class<?> raw, Map<String, BeanPropertyDefinition> javaProperties) {
+    private Optional<Verdict> mergedMismatch(String name, JsonNode definition, Class<?> raw, Map<String, Property> javaProperties) {
       var extras = extraPropertyMismatch(definition.path("additionalProperties"), raw);
 
       if (extras.isPresent()) {
-        return Verdict.mismatch("%s cannot preserve extra properties of %s (%s)".formatted(raw.getSimpleName(), name, extras.orElseThrow()));
+        return Optional.of(Verdict.mismatch("%s cannot preserve extra properties of %s (%s)".formatted(raw.getSimpleName(), name, extras.orElseThrow())));
       }
 
       var base = this.definitions.get(raw.getSimpleName());
@@ -906,30 +917,30 @@ public class ModelParityChecker {
         var property = entry.getKey();
         var javaProperty = javaProperties.get(property);
         var parsed = parseProperty(entry.getValue());
-        var verdict = compare(parsed.type(), javaProperty.getPrimaryType());
+        var verdict = comparePropertyType(parsed, javaProperty, entry.getValue().path("readOnly").asBoolean(false));
         // What the base type says about the same property, which compareProperty has already checked.
         var baseParsed = ((base != null) && base.path("properties").has(property)) ? parseProperty(base.path("properties").path(property)) : null;
 
         if (verdict.level() == Level.MISMATCH) {
-          return Verdict.mismatch("%s can't hold %s.%s: %s, %s".formatted(raw.getSimpleName(), name, property, code(describe(javaProperty.getPrimaryType())), verdict.reason()));
+          return Optional.of(Verdict.mismatch("%s can't hold %s.%s: %s, %s".formatted(raw.getSimpleName(), name, property, code(describe(javaProperty.type())), verdict.reason())));
         }
 
         if (parsed.nullable() && ((baseParsed == null) || !baseParsed.nullable())) {
-          var problem = nullMismatch(javaProperty, nullHandling(javaProperty, false));
+          var problem = nullMismatch(javaProperty);
 
           if (problem.isPresent()) {
-            return Verdict.mismatch("%s.%s may be null but Java declares %s".formatted(name, property, problem.orElseThrow()));
+            return Optional.of(Verdict.mismatch("%s.%s may be null but Java declares %s".formatted(name, property, problem.orElseThrow())));
           }
         }
 
-        var content = nullableContent(parsed);
+        var content = rejectedNullContent(parsed, javaProperty);
 
-        if ((content != null) && ((baseParsed == null) || (nullableContent(baseParsed) == null)) && (nullHandling(javaProperty, true) == Nulls.FAIL)) {
-          return Verdict.mismatch("%s.%s %s may be null but Java declares %s".formatted(name, property, content, CONTENT_NULLS_FAIL));
+        if (content.isPresent() && ((baseParsed == null) || rejectedNullContent(baseParsed, javaProperty).isEmpty())) {
+          return Optional.of(Verdict.mismatch("%s.%s %s may be null but Java declares %s".formatted(name, property, content.orElseThrow(), CONTENT_NULLS_FAIL)));
         }
       }
 
-      return null;
+      return Optional.empty();
     }
 
     private Verdict within(String part, Verdict verdict) {
@@ -969,8 +980,8 @@ public class ModelParityChecker {
       }
 
       if (!type.isEnum() && !type.isInterface()) {
-        for (var property : properties(type).values()) {
-          indexJavaType(property.getPrimaryType());
+        for (var property : this.model.inspect(type).properties().values()) {
+          indexJavaType(property.type());
         }
       }
     }
@@ -1034,18 +1045,6 @@ public class ModelParityChecker {
     private void add(DifferenceCategory category, String type, @Nullable String property, String schemaSide, String javaSide) {
       this.differences.add(new ModelDifference(category, type, property, schemaSide, javaSide));
     }
-  }
-
-  private Map<String, BeanPropertyDefinition> properties(Class<?> type) {
-    var config = this.mapper.serializationConfig();
-    var javaType = this.mapper.constructType(type);
-    var introspector = config.classIntrospectorInstance().forOperation(config);
-    var description = introspector.introspectForSerialization(javaType, introspector.introspectClassAnnotations(javaType));
-    return description.findProperties()
-        .stream()
-        .filter(BeanPropertyDefinition::couldSerialize)
-        .collect(Collectors.toMap(
-            BeanPropertyDefinition::getName, property -> property, (previous, current) -> current, TreeMap::new));
   }
 
   private List<String> enumValues(Class<?> enumType) {
@@ -1121,24 +1120,6 @@ public class ModelParityChecker {
     return parameters.isEmpty() ? name : name + parameters.stream().map(ModelParityChecker::describe).collect(Collectors.joining(", ", "<", ">"));
   }
 
-  private static boolean isNullable(BeanPropertyDefinition property) {
-    if (property.getPrimaryType().isPrimitive()) {
-      return false;
-    }
-
-    if (property.getField() != null) {
-      var field = property.getField().getAnnotated();
-
-      return field.getAnnotatedType().isAnnotationPresent(Nullable.class) || field.isAnnotationPresent(Nullable.class);
-    }
-
-    if (property.getGetter() != null) {
-      return property.getGetter().getAnnotated().getAnnotatedReturnType().isAnnotationPresent(Nullable.class);
-    }
-
-    return false;
-  }
-
   private static boolean isBuilder(Class<?> type) {
     var name = type.getSimpleName();
 
@@ -1147,27 +1128,6 @@ public class ModelParityChecker {
 
   private static boolean isConcrete(Class<?> type) {
     return type.isEnum() || (!type.isInterface() && !Modifier.isAbstract(type.getModifiers()));
-  }
-
-  // @JsonAnySetter on the class Jackson reads into: the @JsonPOJOBuilder builder of a @Jacksonized type, or else the type, and their superclasses.
-  private boolean hasAnySetter(Class<?> type) {
-    var config = this.mapper.deserializationConfig();
-    var introspector = config.classIntrospectorInstance().forOperation(config);
-    var annotated = introspector.introspectClassAnnotations(this.mapper.constructType(type));
-    var builder = config.getAnnotationIntrospector().findPOJOBuilder(config, annotated);
-
-    return hasAnnotatedMember((builder != null) ? builder : type, JsonAnySetter.class);
-  }
-
-  private static boolean hasAnnotatedMember(Class<?> type, Class<? extends Annotation> annotation) {
-    for (var current = type; (current != null) && (current != Object.class); current = current.getSuperclass()) {
-      if (Stream.<AnnotatedElement>concat(Stream.of(current.getDeclaredMethods()), Stream.of(current.getDeclaredFields()))
-          .anyMatch(member -> member.isAnnotationPresent(annotation))) {
-        return true;
-      }
-    }
-
-    return false;
   }
 
   // A @JsonFormat(shape = ARRAY) class, or one with a delegating creator that takes a collection or an array.
@@ -1184,68 +1144,6 @@ public class ModelParityChecker {
         .filter(creator -> creator.getAnnotation(JsonCreator.class).mode() != JsonCreator.Mode.PROPERTIES)
         .map(creator -> creator.getParameterTypes()[0])
         .anyMatch(parameter -> parameter.isArray() || Collection.class.isAssignableFrom(parameter));
-  }
-
-  // The null handling Jackson applies when the property is read as null: @JsonSetter(nulls = ...) on the field, getter or setter, or on the
-  // matching property of the @JsonPOJOBuilder builder the owning type is read through; otherwise the mapper's override for the property type
-  // (getConfigOverride), then its default null handling. With content, the same for the items or values of a container (contentNulls).
-  // A custom deserializer isn't inspected.
-  private @Nullable Nulls nullHandling(BeanPropertyDefinition property, boolean content) {
-    var nulls = annotatedNullHandling(property, content);
-
-    if ((nulls == null) && (property.getPrimaryMember() != null)) {
-      var builderProperty = builderProperty(property);
-
-      if (builderProperty != null) {
-        nulls = annotatedNullHandling(builderProperty, content);
-      }
-    }
-
-    var config = this.mapper.deserializationConfig();
-
-    if (nulls == null) {
-      var override = config.getConfigOverride(property.getRawPrimaryType()).getNullHandling();
-      nulls = (override == null) ? null : (content ? override.nonDefaultContentNulls() : override.nonDefaultValueNulls());
-    }
-
-    if (nulls == null) {
-      var defaults = config.getDefaultNullHandling();
-      nulls = (defaults == null) ? null : (content ? defaults.nonDefaultContentNulls() : defaults.nonDefaultValueNulls());
-    }
-
-    return nulls;
-  }
-
-  private static @Nullable Nulls annotatedNullHandling(BeanPropertyDefinition property, boolean content) {
-    return Stream.of(property.getField(), property.getGetter(), property.getSetter(), property.getConstructorParameter())
-        .filter(java.util.Objects::nonNull)
-        .map(member -> member.getAnnotation(JsonSetter.class))
-        .filter(java.util.Objects::nonNull)
-        .map(setter -> content ? setter.contentNulls() : setter.nulls())
-        .filter(nulls -> nulls != Nulls.DEFAULT)
-        .findFirst()
-        .orElse(null);
-  }
-
-  // The same property on the @JsonPOJOBuilder builder of the class that declares it, if that class is read through one.
-  private @Nullable BeanPropertyDefinition builderProperty(BeanPropertyDefinition property) {
-    var config = this.mapper.deserializationConfig();
-    var introspector = config.classIntrospectorInstance().forOperation(config);
-    var owner = this.mapper.constructType(property.getPrimaryMember().getDeclaringClass());
-    var builder = config.getAnnotationIntrospector().findPOJOBuilder(config, introspector.introspectClassAnnotations(owner));
-
-    if (builder == null) {
-      return null;
-    }
-
-    var builderType = this.mapper.constructType(builder);
-    var description = introspector.introspectForDeserialization(builderType, introspector.introspectClassAnnotations(builderType));
-
-    return description.findProperties()
-        .stream()
-        .filter(candidate -> candidate.getInternalName().equals(property.getInternalName()) || candidate.getName().equals(property.getName()))
-        .findFirst()
-        .orElse(null);
   }
 
   private static String typeInfoProperty(JsonTypeInfo typeInfo) {

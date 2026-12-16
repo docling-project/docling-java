@@ -1,16 +1,27 @@
 package ai.docling.client.tester.parity.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
+import tools.jackson.databind.exc.InvalidNullException;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 
 import ai.docling.client.tester.parity.domain.DifferenceCategory;
 import ai.docling.client.tester.parity.domain.ModelDifference;
@@ -125,6 +136,128 @@ class ModelParityRegressionTests {
         .filteredOn(difference -> difference.category() == DifferenceCategory.DISCRIMINATOR)
         .extracting(ModelDifference::schema)
         .anyMatch(description -> description.contains("table"));
+  }
+
+  @Test
+  void detectsExplicitNullRejectionsOnNullableFieldsAndTuplePositions() {
+    var report = compareSchema("""
+        {"properties":{
+          "name":{"anyOf":[{"type":"string"},{"type":"null"}]},
+          "range":{"type":"array","prefixItems":[{"type":"integer"},{"anyOf":[{"type":"integer"},{"type":"null"}]}]}
+        }}
+        """, NullPolicies.class);
+
+    assertThat(report.drift())
+        .extracting(ModelDifference::category, ModelDifference::property, ModelDifference::schema)
+        // @formatter:off
+        .containsExactly(
+            tuple(DifferenceCategory.REQUIRED, "name", "may be null"),
+            tuple(DifferenceCategory.REQUIRED, "range", "items may be null"));
+        // @formatter:on
+    assertThatThrownBy(() -> MAPPER.readValue("{\"name\":null}", NullPolicies.class))
+        .isInstanceOf(InvalidNullException.class);
+    assertThatThrownBy(() -> MAPPER.readValue("{\"range\":[1,null]}", NullPolicies.class))
+        .isInstanceOf(InvalidNullException.class);
+  }
+
+  @Test
+  void rejectsANullableMergedFieldWhenJacksonForbidsNull() {
+    var report = compareSchema("""
+        {"properties":{"cell":{"$ref":"#/$defs/RichCell"}},
+         "$defs":{"RichCell":{"properties":{"name":{"anyOf":[{"type":"string"},{"type":"null"}]}}}}}
+        """, WithPolicies.class);
+
+    assertThat(report.drift())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.TYPE_MISMATCH)
+        .extracting(ModelDifference::java)
+        .singleElement()
+        .asString()
+        .contains("RichCell.name", "Nulls.FAIL");
+  }
+
+  @ParameterizedTest
+  @ValueSource(classes = {
+      DisabledSetter.class,
+      DisabledGetter.class
+  })
+  void reportsDisabledExtraPropertyAccessors(Class<?> model) {
+    var report = compareSchema("""
+        {"properties":{},"additionalProperties":true}
+        """, model);
+    var value = MAPPER.readValue("{\"custom\":1}", model);
+
+    assertThat(MAPPER.writeValueAsString(value))
+        .isEqualTo("{}");
+    assertThat(report.drift())
+        .extracting(ModelDifference::category)
+        .containsExactly(DifferenceCategory.OPEN_TYPE);
+  }
+
+  @Test
+  void requiresAnInputPropertyUnlessTheSchemaFieldIsComputed() {
+    var report = compareSchema("""
+        {"properties":{"name":{"type":"string"},"summary":{"type":"string","readOnly":true}}}
+        """, OutputOnly.class);
+
+    assertThat(report.drift())
+        .extracting(ModelDifference::category, ModelDifference::property)
+        .containsExactly(tuple(DifferenceCategory.TYPE_MISMATCH, "name"));
+    assertThat(MAPPER.readValue("{\"name\":\"changed\"}", OutputOnly.class))
+        .extracting(OutputOnly::getName)
+        .isEqualTo("default");
+  }
+
+  static final class NullPolicies {
+    @Nullable
+    @JsonSetter(nulls = Nulls.FAIL)
+    @JsonProperty("name")
+    String name;
+
+    @JsonSetter(contentNulls = Nulls.FAIL)
+    @JsonProperty("range")
+    List<Integer> range;
+  }
+
+  record WithPolicies(
+      NullPolicies cell) {
+  }
+
+  static final class DisabledSetter {
+    private final Map<String, Object> extras = new HashMap<>();
+
+    @JsonAnySetter(enabled = false)
+    void putExtra(String key, Object value) {
+      this.extras.put(key, value);
+    }
+
+    @JsonAnyGetter
+    Map<String, Object> extras() {
+      return this.extras;
+    }
+  }
+
+  static final class DisabledGetter {
+    private final Map<String, Object> extras = new HashMap<>();
+
+    @JsonAnySetter
+    void putExtra(String key, Object value) {
+      this.extras.put(key, value);
+    }
+
+    @JsonAnyGetter(enabled = false)
+    Map<String, Object> extras() {
+      return this.extras;
+    }
+  }
+
+  static final class OutputOnly {
+    public String getName() {
+      return "default";
+    }
+
+    public String getSummary() {
+      return "computed";
+    }
   }
 
   private ModelParityReport compareSchema(String schema, Class<?> root) {

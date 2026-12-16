@@ -1,9 +1,17 @@
 pluginManagement {
+    // The plugin marker can be unavailable even when Maven Central has the implementation.
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "org.graalvm.buildtools.native") {
+                useModule("org.graalvm.buildtools:native-gradle-plugin:${requested.version}")
+            }
+        }
+    }
+
     repositories {
-        // Fetch the GraalVM plugin marker and implementation directly, avoiding the Plugin Portal redirect.
         mavenCentral {
             content {
-                includeGroupAndSubgroups("org.graalvm.buildtools")
+                includeGroup("org.graalvm.buildtools")
             }
         }
         gradlePluginPortal()

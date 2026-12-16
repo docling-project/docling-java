@@ -1724,14 +1724,12 @@ abstract class AbstractDoclingServeClientTests {
 
     @Test
     void shouldConvertWithStagePresets() {
-      // "default" resolves to the deployment-controlled preset for each stage. Other ids from the
-      // server's schema examples (docling_layout_default, tableformer_v2, ...) are not registered
-      // in every Docling Serve build, so they would make this test depend on the image.
+      // Docling Serve v1.42.0 registers no "default" alias for table structure.
       var convOptions = ConvertDocumentOptions.builder()
           .toFormat(OutputFormat.MARKDOWN)
           .layoutPreset("default")
           .ocrPreset("easyocr")
-          .tableStructurePreset("default")
+          .tableStructurePreset("tableformer_v1_accurate")
           .pictureClassificationPreset("default")
           .pageRange(List.of(1, 1))
           .build();

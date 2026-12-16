@@ -75,6 +75,8 @@ String text = doc.toText();
 
 The output matches `export_to_markdown()` and `export_to_text()` of Python docling-core {{ gradle.docling_core_version }} with their default options: all body content, picture placeholders (`<!-- image -->`), no page breaks and no text wrapping. `toText()` is the Markdown export without Markdown syntax. Both results are computed on the first call and cached; the document is treated as Docling's immutable result.
 
+For fenced code blocks, `toMarkdown()` writes the language from `CodeItem.getCodeLanguage()` in lowercase after the opening backticks. For example, `Python` becomes `python`. A missing or `unknown` language leaves the fence unlabeled. Inline code and plain text omit the language.
+
 Not covered:
 
 - Non-default export options (page breaks, page/label/range filters, embedded or referenced images, text wrapping, compact tables, layout caption placement)

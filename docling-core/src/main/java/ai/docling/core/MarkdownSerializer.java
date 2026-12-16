@@ -572,11 +572,11 @@ final class MarkdownSerializer {
         textPart = formatHeading(text, item, params.inTableCell());
       }
     }
-    else if (item instanceof CodeItem) {
+    else if (item instanceof CodeItem code) {
       if (markdown) {
         // inline items and all hyperlinks: format as code span
         boolean span = params.inlineScope() || (item.getHyperlink() != null);
-        textPart = span ? codeSpan(text) : codeBlock(text);
+        textPart = span ? codeSpan(text) : codeBlock(text, code.getCodeLanguage());
       }
       else {
         textPart = text;
@@ -726,9 +726,15 @@ final class MarkdownSerializer {
     return ticks + pad + text + pad + ticks;
   }
 
-  private static String codeBlock(String text) {
-    String fence = "`".repeat(Math.max(3, longestBacktickRun(text) + 1));
-    return fence + "\n" + text + "\n" + fence;
+  private static String codeBlock(String text, @Nullable String codeLanguage) {
+    var fence = "`".repeat(Math.max(3, longestBacktickRun(text) + 1));
+    // Unlike Python's enum, the Java model accepts arbitrary strings that could break the fence.
+    var language = Optional.ofNullable(codeLanguage)
+        .filter(value -> !value.equalsIgnoreCase("unknown"))
+        .filter(value -> !value.contains("`") && !value.contains("\n") && !value.contains("\r"))
+        .map(value -> value.toLowerCase(Locale.ROOT))
+        .orElse("");
+    return "%s%s\n%s\n%s".formatted(fence, language, text, fence);
   }
 
   // ---------------------------------------------------------------------------------------------

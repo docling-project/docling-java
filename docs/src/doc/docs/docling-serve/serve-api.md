@@ -199,14 +199,16 @@ the request.
 | Chart extraction | `chartExtractionPreset` | `chartExtractionCustomConfig` |
 | VLM pipeline | `vlmPipelinePreset` | `vlmPipelineCustomConfig` |
 
-Presets are plain strings, because the available ids are determined by the Docling Serve deployment
-rather than by this library. `"default"` selects the deployment-controlled default for a stage,
-where the deployment registers one, and is usually the safest choice; `ocrPreset` additionally
-accepts engine ids such as `"easyocr"`.
+Presets are plain strings because the Docling Serve deployment determines which ids are available.
+To use the deployment's defaults, omit the preset and custom configuration for that stage.
+The literal `"default"` works only where the deployment registers that alias.
+`ocrPreset` also accepts engine ids such as `"easyocr"`.
 
 !!! warning
-    Not every id in the server's OpenAPI `examples` is registered in every Docling Serve build, and
-    that includes `"default"` — it is not guaranteed for every stage. On `v1.41.0`, for instance,
+    Docling Serve `v1.42.0` rejects `tableStructurePreset("default")` with HTTP 422. To select its
+    default table model explicitly, use `tableStructurePreset("tableformer_v1_accurate")`.
+
+    Not every id in the server's OpenAPI `examples` is registered in every Docling Serve build. On `v1.41.0`, for instance,
     `layoutPreset("docling_layout_default")` is rejected with `Unknown layout preset`, and
     `tableStructurePreset("tableformer_v2")` fails because its model weights are not bundled in the
     image. `ocrPreset("tesseract")` fails unless Tesseract has the requested OCR language installed.

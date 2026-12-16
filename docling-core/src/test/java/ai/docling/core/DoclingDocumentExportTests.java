@@ -59,6 +59,41 @@ class DoclingDocumentExportTests {
   }
 
   @Test
+  void markdownLabelsOnlyFencedCodeWithAKnownLanguage() throws IOException {
+    var doc = MAPPER.readValue("""
+        {
+          "name": "code",
+          "body": {"self_ref": "#/body", "children": [
+            {"$ref": "#/texts/0"}, {"$ref": "#/texts/1"}, {"$ref": "#/texts/2"}, {"$ref": "#/groups/0"}
+          ]},
+          "groups": [{"self_ref": "#/groups/0", "label": "inline", "children": [{"$ref": "#/texts/3"}]}],
+          "texts": [
+            {"self_ref": "#/texts/0", "label": "code", "text": "a```b", "code_language": "JavaScript"},
+            {"self_ref": "#/texts/1", "label": "code", "text": "x", "code_language": "unknown"},
+            {"self_ref": "#/texts/2", "label": "code", "text": "y"},
+            {"self_ref": "#/texts/3", "label": "code", "text": "z", "code_language": "Python"}
+          ]
+        }
+        """, DoclingDocument.class);
+
+    assertThat(doc.toMarkdown()).isEqualTo("""
+        ````javascript
+        a```b
+        ````
+
+        ```
+        x
+        ```
+
+        ```
+        y
+        ```
+
+        `z`""");
+    assertThat(doc.toText()).isEqualTo("a```b\n\nx\n\ny\n\nz");
+  }
+
+  @Test
   void trackMediaReferencesSurviveJacksonRoundTrip() throws IOException {
     var original = MAPPER.readValue(resource("tracks.json"), DoclingDocument.class);
     var reloaded = JSON_MAPPER.readValue(MAPPER.writeValueAsString(original), DoclingDocument.class);

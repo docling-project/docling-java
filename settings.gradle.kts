@@ -1,3 +1,15 @@
+pluginManagement {
+    repositories {
+        // Fetch the GraalVM plugin marker and implementation directly, avoiding the Plugin Portal redirect.
+        mavenCentral {
+            content {
+                includeGroupAndSubgroups("org.graalvm.buildtools")
+            }
+        }
+        gradlePluginPortal()
+    }
+}
+
 plugins {
     // Apply the foojay-resolver plugin to allow automatic download of JDKs
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"

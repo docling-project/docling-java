@@ -1,3 +1,23 @@
+pluginManagement {
+    // The plugin marker can be unavailable even when Maven Central has the implementation.
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "org.graalvm.buildtools.native") {
+                useModule("org.graalvm.buildtools:native-gradle-plugin:${requested.version}")
+            }
+        }
+    }
+
+    repositories {
+        mavenCentral {
+            content {
+                includeGroup("org.graalvm.buildtools")
+            }
+        }
+        gradlePluginPortal()
+    }
+}
+
 plugins {
     // Apply the foojay-resolver plugin to allow automatic download of JDKs
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"

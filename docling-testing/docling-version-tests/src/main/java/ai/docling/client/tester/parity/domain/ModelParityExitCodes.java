@@ -1,21 +1,21 @@
 package ai.docling.client.tester.parity.domain;
 
 /**
- * Exit codes of the {@code model-parity} subcommand.
+ * Exit codes for {@code model-parity} and {@code model-parity-publish}.
  */
 public final class ModelParityExitCodes {
   /**
-   * The check ran. There are no drift findings, or the command ran with {@code --report-only}; notes may remain.
+   * The check passed, ran with {@code --report-only}, or publication succeeded.
    */
   public static final int OK = 0;
 
   /**
-   * The strict check found drift. The report was written (and, when requested, the GitHub issue was opened or updated).
+   * The strict check found drift. Publishing is a separate command.
    */
   public static final int DRIFT = 10;
 
   /**
-   * The check itself failed: the schema could not be read, or the GitHub issue could not be looked up or updated.
+   * The check or publication failed, including invalid input, output errors and GitHub failures.
    */
   public static final int FAILED = 11;
 

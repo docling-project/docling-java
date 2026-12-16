@@ -82,8 +82,8 @@ registerServeVersionsTask(
 // The Java model parity check (#765): the JSON Schema of DoclingDocument at the docling-core version that doclingCoreVersion pins, which the
 // application's `model-parity` subcommand compares with the classes of :docling-core. Neither task is wired into any ordinary build task.
 // - checkDoclingModelParity is the strict local check: it fails on drift findings (notes alone don't fail it).
-// - reportDoclingModelParity is what the weekly Version tests workflow runs: it succeeds with findings and fails only when the check itself fails. With
-//   -PdoclingModelParity.createGithubIssue=true it also keeps the GitHub issue in step with the report (it needs GITHUB_TOKEN).
+// - reportDoclingModelParity writes the report and saved result without contacting GitHub, even when it finds drift.
+// - publishDoclingModelParity publishes that result to the tracker with GITHUB_TOKEN.
 val pinnedDoclingCoreVersion = providers.gradleProperty("doclingCoreVersion")
 
 val generateDoclingDocumentSchema = tasks.register<ai.docling.gradle.python.RunPythonGenerator>("generateDoclingDocumentSchema") {

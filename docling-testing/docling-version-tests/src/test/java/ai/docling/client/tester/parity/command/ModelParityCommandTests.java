@@ -16,9 +16,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.kohsuke.github.GHException;
 import org.kohsuke.github.GHIssue;
 import org.kohsuke.github.GHIssueQueryBuilder;
@@ -105,28 +109,54 @@ class ModelParityCommandTests {
   }
 
   @Test
-  void leavesTheIssueAloneWhenTheResultIsMissingOrMalformed() throws IOException {
+  void skipsPublicationWhenTheResultIsMissing() {
+    var reporter = mock(ModelParityIssueReporter.class);
+
+    assertThat(publish(reporter).call())
+        .isEqualTo(ModelParityExitCodes.FAILED);
+    verifyNoInteractions(reporter);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("invalidResults")
+  void rejectsInvalidResultsBeforePublication(String scenario, String content) throws IOException {
+    var reporter = mock(ModelParityIssueReporter.class);
+    Files.writeString(this.directory.resolve("model-parity.json"), content);
+
+    assertThat(publish(reporter).call())
+        .as(scenario)
+        .isEqualTo(ModelParityExitCodes.FAILED);
+    verifyNoInteractions(reporter);
+  }
+
+  private static Stream<Arguments> invalidResults() {
     var valid = """
-        {"doclingCoreVersion": "2.108.0", "schemaVersion": null, "javaModel": "ai.docling.core.DoclingDocument", "driftCount": 0, "noteCount": 0, "differences": []}
+        {"doclingCoreVersion":"2.108.0","schemaVersion":null,"javaModel":"ai.docling.core.DoclingDocument",
+         "driftCount":0,"noteCount":0,"differences":[]}
         """;
-    var malformed = List.of(
-        "", "{", "[]", valid.replace(", \"differences\": []", ""), valid.replace("\"differences\": []", "\"differences\": {}"), valid
-            .replace("\"driftCount\": 0", "\"driftCount\": 1"), valid.replace("\"javaModel\": \"ai.docling.core.DoclingDocument\", ", ""), valid
-                .replace("\"differences\": []", "\"differences\": [{\"category\": \"SOMETHING_NEW\", \"type\": \"Doc\", \"property\": null, \"schema\": \"-\", \"java\": \"-\"}]"));
-    var repo = mock(GHRepository.class);
-    var reporter = reporterFor(repo);
+    var differences = "\"differences\":[]";
+    var conflicting = """
+        "differences":[{"category":"MISSING_TYPE","type":"A","schema":"object","java":"-"}],"differences":[]
+        """;
+    var unknown = """
+        "differences":[{"category":"SOMETHING_NEW","type":"Doc","property":null,"schema":"-","java":"-"}]
+        """;
 
-    assertThat(publish(reporter).call()).as("missing file").isEqualTo(ModelParityExitCodes.FAILED);
-
-    for (var content : malformed) {
-      Files.writeString(this.directory.resolve("model-parity.json"), content);
-
-      assertThat(publish(reporter).call()).as(content).isEqualTo(ModelParityExitCodes.FAILED);
-    }
-
-    Files.writeString(this.directory.resolve("model-parity.json"), valid);
-    assertThat(this.results.read(this.directory.resolve("model-parity.json"))).isEqualTo(report());
-    verifyNoInteractions(repo);
+    // @formatter:off
+    return Stream.of(
+        Arguments.of("empty file", ""),
+        Arguments.of("truncated JSON", "{"),
+        Arguments.of("array root", "[]"),
+        Arguments.of("trailing object", valid.repeat(2)),
+        Arguments.of("missing differences", valid.replace(",\"differences\":[]", "")),
+        Arguments.of("invalid differences", valid.replace(differences, "\"differences\":{}")),
+        Arguments.of("duplicate differences", valid.replace(differences, conflicting)),
+        Arguments.of("incorrect count", valid.replace("\"driftCount\":0", "\"driftCount\":1")),
+        Arguments.of("oversized count", valid.replace("\"noteCount\":0", "\"noteCount\":4294967296")),
+        Arguments.of("missing model", valid.replace("\"javaModel\":\"ai.docling.core.DoclingDocument\",", "")),
+        Arguments.of("different model", valid.replace("DoclingDocument", "Other")),
+        Arguments.of("unknown category", valid.replace(differences, unknown)));
+    // @formatter:on
   }
 
   @Test

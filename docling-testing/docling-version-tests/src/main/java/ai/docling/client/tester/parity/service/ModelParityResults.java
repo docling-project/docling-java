@@ -1,7 +1,9 @@
 package ai.docling.client.tester.parity.service;
 
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectReader;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
@@ -17,6 +19,7 @@ import org.jspecify.annotations.Nullable;
 import ai.docling.client.tester.parity.domain.DifferenceCategory;
 import ai.docling.client.tester.parity.domain.ModelDifference;
 import ai.docling.client.tester.parity.domain.ModelParityReport;
+import ai.docling.core.DoclingDocument;
 
 /**
  * Saves a completed model parity report as JSON and reads it back, so the report can be published without comparing the model again.
@@ -27,6 +30,7 @@ import ai.docling.client.tester.parity.domain.ModelParityReport;
 @ApplicationScoped
 public class ModelParityResults {
   private final JsonMapper mapper;
+  private final ObjectReader reader;
 
   /**
    * Creates the reader and writer of saved results.
@@ -35,6 +39,8 @@ public class ModelParityResults {
    */
   public ModelParityResults(JsonMapper mapper) {
     this.mapper = mapper;
+    this.reader = mapper.reader()
+        .with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY, DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
   }
 
   /**
@@ -93,7 +99,7 @@ public class ModelParityResults {
     JsonNode root;
 
     try {
-      root = this.mapper.readTree(text);
+      root = this.reader.readTree(text);
     }
     catch (JacksonException e) {
       throw new IllegalArgumentException("The model parity result %s isn't valid JSON: %s".formatted(file, e.getOriginalMessage()), e);
@@ -101,6 +107,12 @@ public class ModelParityResults {
 
     if ((root == null) || !root.isObject()) {
       throw new IllegalArgumentException("The model parity result %s isn't a JSON object".formatted(file));
+    }
+
+    var javaModel = requiredString(file, root, "javaModel");
+
+    if (!DoclingDocument.class.getName().equals(javaModel)) {
+      throw new IllegalArgumentException("The model parity result %s is for a different model: %s".formatted(file, javaModel));
     }
 
     var differencesNode = root.get("differences");
@@ -116,19 +128,24 @@ public class ModelParityResults {
         throw new IllegalArgumentException("The model parity result %s has a difference that isn't an object".formatted(file));
       }
 
-      differences.add(new ModelDifference(
-          category(file, requiredString(file, node, "category")), requiredString(file, node, "type"), optionalString(file, node, "property"), requiredString(file, node, "schema"), requiredString(file, node, "java")));
+      var category = readCategory(file, requiredString(file, node, "category"));
+      var type = requiredString(file, node, "type");
+      var property = optionalString(file, node, "property");
+      var schema = requiredString(file, node, "schema");
+      var java = requiredString(file, node, "java");
+      differences.add(new ModelDifference(category, type, property, schema, java));
     }
 
-    var report = new ModelParityReport(
-        requiredString(file, root, "doclingCoreVersion"), optionalString(file, root, "schemaVersion"), requiredString(file, root, "javaModel"), differences);
+    var version = requiredString(file, root, "doclingCoreVersion");
+    var schemaVersion = optionalString(file, root, "schemaVersion");
+    var report = new ModelParityReport(version, schemaVersion, javaModel, differences);
     checkCount(file, root, "driftCount", report.drift().size());
     checkCount(file, root, "noteCount", report.notes().size());
 
     return report;
   }
 
-  private static DifferenceCategory category(Path file, String name) {
+  private static DifferenceCategory readCategory(Path file, String name) {
     try {
       return DifferenceCategory.valueOf(name);
     }
@@ -140,7 +157,7 @@ public class ModelParityResults {
   private static void checkCount(Path file, JsonNode root, String field, int actual) {
     var count = root.get(field);
 
-    if ((count == null) || !count.isIntegralNumber() || (count.asInt() != actual)) {
+    if ((count == null) || !count.isIntegralNumber() || !count.canConvertToInt() || (count.asInt() != actual)) {
       throw new IllegalArgumentException("The model parity result %s has a missing or wrong %s".formatted(file, field));
     }
   }

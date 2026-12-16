@@ -139,6 +139,60 @@ class ModelParityRegressionTests {
   }
 
   @Test
+  void acceptsIntegerLiteralsInlineAndByReference() {
+    var report = compareSchema("""
+        {"properties":{"first":{"enum":[1,2]},"last":{"$ref":"#/$defs/PageNumber"}},
+         "$defs":{"PageNumber":{"enum":[2,3],"type":"integer"}}}
+        """, PageNumbers.class);
+
+    assertThat(report.drift())
+        .isEmpty();
+    assertThat(report.notes())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.LOOSE_TYPE)
+        .extracting(ModelDifference::property)
+        .containsExactly("first", "last");
+  }
+
+  @Test
+  void rejectsAnEnumWithEvenOneIncompatibleLiteral() {
+    var report = compareSchema("""
+        {"properties":{"first":{"enum":[1,2.5]},"last":{"enum":["1","2"]}}}
+        """, PageNumbers.class);
+
+    assertThat(report.drift())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.TYPE_MISMATCH)
+        .extracting(ModelDifference::property)
+        .containsExactly("first", "last");
+  }
+
+  @Test
+  void distinguishesNumbersFromDigitsSerializedAsStrings() {
+    var report = compareSchema("""
+        {"properties":{"digit":{"enum":[1,2]}}}
+        """, DigitHolder.class);
+
+    assertThat(report.drift())
+        .extracting(ModelDifference::category, ModelDifference::property)
+        .containsExactly(tuple(DifferenceCategory.TYPE_MISMATCH, "digit"));
+  }
+
+  record DigitHolder(
+      Digit digit) {
+  }
+
+  enum Digit {
+    @JsonProperty("1")
+    ONE,
+    @JsonProperty("2")
+    TWO
+  }
+
+  record PageNumbers(
+      int first,
+      int last) {
+  }
+
+  @Test
   void detectsFieldsLostWhenTwoTextSubtypesShareALabel() {
     var report = compareSchema("""
         {"properties":{"texts":{"type":"array","items":{"anyOf":[

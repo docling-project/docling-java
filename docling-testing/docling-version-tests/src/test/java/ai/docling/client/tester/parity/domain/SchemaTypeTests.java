@@ -74,11 +74,20 @@ class SchemaTypeTests {
   @Test
   void parsesLiteralsTuplesAndDictionaries() {
     assertThat(parse("{\"const\": \"track\", \"default\": \"track\", \"type\": \"string\"}").type()).isEqualTo(new Const("track", "string"));
-    assertThat(parse("{\"enum\": [\"read_only\", \"fillable\"], \"type\": \"string\"}").type()).isEqualTo(new InlineEnum(List.of("read_only", "fillable")));
+    assertThat(parse("{\"enum\": [\"read_only\", \"fillable\"], \"type\": \"string\"}").type())
+        .isEqualTo(new InlineEnum(List.of(new Const("read_only", "string"), new Const("fillable", "string"))));
     assertThat(parse("{\"type\": \"array\", \"prefixItems\": [{\"type\": \"integer\"}, {\"type\": \"integer\"}], \"minItems\": 2, \"maxItems\": 2}").type())
         .isEqualTo(new Tuple(List.of(new Scalar("integer"), new Scalar("integer"))));
     assertThat(parse("{\"type\": \"object\", \"additionalProperties\": {\"type\": \"number\"}}").type()).isEqualTo(new MapOf(new Scalar("number")));
     assertThat(parse("{\"type\": \"object\"}").describe()).isEqualTo("map<string, any>");
+  }
+
+  @Test
+  void keepsTheJsonTypeOfEachEnumLiteral() {
+    assertThat(parse("""
+        {"enum":[1,2.5,true,"1"]}
+        """).type())
+        .isEqualTo(new InlineEnum(List.of(new Const("1", "integer"), new Const("2.5", "number"), new Const("true", "boolean"), new Const("1", "string"))));
   }
 
   @Test

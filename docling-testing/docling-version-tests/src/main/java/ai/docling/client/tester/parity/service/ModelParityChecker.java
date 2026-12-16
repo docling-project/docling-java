@@ -331,10 +331,11 @@ public class ModelParityChecker {
         return;
       }
 
-      var schemaValues = values(definition);
+      var schemaValues = InlineEnum.fromDefinition(definition)
+          .literals();
       var javaValues = enumValues(javaType);
-      var onlyInSchema = schemaValues.stream().filter(value -> !javaValues.contains(value)).toList();
-      var onlyInJava = javaValues.stream().filter(value -> !schemaValues.contains(value)).toList();
+      var onlyInSchema = missingLiterals(schemaValues, javaValues);
+      var onlyInJava = missingLiterals(javaValues, schemaValues);
 
       if (!onlyInSchema.isEmpty() || !onlyInJava.isEmpty()) {
         add(DifferenceCategory.ENUM_VALUES, name, null, codeList(onlyInSchema), codeList(onlyInJava));
@@ -690,7 +691,7 @@ public class ModelParityChecker {
         case Const constant ->
             compareConst(constant, kind, javaType);
         case InlineEnum inline ->
-            compareValues(inline.values(), kind, javaType);
+            compareValues(inline, kind, javaType);
         case Ref ref ->
             compareRef(ref.name(), kind, javaType);
         case ArrayOf array ->
@@ -737,25 +738,25 @@ public class ModelParityChecker {
 
     private Verdict compareConst(Const constant, JavaKind kind, JavaType javaType) {
       if (kind == JavaKind.ENUM) {
-        return enumValues(javaType.getRawClass()).contains(constant.value()) ? Verdict.OK : Verdict.mismatch("lacks `%s`".formatted(constant.value()));
+        return enumValues(javaType.getRawClass()).contains(constant) ? Verdict.OK : Verdict.mismatch("lacks `%s`".formatted(constant.value()));
       }
 
       return compareScalar(constant.jsonType(), kind);
     }
 
-    private Verdict compareValues(List<String> values, JavaKind kind, JavaType javaType) {
-      return switch (kind) {
-        case ENUM -> {
-          var javaValues = enumValues(javaType.getRawClass());
-          var missing = values.stream().filter(value -> !javaValues.contains(value)).toList();
+    private Verdict compareValues(InlineEnum allowed, JavaKind kind, JavaType javaType) {
+      if (kind == JavaKind.ENUM) {
+        var javaValues = enumValues(javaType.getRawClass());
+        var missing = missingLiterals(allowed.literals(), javaValues);
+        return missing.isEmpty() ? Verdict.OK : Verdict.mismatch("lacks " + codeList(missing));
+      }
 
-          yield missing.isEmpty() ? Verdict.OK : Verdict.mismatch("lacks " + codeList(missing));
-        }
-        case STRING ->
-            Verdict.loose("a string instead of an enum");
-        default ->
-            Verdict.mismatch("the schema has an enum");
-      };
+      var incompatible = allowed.literals()
+          .stream()
+          .map(literal -> compareScalar(literal.jsonType(), kind))
+          .filter(verdict -> verdict.level() == Level.MISMATCH)
+          .findFirst();
+      return incompatible.orElseGet(() -> Verdict.loose((kind == JavaKind.STRING) ? "a string instead of an enum" : "accepts values outside the enum"));
     }
 
     private Verdict compareRef(String name, JavaKind kind, JavaType javaType) {
@@ -767,7 +768,7 @@ public class ModelParityChecker {
 
       if (definition.has("enum")) {
         // An enum of the same name is compared value by value on its own.
-        return ((kind == JavaKind.ENUM) && javaType.getRawClass().getSimpleName().equals(name)) ? Verdict.OK : compareValues(values(definition), kind, javaType);
+        return ((kind == JavaKind.ENUM) && javaType.getRawClass().getSimpleName().equals(name)) ? Verdict.OK : compareValues(InlineEnum.fromDefinition(definition), kind, javaType);
       }
 
       var javaDefinition = this.javaTypes.get(name);
@@ -1081,8 +1082,15 @@ public class ModelParityChecker {
     }
   }
 
-  private List<String> enumValues(Class<?> enumType) {
-    var values = new ArrayList<String>();
+  private static List<String> missingLiterals(List<Const> expected, List<Const> actual) {
+    return expected.stream()
+        .filter(literal -> !actual.contains(literal))
+        .map(Const::value)
+        .toList();
+  }
+
+  private List<Const> enumValues(Class<?> enumType) {
+    var values = new ArrayList<Const>();
 
     for (var constant : enumType.getEnumConstants()) {
       var name = ((Enum<?>) constant).name();
@@ -1096,17 +1104,15 @@ public class ModelParityChecker {
         throw new IllegalStateException("Enum constant %s.%s has no field".formatted(enumType.getName(), name), e);
       }
 
-      values.add(this.mapper.valueToTree(constant).asString());
+      values.add(Const.fromValue(this.mapper.valueToTree(constant)));
     }
 
     return values;
   }
 
   private static List<String> values(JsonNode definition) {
-    var values = new ArrayList<String>();
-    definition.path("enum").forEach(value -> values.add(value.asString()));
-
-    return values;
+    return InlineEnum.fromDefinition(definition)
+        .values();
   }
 
   private static JavaKind kindOf(JavaType type) {

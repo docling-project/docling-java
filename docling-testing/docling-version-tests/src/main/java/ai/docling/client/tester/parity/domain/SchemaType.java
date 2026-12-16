@@ -59,22 +59,53 @@ public sealed interface SchemaType {
   record Const(
       String value,
       String jsonType) implements SchemaType {
+    /**
+     * @param value the JSON value of a literal or serialized enum constant
+     * @return the literal with its JSON scalar type
+     */
+    public static Const fromValue(JsonNode value) {
+      return new Const(value.asString(), jsonTypeOf(value));
+    }
+
     @Override
     public String describe() {
-      return "\"%s\"".formatted(this.value);
+      return "string".equals(this.jsonType) ? "\"%s\"".formatted(this.value) : this.value;
     }
   }
 
   /**
    * An enum written in place ({@code enum}), as pydantic writes for a {@code Literal} with several values.
    *
-   * @param values the allowed values
+   * @param literals the allowed values with their JSON types
    */
   record InlineEnum(
-      List<String> values) implements SchemaType {
+      List<Const> literals) implements SchemaType {
+    /**
+     * Reads the values from an inline or named enum definition.
+     *
+     * @param definition a schema with an {@code enum} array
+     * @return the enum literals
+     */
+    public static InlineEnum fromDefinition(JsonNode definition) {
+      var literals = definition.path("enum")
+          .valueStream()
+          .map(Const::fromValue)
+          .toList();
+      return new InlineEnum(literals);
+    }
+
+    /**
+     * @return the literal names used in reports and subtype mappings
+     */
+    public List<String> values() {
+      return this.literals.stream()
+          .map(Const::value)
+          .toList();
+    }
+
     @Override
     public String describe() {
-      return "enum [%s]".formatted(String.join(", ", this.values));
+      return "enum [%s]".formatted(String.join(", ", values()));
     }
   }
 
@@ -220,14 +251,11 @@ public sealed interface SchemaType {
     if (node.has("const")) {
       var value = node.get("const");
 
-      return new Parsed(new Const(value.asString(), jsonTypeOf(value)), value.isNull());
+      return new Parsed(Const.fromValue(value), value.isNull());
     }
 
     if (node.has("enum")) {
-      var values = new ArrayList<String>();
-      node.get("enum").forEach(value -> values.add(value.asString()));
-
-      return new Parsed(new InlineEnum(List.copyOf(values)), false);
+      return new Parsed(InlineEnum.fromDefinition(node), false);
     }
 
     var type = node.get("type");

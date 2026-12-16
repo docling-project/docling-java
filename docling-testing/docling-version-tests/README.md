@@ -336,17 +336,37 @@ When `--update-default-image` is enabled (the default for scheduled runs; manual
 
 The `model-parity` subcommand compares the Java model in `docling-core` (`ai.docling.core.DoclingDocument` and every type it reaches) with the JSON Schema of the Python `DoclingDocument` at the pinned `doclingCoreVersion`. The schema comes from `DoclingDocument.model_json_schema()`, run by the build-time Python generator `generateDoclingDocumentSchema` ([`generate_docling_document_schema.py`](src/main/scripts/model/generate_docling_document_schema.py)) with the pinned docling-core. That is the schema docling-core publishes as `docs/DoclingDocument.json`, plus the computed fields (such as `TableData.grid`), which the script adds as `readOnly` properties.
 
-Schema types are matched with Java types by name. For each type the check compares the properties (through Jackson, so `@JsonProperty` names apply), their types, required and nullable properties (JSpecify `@Nullable`), enum values, discriminators (`@JsonTypeInfo`/`@JsonSubTypes`) and types open to extra properties (`@JsonAnySetter`). Differences that can lose, reject or add data count as drift. Notes cover differences in representation, including a `String` for an enum, a `Map` for an annotation union, a subtype merged into its base, and a null collection read as empty. They keep the issue open without failing the strict check.
+Run either task from the repository root on JDK 21 or later. Neither task publishes to GitHub or starts a Docling Serve container.
 
 ```bash
-# Writes build/reports/model-parity/model-parity.md and fails on drift findings (notes alone don't fail it)
+# Fail on drift. Notes alone pass.
 ./gradlew --no-daemon :docling-version-tests:checkDoclingModelParity
 
-# Writes the same report and succeeds with findings, as the weekly job does; fails only if the check itself fails
+# Write the same report and succeed even with drift.
 ./gradlew --no-daemon :docling-version-tests:reportDoclingModelParity
 ```
 
-The weekly workflow runs `reportDoclingModelParity` in its own `model-parity` job, next to the version tests. It always checks out `main` and uses the versions pinned in its `gradle.properties`, so a proposed upgrade can't close the issue before it is merged. Parity jobs share one concurrency group and don't cancel each other, so two runs can't race on the tracker. The model is compared once, without a token: the task writes `build/reports/model-parity/model-parity.md` and a JSON result next to it, and with `-PdoclingModelParity.metadataOutput=<file>` appends `report-path`, `result-path`, `drift-count`, `note-count` and `has-findings` to that file. The job summary shows that report with the checked commit of `main`, and warns when there are drift findings or notes. Scheduled runs, and manual runs with `createGithubIssue` on, then publish the saved result with `publishDoclingModelParity` (the `model-parity-publish` subcommand), which doesn't generate the schema or compare again and validates the result before calling GitHub. It keeps one issue (labels `automation` and `module:docling-core`, recognized by a marker in its description, not its title) in step: it is opened when there are drift findings or notes, its description is updated in place while they remain (also when only notes are left) and a maintainer's title is kept, and once a run finds neither, a comment names the checked version and the issue is closed. If findings come back later, a new issue is opened. The job goes red when the schema can't be generated, the check can't run, the report or result is missing, or the issue can't be looked up or updated. Exit codes of `model-parity`: `0` no drift findings (or any findings with `--report-only`), `10` drift findings in the strict check, `11` the check itself failed. `model-parity-publish` exits with `11` when the result is missing or malformed or the issue can't be updated.
+Both tasks write `model-parity.md` and `model-parity.json` under `docling-testing/docling-version-tests/build/reports/model-parity/`. The reporting task accepts `-PdoclingModelParity.metadataOutput=<file>` to append the paths (`report-path`, `result-path`), counts (`drift-count`, `note-count`) and `has-findings` for CI.
+
+**Reading the report**
+
+- **Drift** flags differences that can lose, reject or add data. The checker matches schema and Java types by name, uses Jackson property names, and checks both serialization and deserialization, including builders. It compares required fields, JSpecify nullability, Jackson null handling, enum literals, subtype mappings and support for reading and writing extra fields.
+- **Notes** describe differences in representation. Examples include storing a string enum in a `String`, reading an annotation into a `Map`, merging a subtype into its base, or reading a null collection as empty.
+- This is a structural comparison. It cannot verify arbitrary custom serializers, deserializers, or whether every required value survives a round trip. For example, `@JsonInclude(NON_EMPTY)` can omit an empty string that Python requires. Use client tests with both Jackson versions to verify wire behavior.
+
+| CLI exit code | Meaning |
+|---|---|
+| `0` | No drift, a completed `--report-only` check with any findings, or successful publication |
+| `10` | The strict `model-parity` check found drift |
+| `11` | The comparison, file handling, result validation or issue operation failed |
+
+**Weekly tracker**
+
+The `model-parity` job runs alongside the version tests. It checks out `main` and uses its pinned versions, so a proposed upgrade cannot close the tracker before it merges. Runs share a concurrency group. The job compares once without a GitHub issue token and shows the checked commit and Markdown report in the job summary. Both drift and notes produce a warning.
+
+Scheduled runs and manual runs with `createGithubIssue` enabled publish the saved JSON using `publishDoclingModelParity` (the `model-parity-publish` subcommand). Only this step needs `GITHUB_TOKEN`. The publisher checks the model identity, JSON structure and counts before contacting GitHub. A missing or invalid result fails publication.
+
+The publisher finds the open issue by its `automation` and `module:docling-core` labels and a marker in its description. It creates an issue for the first finding and updates the description while any drift or notes remain, preserving a maintainer's title. An empty report triggers a comment naming the checked version and closes the issue. Later findings open a new issue.
 
 ## Requirements
 

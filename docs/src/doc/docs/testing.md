@@ -106,15 +106,19 @@ Edit only `doclingServeTag` and `doclingServeTrackedPackages` by hand. The Pytho
 
 ## Java model parity with docling-core
 
-The `model-parity` subcommand compares the Java `DoclingDocument` model with the JSON Schema of docling-core's `DoclingDocument` at the pinned `doclingCoreVersion`. A weekly job checks `main` with its pinned versions and keeps a GitHub issue up to date while there are drift findings or notes. Findings don't fail that job, but a failure of the check itself does. To run the strict check locally, which fails on drift findings but not on notes alone (Gradle on JDK 21 or later):
+The weekly `model-parity` job checks the Java `DoclingDocument` against the Python schema at the `doclingCoreVersion` pinned on `main`. It updates a GitHub issue while drift or notes remain. Findings produce a warning. A failure to run the check or publish its result fails the job.
+
+Run either command on JDK 21 or later. Both write the report to `docling-testing/docling-version-tests/build/reports/model-parity/model-parity.md` without updating GitHub.
 
 ```bash
+# The strict check fails on drift. Notes alone pass.
 ./gradlew --no-daemon :docling-version-tests:checkDoclingModelParity
-# or, like the weekly job, write the report and succeed with findings:
+
+# The weekly reporting mode succeeds with drift or notes.
 ./gradlew --no-daemon :docling-version-tests:reportDoclingModelParity
 ```
 
-See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#java-model-parity-with-docling-core) for what it compares.
+The comparison checks schema structure and Jackson mappings. Client tests exercise actual round trips with both Jackson versions. See the [module README](https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#java-model-parity-with-docling-core) for the checks, limitations and exit codes.
 
 ## What the tool verifies
 

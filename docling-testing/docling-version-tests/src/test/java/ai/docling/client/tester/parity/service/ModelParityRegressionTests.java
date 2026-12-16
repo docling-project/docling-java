@@ -139,6 +139,60 @@ class ModelParityRegressionTests {
   }
 
   @Test
+  void detectsFieldsLostWhenTwoTextSubtypesShareALabel() {
+    var report = compareSchema("""
+        {"properties":{"texts":{"type":"array","items":{"anyOf":[
+          {"$ref":"#/$defs/CodeItem"},{"$ref":"#/$defs/TextItem"}]}}},
+         "$defs":{
+           "CodeItem":{"properties":{"label":{"enum":["code","text"]},"code_language":{"type":"string"}}},
+           "TextItem":{"properties":{"label":{"const":"text"}}}}}
+        """, DoclingDocument.class);
+
+    assertThat(report.drift())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.DISCRIMINATOR)
+        .extracting(ModelDifference::java)
+        .singleElement()
+        .asString()
+        .contains("`text` to TextItem", "code_language", "CodeItem");
+
+    var document = MAPPER.readValue("""
+        {"name":"probe","texts":[{"self_ref":"#/texts/0","label":"text","text":"x","orig":"x","code_language":"Python"}]}
+        """, DoclingDocument.class);
+    assertThat(MAPPER.writeValueAsString(document))
+        .doesNotContain("code_language");
+  }
+
+  @Test
+  void acceptsSharedLabelsWhenTheSelectedGroupPreservesInheritedFields() {
+    var report = compareSchema("""
+        {"properties":{"groups":{"type":"array","items":{"anyOf":[
+          {"$ref":"#/$defs/ListGroup"},{"$ref":"#/$defs/GroupItem"}]}}},
+         "$defs":{
+           "ListGroup":{"properties":{"label":{"const":"list"},"self_ref":{"type":"string"}}},
+           "GroupItem":{"properties":{"label":{"enum":["list","chapter"]},"self_ref":{"type":"string"}}}}}
+        """, DoclingDocument.class);
+
+    assertThat(report.drift())
+        .extracting(ModelDifference::category)
+        .doesNotContain(DifferenceCategory.DISCRIMINATOR);
+  }
+
+  @Test
+  void checksSubtypeRoutingWhenOnlyOneMemberRemains() {
+    var report = compareSchema("""
+        {"properties":{"texts":{"type":"array","items":{"$ref":"#/$defs/TextItem"}}},
+         "$defs":{"TextItem":{"properties":{"label":{"enum":["text","table"]}}}}}
+        """, DoclingDocument.class);
+
+    assertThat(report.drift())
+        .filteredOn(difference -> difference.category() == DifferenceCategory.DISCRIMINATOR)
+        .extracting(ModelDifference::schema)
+        .singleElement()
+        .asString()
+        .contains("table");
+  }
+
+  @Test
   void detectsExplicitNullRejectionsOnNullableFieldsAndTuplePositions() {
     var report = compareSchema("""
         {"properties":{

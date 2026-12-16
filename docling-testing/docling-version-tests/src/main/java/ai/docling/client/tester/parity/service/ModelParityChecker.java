@@ -414,7 +414,8 @@ public class ModelParityChecker {
         add(DifferenceCategory.LOOSE_TYPE, type, property, code(parsed.describe()) + deprecated, "%s (%s)".formatted(code(describe(javaType)), verdict.reason()));
       }
 
-      polymorphicUnion(parsed.type()).ifPresent(union -> compareDiscriminator(type, property, union, javaType));
+      routingAlternatives(parsed.type())
+          .ifPresent(union -> compareDiscriminator(type, property, union, javaType));
       rejectedNullContent(parsed, javaProperty)
           .ifPresent(content -> add(DifferenceCategory.REQUIRED, type, property, content + " may be null", CONTENT_NULLS_FAIL));
 
@@ -478,17 +479,19 @@ public class ModelParityChecker {
       }
     }
 
-    // A union, directly or as the items or values of a container; compared with the Java type's @JsonTypeInfo when it has one or a discriminator.
-    private Optional<Union> polymorphicUnion(SchemaType type) {
+    // Jackson still needs a type id when Pydantic narrows a union to a single reference.
+    private Optional<Union> routingAlternatives(SchemaType type) {
       return switch (type) {
         case Union union ->
             Optional.of(union);
+        case Ref ref ->
+            Optional.of(new Union(List.of(ref), null));
         case ArrayOf array ->
-            polymorphicUnion(array.items());
+            routingAlternatives(array.items());
         case MapOf map ->
-            polymorphicUnion(map.values());
+            routingAlternatives(map.values());
         case NullableOf nullable ->
-            polymorphicUnion(nullable.type());
+            routingAlternatives(nullable.type());
         default ->
             Optional.empty();
       };
@@ -542,7 +545,11 @@ public class ModelParityChecker {
         }
       });
 
-      var extra = subtypes.keySet().stream().filter(value -> !discriminator.mapping().containsKey(value)).map("`%s`"::formatted).toList();
+      var extra = subtypes.keySet()
+          .stream()
+          .filter(value -> !discriminator.mapping().containsKey(value))
+          .map("`%s`"::formatted)
+          .toList();
 
       if (javaProperty.equals(discriminator.propertyName()) && missing.isEmpty() && mismatched.isEmpty() && extra.isEmpty()) {
         return;
@@ -617,8 +624,18 @@ public class ModelParityChecker {
         else if (owners.size() == 1) {
           var expected = this.javaTypes.get(owners.iterator().next());
 
-          if ((expected != null) && (subtype != expected)) {
+          if ((expected != null) && !expected.isAssignableFrom(subtype)) {
             mismatched.add("`%s` to %s instead of %s".formatted(value, subtype.getSimpleName(), expected.getSimpleName()));
+          }
+        }
+        else {
+          // Shared labels are valid when the chosen subtype can hold each owner's fields (e.g. ListGroup and GroupItem).
+          for (var owner : owners) {
+            var lost = unmappedProperties(owner, subtype);
+
+            if (!lost.isEmpty()) {
+              mismatched.add("`%s` to %s, losing %s from %s".formatted(value, subtype.getSimpleName(), codeList(lost), owner));
+            }
           }
         }
       }
@@ -639,6 +656,23 @@ public class ModelParityChecker {
       }
 
       add(DifferenceCategory.DISCRIMINATOR, type, property, schemaText.toString(), javaText.toString());
+    }
+
+    private List<String> unmappedProperties(String owner, Class<?> subtype) {
+      var target = this.model.inspect(subtype);
+
+      if (target.hasAnySetter() && target.hasAnyGetter()) {
+        return List.of();
+      }
+
+      return this.definitions.get(owner)
+          .path("properties")
+          .propertyStream()
+          .filter(entry -> !entry.getValue().path("readOnly").asBoolean(false))
+          .map(Map.Entry::getKey)
+          .filter(name -> !target.canReadProperty(name))
+          .sorted()
+          .toList();
     }
 
     private Verdict compare(SchemaType schemaType, JavaType javaType) {

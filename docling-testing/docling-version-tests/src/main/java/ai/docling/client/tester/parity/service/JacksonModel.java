@@ -99,6 +99,11 @@ final class JacksonModel {
       Map<String, Property> properties,
       boolean hasAnySetter,
       boolean hasAnyGetter) {
+    boolean canReadProperty(String name) {
+      var property = this.properties.get(name);
+      return (property != null) && property.isWritable();
+    }
+
   }
 
   record Property(

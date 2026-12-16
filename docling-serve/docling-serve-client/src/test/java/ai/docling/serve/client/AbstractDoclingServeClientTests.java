@@ -116,6 +116,7 @@ import ai.docling.serve.api.convert.request.target.ZipTarget;
 import ai.docling.serve.api.convert.response.ArtifactType;
 import ai.docling.serve.api.convert.response.ConversionStatus;
 import ai.docling.serve.api.convert.response.ConvertDocumentResponse;
+import ai.docling.serve.api.convert.response.DocumentResponse;
 import ai.docling.serve.api.convert.response.InBodyConvertDocumentResponse;
 import ai.docling.serve.api.convert.response.PreSignedUrlConvertDocumentResponse;
 import ai.docling.serve.api.convert.response.PreSignedUrlConvertResponse;
@@ -1061,6 +1062,53 @@ abstract class AbstractDoclingServeClientTests {
 
   @Nested
   class ConvertTests {
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "",
+        "python"
+    })
+    void convertSourcePreservesMarkdownWithOrWithoutCodeLanguages(String language) {
+      var source = URI.create("https://example.org/code.pdf");
+      var request = ConvertDocumentRequest.builder()
+          .source(HttpSource.builder()
+              .url(source)
+              .build())
+          .options(ConvertDocumentOptions.builder()
+              .toFormat(OutputFormat.MARKDOWN)
+              .toFormat(OutputFormat.JSON)
+              .build())
+          .build();
+
+      // docling-core 2.108.0 and 2.109.0 emit the same JSON but different Markdown for this code block.
+      var markdown = "```%s\nx = 1\n```".formatted(language);
+      getWiremockServer().stubFor(post(urlPathEqualTo("/v1/convert/source"))
+          .withRequestBody(matchingJsonPath("$.sources[0].url", equalTo(source.toString())))
+          .willReturn(okJson("""
+              {
+                "document": {
+                  "filename": "code.pdf",
+                  "md_content": %s,
+                  "json_content": {
+                    "name": "code",
+                    "version": "1.12.0",
+                    "body": {"self_ref": "#/body", "children": [{"$ref": "#/texts/0"}]},
+                    "texts": [{"self_ref": "#/texts/0", "label": "code", "text": "x = 1", "code_language": "Python"}]
+                  }
+                },
+                "status": "success"
+              }
+              """.formatted(writeValueAsString(markdown)))));
+
+      var response = getDoclingClient(false, true)
+          .convertSource(request);
+
+      assertThat(response)
+          .asInstanceOf(InstanceOfAssertFactories.type(InBodyConvertDocumentResponse.class))
+          .extracting(InBodyConvertDocumentResponse::getDocument)
+          .extracting(DocumentResponse::getMarkdownContent, document -> document.getJsonContent().toMarkdown())
+          .containsExactly(markdown, "```python\nx = 1\n```");
+    }
+
     @Test
     void convertSourceRetainsTracksInJsonContent() {
       var source = URI.create("https://example.org/interview.mp3");

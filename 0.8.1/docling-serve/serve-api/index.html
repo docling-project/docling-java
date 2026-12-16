@@ -2474,14 +2474,15 @@ the request.</p>
 </tr>
 </tbody>
 </table>
-<p>Presets are plain strings, because the available ids are determined by the Docling Serve deployment
-rather than by this library. <code>"default"</code> selects the deployment-controlled default for a stage,
-where the deployment registers one, and is usually the safest choice; <code>ocrPreset</code> additionally
-accepts engine ids such as <code>"easyocr"</code>.</p>
+<p>Presets are plain strings because the Docling Serve deployment determines which ids are available.
+To use the deployment's defaults, omit the preset and custom configuration for that stage.
+The literal <code>"default"</code> works only where the deployment registers that alias.
+<code>ocrPreset</code> also accepts engine ids such as <code>"easyocr"</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>Not every id in the server's OpenAPI <code>examples</code> is registered in every Docling Serve build, and
-that includes <code>"default"</code> — it is not guaranteed for every stage. On <code>v1.41.0</code>, for instance,
+<p>Docling Serve <code>v1.42.0</code> rejects <code>tableStructurePreset("default")</code> with HTTP 422. To select its
+default table model explicitly, use <code>tableStructurePreset("tableformer_v1_accurate")</code>.</p>
+<p>Not every id in the server's OpenAPI <code>examples</code> is registered in every Docling Serve build. On <code>v1.41.0</code>, for instance,
 <code>layoutPreset("docling_layout_default")</code> is rejected with <code>Unknown layout preset</code>, and
 <code>tableStructurePreset("tableformer_v2")</code> fails because its model weights are not bundled in the
 image. <code>ocrPreset("tesseract")</code> fails unless Tesseract has the requested OCR language installed.

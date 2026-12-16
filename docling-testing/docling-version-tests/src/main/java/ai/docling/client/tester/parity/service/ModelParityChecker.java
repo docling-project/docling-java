@@ -542,22 +542,7 @@ public class ModelParityChecker {
         return;
       }
 
-      var schemaText = new StringBuilder(schemaSide);
-      var javaText = new StringBuilder("by `%s`".formatted(javaProperty));
-
-      if (!missing.isEmpty()) {
-        schemaText.append("; Java lacks ").append(String.join(", ", missing));
-      }
-
-      if (!mismatched.isEmpty()) {
-        javaText.append("; maps ").append(String.join(", ", mismatched));
-      }
-
-      if (!extra.isEmpty()) {
-        javaText.append("; only in Java: ").append(String.join(", ", extra));
-      }
-
-      add(DifferenceCategory.DISCRIMINATOR, type, property, schemaText.toString(), javaText.toString());
+      reportDiscriminatorMismatch(type, property, schemaSide, javaProperty, missing, mismatched, extra);
     }
 
     private List<String> discriminatorValues(JsonNode property) {
@@ -631,7 +616,11 @@ public class ModelParityChecker {
         return;
       }
 
-      var schemaText = new StringBuilder("by each member's `%s`".formatted(javaProperty));
+      reportDiscriminatorMismatch(type, property, "by each member's `%s`".formatted(javaProperty), javaProperty, missing, mismatched, List.of());
+    }
+
+    private void reportDiscriminatorMismatch(String type, String property, String schemaSide, String javaProperty, List<String> missing, List<String> mismatched, List<String> extra) {
+      var schemaText = new StringBuilder(schemaSide);
       var javaText = new StringBuilder("by `%s`".formatted(javaProperty));
 
       if (!missing.isEmpty()) {
@@ -640,6 +629,10 @@ public class ModelParityChecker {
 
       if (!mismatched.isEmpty()) {
         javaText.append("; maps ").append(String.join(", ", mismatched));
+      }
+
+      if (!extra.isEmpty()) {
+        javaText.append("; only in Java: ").append(String.join(", ", extra));
       }
 
       add(DifferenceCategory.DISCRIMINATOR, type, property, schemaText.toString(), javaText.toString());
@@ -805,11 +798,17 @@ public class ModelParityChecker {
 
     private Verdict compareTuple(Tuple tuple, JavaKind kind, JavaType javaType) {
       return switch (kind) {
-        case ARRAY ->
-            within("items", tuple.items().stream().map(item -> compare(item, javaType.getContentType())).reduce(Verdict.OK, Verdict::worst));
-        case OBJECT ->
-            acceptsArray(javaType.getRawClass()) ? Verdict.OK : Verdict.mismatch("the schema has a tuple, but %s is read from an object".formatted(javaType.getRawClass()
-                .getSimpleName()));
+        case ARRAY -> {
+          var items = tuple.items()
+              .stream()
+              .map(item -> compare(item, javaType.getContentType()))
+              .reduce(Verdict.OK, Verdict::worst);
+          yield within("items", items);
+        }
+        case OBJECT -> {
+          var raw = javaType.getRawClass();
+          yield acceptsArray(raw) ? Verdict.OK : Verdict.mismatch("the schema has a tuple, but %s is read from an object".formatted(raw.getSimpleName()));
+        }
         default ->
             Verdict.mismatch("the schema has a tuple");
       };
@@ -1007,7 +1006,10 @@ public class ModelParityChecker {
         return "";
       }
 
-      var shown = users.stream().limit(MAX_USAGES).map("`%s`"::formatted).collect(Collectors.joining(", "));
+      var shown = users.stream()
+          .limit(MAX_USAGES)
+          .map("`%s`"::formatted)
+          .collect(Collectors.joining(", "));
 
       return ", used by " + shown + ((users.size() > MAX_USAGES) ? " and %d more".formatted(users.size() - MAX_USAGES) : "");
     }
@@ -1092,7 +1094,9 @@ public class ModelParityChecker {
     var parameters = type.getBindings().getTypeParameters();
     var name = type.getRawClass().getSimpleName();
 
-    return parameters.isEmpty() ? name : name + parameters.stream().map(ModelParityChecker::describe).collect(Collectors.joining(", ", "<", ">"));
+    return parameters.isEmpty() ? name : name + parameters.stream()
+        .map(ModelParityChecker::describe)
+        .collect(Collectors.joining(", ", "<", ">"));
   }
 
   private static boolean isBuilder(Class<?> type) {
@@ -1192,6 +1196,8 @@ public class ModelParityChecker {
   }
 
   private static String codeList(List<String> values) {
-    return values.isEmpty() ? "-" : values.stream().map("`%s`"::formatted).collect(Collectors.joining(", "));
+    return values.isEmpty() ? "-" : values.stream()
+        .map("`%s`"::formatted)
+        .collect(Collectors.joining(", "));
   }
 }

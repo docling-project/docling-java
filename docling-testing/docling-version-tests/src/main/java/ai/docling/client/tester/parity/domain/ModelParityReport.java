@@ -2,6 +2,7 @@ package ai.docling.client.tester.parity.domain;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
@@ -20,21 +21,27 @@ public record ModelParityReport(
     String javaModel,
     List<ModelDifference> differences) {
   public ModelParityReport {
-    differences = differences.stream().sorted(ModelDifference.REPORT_ORDER).toList();
+    differences = differences.stream()
+        .sorted(ModelDifference.REPORT_ORDER)
+        .toList();
   }
 
   /**
    * @return the differences of the drift categories, which mean the Java model lags behind docling-core
    */
   public List<ModelDifference> drift() {
-    return this.differences.stream().filter(difference -> difference.category().drift()).toList();
+    return this.differences.stream()
+        .filter(difference -> difference.category().drift())
+        .toList();
   }
 
   /**
    * @return the differences that keep the tracker open without failing the strict check
    */
   public List<ModelDifference> notes() {
-    return this.differences.stream().filter(difference -> !difference.category().drift()).toList();
+    return this.differences.stream()
+        .filter(difference -> !difference.category().drift())
+        .toList();
   }
 
   /**
@@ -48,14 +55,8 @@ public record ModelParityReport(
    * @return whether the report has drift findings; the strict local check fails on these, while notes alone never fail it
    */
   public boolean hasDrift() {
-    return !drift().isEmpty();
-  }
-
-  /**
-   * @return the number of differences of a category
-   */
-  public long count(DifferenceCategory category) {
-    return this.differences.stream().filter(difference -> difference.category() == category).count();
+    return this.differences.stream()
+        .anyMatch(difference -> difference.category().drift());
   }
 
   /**
@@ -68,7 +69,7 @@ public record ModelParityReport(
     }
 
     var drift = drift().size();
-    var notes = notes().size();
+    var notes = this.differences.size() - drift;
 
     return "%d drift finding%s, %d note%s against docling-core %s".formatted(drift, (drift == 1) ? "" : "s", notes, (notes == 1) ? "" : "s", this.doclingCoreVersion);
   }
@@ -94,39 +95,34 @@ public record ModelParityReport(
 
     markdown.append(summary()).append(".\n");
 
-    if (hasDrift()) {
+    var categories = this.differences.stream()
+        .collect(Collectors.groupingBy(ModelDifference::category));
+    var sections = Arrays.stream(DifferenceCategory.values())
+        .filter(categories::containsKey)
+        .collect(Collectors.partitioningBy(DifferenceCategory::drift));
+    var drift = sections.get(true);
+    var notes = sections.get(false);
+
+    if (!drift.isEmpty()) {
       markdown.append("\n");
-      appendCounts(markdown, true);
-      appendSections(markdown, true, "### ");
+      appendCategories(markdown, categories, drift, "### ");
     }
 
-    if (!notes().isEmpty()) {
+    if (!notes.isEmpty()) {
       markdown.append("\n### Notes\n\nNotes describe differences in representation. They keep the issue open but do not fail the strict check.\n\n");
-      appendCounts(markdown, false);
-      appendSections(markdown, false, "#### ");
+      appendCategories(markdown, categories, notes, "#### ");
     }
 
     return markdown.toString();
   }
 
-  private void appendCounts(StringBuilder markdown, boolean drift) {
-    for (var category : DifferenceCategory.values()) {
-      var count = count(category);
-
-      if ((category.drift() == drift) && (count > 0)) {
-        markdown.append("- ").append(category.title()).append(": ").append(count).append("\n");
-      }
+  private static void appendCategories(StringBuilder markdown, Map<DifferenceCategory, List<ModelDifference>> categories, List<DifferenceCategory> present, String heading) {
+    for (var category : present) {
+      markdown.append("- ").append(category.title()).append(": ").append(categories.get(category).size()).append("\n");
     }
-  }
 
-  private void appendSections(StringBuilder markdown, boolean drift, String heading) {
-    for (var category : DifferenceCategory.values()) {
-      var rows = this.differences.stream().filter(difference -> difference.category() == category).toList();
-
-      if ((category.drift() != drift) || rows.isEmpty()) {
-        continue;
-      }
-
+    for (var category : present) {
+      var rows = categories.get(category);
       markdown.append("\n").append(heading).append(category.title()).append("\n\n").append(category.explanation()).append("\n\n");
       markdown.append(category.typeLevel() ? "| Type | docling-core | Java |\n|---|---|---|\n" : "| Type | Property | docling-core | Java |\n|---|---|---|---|\n");
 

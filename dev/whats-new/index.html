@@ -8,7 +8,7 @@
       
       
       
-        <link rel="canonical" href="https://docling-project.github.io/docling-java/0.8.2/whats-new/">
+        <link rel="canonical" href="https://docling-project.github.io/docling-java/0.8.3/whats-new/">
       
       
         <link rel="prev" href="../getting-started/">
@@ -479,9 +479,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#082" class="md-nav__link">
+  <a href="#083" class="md-nav__link">
     <span class="md-ellipsis">
-      0.8.2
+      0.8.3
     </span>
   </a>
   
@@ -539,9 +539,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#082_1" class="md-nav__link">
+  <a href="#083_1" class="md-nav__link">
     <span class="md-ellipsis">
-      0.8.2
+      0.8.3
     </span>
   </a>
   
@@ -976,9 +976,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#082" class="md-nav__link">
+  <a href="#083" class="md-nav__link">
     <span class="md-ellipsis">
-      0.8.2
+      0.8.3
     </span>
   </a>
   
@@ -1036,9 +1036,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#082_1" class="md-nav__link">
+  <a href="#083_1" class="md-nav__link">
     <span class="md-ellipsis">
-      0.8.2
+      0.8.3
     </span>
   </a>
   
@@ -1183,9 +1183,9 @@
 
 
 <h1 id="whats-new-in-docling-java">What's New in Docling Java<a class="headerlink" href="#whats-new-in-docling-java" title="Permanent link">#</a></h1>
-<p>Docling Java 0.8.2 includes important breaking changes, along with new features, enhancements, and bug fixes. This page includes the highlights of the release, but you can also check out the full <a href="https://github.com/docling-project/docling-java/releases">release notes</a> for more details about each change.</p>
+<p>Docling Java 0.8.3 includes important breaking changes, along with new features, enhancements, and bug fixes. This page includes the highlights of the release, but you can also check out the full <a href="https://github.com/docling-project/docling-java/releases">release notes</a> for more details about each change.</p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">#</a></h2>
-<h3 id="082">0.8.2<a class="headerlink" href="#082" title="Permanent link">#</a></h3>
+<h3 id="083">0.8.3<a class="headerlink" href="#083" title="Permanent link">#</a></h3>
 <ul>
 <li><strong>Code languages in Markdown</strong> — <a href="../core/#exporting-to-markdown-and-plain-text"><code>DoclingDocument.toMarkdown()</code></a> now includes the lowercase language on fenced code blocks when known. Inline code and plain text are unchanged.</li>
 <li><strong>Weekly model parity report</strong> — Contributors can <a href="../testing/#java-model-parity-with-docling-core">compare the Java document model with the pinned Python schema</a>. The weekly workflow tracks differences in a GitHub issue. Ordinary builds stay independent of the check.</li>
@@ -1229,7 +1229,7 @@
 <li>New <code>docling-core</code> module with <code>DoclingDocument</code> API mirroring the <a href="https://github.com/docling-project/docling-core">docling-core</a> Python library's document representation model.</li>
 </ul>
 <h2 id="docling-serve">Docling Serve<a class="headerlink" href="#docling-serve" title="Permanent link">#</a></h2>
-<h3 id="082_1">0.8.2<a class="headerlink" href="#082_1" title="Permanent link">#</a></h3>
+<h3 id="083_1">0.8.3<a class="headerlink" href="#083_1" title="Permanent link">#</a></h3>
 <ul>
 <li><strong>Docling Serve v1.42.0</strong> — The new default Testcontainers image rejects <code>tableStructurePreset("default")</code> with HTTP 422. Omit the <a href="../docling-serve/serve-api/#per-stage-presets-and-custom-configurations">table structure preset</a> to use the server default or specify <code>"tableformer_v1_accurate"</code> explicitly.</li>
 <li><strong>Breaking change for Docling Serve providers and callers.</strong> Version 0.8.0 removes <code>DoclingServeApiBuilderFactory</code>, <code>DoclingServeApi.DoclingApiBuilder</code>, <code>DoclingServeApi.toBuilder()</code>, and <code>DoclingServeClientBuilderFactory</code>. Register a <code>DoclingServeApiProvider</code> to supply an implementation. Use <code>api.config().toBuilder()</code> to copy shared settings or a concrete Jackson client's <code>toBuilder()</code> to retain its mapper settings and redirect policy. Replace <code>DoclingServeClientBuilderFactory.newBuilder()</code> with <code>DoclingServeClient.builder()</code>. See the <a href="../docling-serve/serve-api-provider-migration/">provider migration guide</a>.</li>

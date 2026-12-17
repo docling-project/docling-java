@@ -8,7 +8,7 @@
       
       
       
-        <link rel="canonical" href="https://docling-project.github.io/docling-java/0.7.4/testing/">
+        <link rel="canonical" href="https://docling-project.github.io/docling-java/0.8.1/testing/">
       
       
         <link rel="prev" href="../docling-serve/serve-api-provider-migration/">
@@ -760,6 +760,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#java-model-parity-with-docling-core" class="md-nav__link">
+    <span class="md-ellipsis">
+      Java model parity with docling-core
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-the-tool-verifies" class="md-nav__link">
     <span class="md-ellipsis">
       What the tool verifies
@@ -915,6 +924,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#java-model-parity-with-docling-core" class="md-nav__link">
+    <span class="md-ellipsis">
+      Java model parity with docling-core
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-the-tool-verifies" class="md-nav__link">
     <span class="md-ellipsis">
       What the tool verifies
@@ -1054,6 +1072,16 @@ java<span class="w"> </span>-jar<span class="w"> </span>docling-testing/docling-
 ./gradlew<span class="w"> </span>--no-daemon<span class="w"> </span>:docling-version-tests:verifyDoclingServeVersions
 </code></pre></div>
 <p>Edit only <code>doclingServeTag</code> and <code>doclingServeTrackedPackages</code> by hand. The Python and package versions between the <code># BEGIN generated</code> and <code># END generated</code> markers are rewritten by the refresh task, which also removes packages you stop tracking. Other modules read a value, for example <code>providers.gradleProperty("wcwidthVersion")</code>. See the <a href="https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#docling-serve-version-metadata">module README</a> for the details.</p>
+<h2 id="java-model-parity-with-docling-core">Java model parity with docling-core<a class="headerlink" href="#java-model-parity-with-docling-core" title="Permanent link">#</a></h2>
+<p>The weekly <code>model-parity</code> job checks the Java <code>DoclingDocument</code> against the Python schema at the <code>doclingCoreVersion</code> pinned on <code>main</code>. It updates a GitHub issue while drift or notes remain. Findings produce a warning. A failure to run the check or publish its result fails the job.</p>
+<p>Run either command on JDK 21 or later. Both write the report to <code>docling-testing/docling-version-tests/build/reports/model-parity/model-parity.md</code> without updating GitHub.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># The strict check fails on drift. Notes alone pass.</span>
+./gradlew<span class="w"> </span>--no-daemon<span class="w"> </span>:docling-version-tests:checkDoclingModelParity
+
+<span class="c1"># The weekly reporting mode succeeds with drift or notes.</span>
+./gradlew<span class="w"> </span>--no-daemon<span class="w"> </span>:docling-version-tests:reportDoclingModelParity
+</code></pre></div>
+<p>The Java 25 CI job also runs a smoke test that checks the generated report, saved JSON and workflow metadata together without publishing. The comparison checks schema structure and Jackson mappings. Client tests exercise actual round trips with both Jackson versions. See the <a href="https://github.com/docling-project/docling-java/blob/main/docling-testing/docling-version-tests/README.md#java-model-parity-with-docling-core">module README</a> for the checks, limitations and exit codes.</p>
 <h2 id="what-the-tool-verifies">What the tool verifies<a class="headerlink" href="#what-the-tool-verifies" title="Permanent link">#</a></h2>
 <p>For each tag under test, the tool:</p>
 <ol>
